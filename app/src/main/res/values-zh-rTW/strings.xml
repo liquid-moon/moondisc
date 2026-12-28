@@ -100,12 +100,10 @@
     <string name="guest_long">訪客（不用密碼）</string>
     <string name="sign_in_how">登入方式</string>
     <string name="show_password">顯示密碼</string>
-    <string name="eyes_off">關（看 2D）</string>
+    <string name="eyes_off">2D（一般畫面）</string>
     <string name="eyes_side">左右並排</string>
     <string name="eyes_top">上下並排</string>
     <string name="eyes_red">紅藍眼鏡</string>
-    <string name="eyes_closed">3D 已關閉</string>
-    <string name="eyes_reopen">重新開啟光碟後，光碟選單也會用 3D 模式</string>
     <string name="not_here">這台裝置不支援</string>
     <string name="screen_no">這個螢幕不支援</string>
     <string name="auto">自動</string>
@@ -194,4 +192,5 @@
     <string name="comments">導評</string>
     <string name="lost_pictures">%1$d%% 的畫面來不及顯示</string>
     <string name="e_full">選單需要 %1$d MB，這台裝置的可用空間不夠</string>
+    <string name="ask_3d">這是 3D 光碟，要怎麼看？</string>
 </resources>

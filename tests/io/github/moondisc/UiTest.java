@@ -107,6 +107,14 @@ public class UiTest {
         check("back on a menu goes to the disc first: " + h.log, h.log.toString().startsWith("disc") && get(u, "panel") == null); h.t += 1000; u.tick();
         check("then says how to leave: " + get(u, "toast"), get(u, "toast").toString().equals(L.t("back_again"))); u.key(Ui.BACK);
         check("second back asks: " + get(u, "panel"), "exit".equals(get(u, "panel")));
+        for (boolean tv : new boolean[]{true, false}) {
+            FakeHost d = new FakeHost(); Ui q = new Ui(d, tv, !tv); Screen.shot(q, 960, 540, null); q.playing("t"); set(q, "panel", "more"); Screen.shot(q, 960, 540, null);
+            java.lang.reflect.Method rows = Ui.class.getDeclaredMethod("rows", String.class); rows.setAccessible(true); int plain = ((List<?>) rows.invoke(q, "more")).size(); d.three = true;
+            check("3D is offered on 3D discs only", ((List<?>) rows.invoke(q, "more")).size() == plain + 1);
+            q.ask3d("Film"); Screen.shot(q, 960, 540, System.getProperty("pictures") == null ? null : new File(System.getProperty("pictures"), "ask3d-" + tv + ".png")); check("asks before a 3D disc starts, last answer first: " + get(q, "focus"), "eyes".equals(get(q, "panel")) && get(q, "focus").equals("p1"));
+            d.log.setLength(0); q.key(Ui.UP); q.key(Ui.OK); check("the answer: " + d.log, d.log.toString().contains("eyes0") && get(q, "panel") == null);
+            q.ask3d("Film"); d.log.setLength(0); q.key(Ui.BACK); check("back leaves the disc: " + d.log, d.log.toString().contains("close"));
+        }
         Ui v = new Ui(h, false, true); h.menu = false; h.s.dur = 90000; h.s.pos = 5000; h.s.playing = true; v.playing("t");
         h.log.setLength(0); v.key(Ui.NEXT);
         check("next key skips a trailer, on a phone too: " + h.log, h.log.toString().equals("seek30000 ")); h.s.dur = 7200000; h.s.pos = 5000;

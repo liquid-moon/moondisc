@@ -1,5 +1,10 @@
 # Changes
 
+## 0.11.2
+
+- 3D: the choice between 2D and 3D only appears for 3D discs. The player asks when such a disc is opened, and it can be changed while it plays
+- 3D discs that refused to start in 2D can now be watched in 2D
+
 ## 0.11.1
 
 - Phones and tablets: the password of a network drive is hidden while you type it. Before, it could be read on the screen

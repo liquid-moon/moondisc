@@ -102,12 +102,10 @@
     <string name="guest_long">Guest (no password)</string>
     <string name="sign_in_how">Sign in as</string>
     <string name="show_password">Show password</string>
-    <string name="eyes_off">Off (watch in 2D)</string>
+    <string name="eyes_off">2D</string>
     <string name="eyes_side">Side by side</string>
     <string name="eyes_top">Top and bottom</string>
     <string name="eyes_red">Red-cyan glasses</string>
-    <string name="eyes_closed">3D is off</string>
-    <string name="eyes_reopen">Open the disc again to get its menus in 3D mode too</string>
     <string name="not_here">Not supported on this device</string>
     <string name="screen_no">Not supported by this screen</string>
     <string name="auto">Automatic</string>
@@ -196,4 +194,5 @@
     <string name="comments">commentary</string>
     <string name="lost_pictures">%1$d%% of pictures left out</string>
     <string name="e_full">The menu needs %1$d MB, more than this device has free</string>
+    <string name="ask_3d">This disc is in 3D. How do you want to watch it?</string>
 </resources>

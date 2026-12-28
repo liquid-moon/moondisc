@@ -8,6 +8,8 @@ final class BdFiles {
     static final class Playlist { int id; boolean hdr; /** The main clip is the right eye. */ boolean rightFirst; Item[] items; long duration; int[] markType, markItem; long[] mark; List<Integer> chapters = new ArrayList<Integer>(); }
     private final byte[] b; private int p; private boolean hdr; private int lastPid, lastSub, realPid; private BdFiles(byte[] b, String sig) throws IOException { this.b = b; if (b.length < 8 || !str(0, 4).equals(sig)) throw new IOException("bad " + sig + " file"); }
     private int u8() { return b[p++] & 255; } private int u16() { return u8() << 8 | u8(); } private int i32() { return u16() << 16 | u16(); } private long u32() { return i32() & 0xFFFFFFFFL; } private String str(int o, int n) { StringBuilder s = new StringBuilder(); for (int i = 0; i < n; i++) s.append((char) (b[o + i] & 255)); return s.toString(); } private String str(int n) { String s = str(p, n); p += n; return s; }
+    /** Whether a disc has films in 3D: it says so in its index, and keeps the interleaved files of both eyes in a folder of their own. */
+    static boolean threeD(Udf fs) throws IOException { byte[] b = fs.bytes("BDMV/index.bdmv"); Udf.Node n = fs.find("BDMV/STREAM/SSIF"); return b.length > 44 && (b[44] & 0x20) != 0 || n != null && n.dir && !fs.list(n).isEmpty(); }
     static byte[] read(File f) throws IOException { RandomAccessFile r = new RandomAccessFile(f, "r"); try { byte[] b = new byte[(int) r.length()]; r.readFully(b); return b; } finally { r.close(); } }
     /** Element 0 is the top menu, the last one the first-play object. */
     static TitleInfo[] titles(byte[] file) throws IOException {

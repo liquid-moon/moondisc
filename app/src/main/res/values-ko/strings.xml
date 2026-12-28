@@ -100,12 +100,10 @@
     <string name="guest_long">게스트(비밀번호 없음)</string>
     <string name="sign_in_how">로그인 방식</string>
     <string name="show_password">비밀번호 표시</string>
-    <string name="eyes_off">끔(2D로 보기)</string>
+    <string name="eyes_off">2D(일반 화면)</string>
     <string name="eyes_side">좌우 나란히</string>
     <string name="eyes_top">상하 나란히</string>
     <string name="eyes_red">적청 안경</string>
-    <string name="eyes_closed">3D를 껐습니다</string>
-    <string name="eyes_reopen">디스크를 다시 열면 메뉴도 3D 모드로 나옵니다</string>
     <string name="not_here">이 기기에서 지원 안 함</string>
     <string name="screen_no">이 화면에서 지원 안 함</string>
     <string name="auto">자동</string>
@@ -194,4 +192,5 @@
     <string name="comments">코멘터리</string>
     <string name="lost_pictures">프레임 %1$d%% 누락</string>
     <string name="e_full">메뉴에 %1$d MB가 필요하지만 저장 공간이 부족합니다</string>
+    <string name="ask_3d">3D 디스크입니다. 어떻게 볼까요?</string>
 </resources>

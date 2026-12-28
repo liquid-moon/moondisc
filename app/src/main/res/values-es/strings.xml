@@ -100,12 +100,10 @@
     <string name="guest_long">Invitado (sin contraseña)</string>
     <string name="sign_in_how">Iniciar sesión como</string>
     <string name="show_password">Mostrar contraseña</string>
-    <string name="eyes_off">No (ver en 2D)</string>
+    <string name="eyes_off">2D (normal)</string>
     <string name="eyes_side">Lado a lado</string>
     <string name="eyes_top">Arriba y abajo</string>
     <string name="eyes_red">Gafas rojo-cian</string>
-    <string name="eyes_closed">3D desactivado</string>
-    <string name="eyes_reopen">Abre el disco de nuevo para ver también los menús en 3D</string>
     <string name="not_here">No compatible con este dispositivo</string>
     <string name="screen_no">No compatible con esta pantalla</string>
     <string name="auto">Automático</string>
@@ -194,4 +192,5 @@
     <string name="comments">comentarios</string>
     <string name="lost_pictures">%1$d%% de imágenes perdidas</string>
     <string name="e_full">El menú necesita %1$d MB y no hay espacio suficiente</string>
+    <string name="ask_3d">Este disco es 3D. ¿Cómo quieres verlo?</string>
 </resources>

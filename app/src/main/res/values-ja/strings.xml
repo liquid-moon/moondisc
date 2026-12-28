@@ -100,12 +100,10 @@
     <string name="guest_long">ゲスト（パスワードなし）</string>
     <string name="sign_in_how">サインイン方法</string>
     <string name="show_password">パスワードを表示</string>
-    <string name="eyes_off">オフ（2Dで見る）</string>
+    <string name="eyes_off">2D（通常表示）</string>
     <string name="eyes_side">サイドバイサイド</string>
     <string name="eyes_top">トップアンドボトム</string>
     <string name="eyes_red">赤青メガネ</string>
-    <string name="eyes_closed">3Dをオフにしました</string>
-    <string name="eyes_reopen">ディスクを開き直すとメニューも3Dモードになります</string>
     <string name="not_here">この端末は非対応です</string>
     <string name="screen_no">この画面は非対応です</string>
     <string name="auto">自動</string>
@@ -194,4 +192,5 @@
     <string name="comments">音声解説</string>
     <string name="lost_pictures">%1$d%% のコマを表示できず</string>
     <string name="e_full">メニューに %1$d MB 必要ですが、空き容量が足りません</string>
+    <string name="ask_3d">3Dディスクです。どう見ますか？</string>
 </resources>

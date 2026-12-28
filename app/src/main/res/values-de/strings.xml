@@ -100,12 +100,10 @@
     <string name="guest_long">Gast (ohne Passwort)</string>
     <string name="sign_in_how">Anmelden als</string>
     <string name="show_password">Passwort zeigen</string>
-    <string name="eyes_off">Aus (in 2D)</string>
+    <string name="eyes_off">2D (normal)</string>
     <string name="eyes_side">Nebeneinander</string>
     <string name="eyes_top">Übereinander</string>
     <string name="eyes_red">Rot-Cyan-Brille</string>
-    <string name="eyes_closed">3D ist aus</string>
-    <string name="eyes_reopen">Disc neu öffnen, damit auch die Menüs in 3D erscheinen</string>
     <string name="not_here">Auf diesem Gerät nicht möglich</string>
     <string name="screen_no">Vom Bildschirm nicht unterstützt</string>
     <string name="auto">Automatisch</string>
@@ -194,4 +192,5 @@
     <string name="comments">Kommentar</string>
     <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
     <string name="e_full">Das Menü braucht %1$d MB, mehr als frei ist</string>
+    <string name="ask_3d">Diese Disc ist in 3D. Wie möchtest du sie sehen?</string>
 </resources>

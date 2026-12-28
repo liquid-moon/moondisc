@@ -100,12 +100,10 @@
     <string name="guest_long">Invité (sans mot de passe)</string>
     <string name="sign_in_how">Se connecter en tant que</string>
     <string name="show_password">Afficher le mot de passe</string>
-    <string name="eyes_off">Non (voir en 2D)</string>
+    <string name="eyes_off">2D (normal)</string>
     <string name="eyes_side">Côte à côte</string>
     <string name="eyes_top">Haut-bas</string>
     <string name="eyes_red">Lunettes rouge-cyan</string>
-    <string name="eyes_closed">3D désactivée</string>
-    <string name="eyes_reopen">Rouvrez le disque pour avoir aussi les menus en 3D</string>
     <string name="not_here">Non pris en charge ici</string>
     <string name="screen_no">Non pris en charge par l’écran</string>
     <string name="auto">Automatique</string>
@@ -194,4 +192,5 @@
     <string name="comments">commentaires</string>
     <string name="lost_pictures">%1$d%% d’images perdues</string>
     <string name="e_full">Le menu demande %1$d Mo, plus que l’espace libre</string>
+    <string name="ask_3d">Ce disque est en 3D. Comment le regarder ?</string>
 </resources>

@@ -100,12 +100,10 @@
     <string name="guest_long">访客（不用密码）</string>
     <string name="sign_in_how">登录方式</string>
     <string name="show_password">显示密码</string>
-    <string name="eyes_off">关（看 2D）</string>
+    <string name="eyes_off">2D（普通画面）</string>
     <string name="eyes_side">左右并排</string>
     <string name="eyes_top">上下并排</string>
     <string name="eyes_red">红蓝眼镜</string>
-    <string name="eyes_closed">3D 已关闭</string>
-    <string name="eyes_reopen">重新打开光盘后，光盘菜单也会用 3D 模式</string>
     <string name="not_here">这台设备不支持</string>
     <string name="screen_no">这个屏幕不支持</string>
     <string name="auto">自动</string>
@@ -194,4 +192,5 @@
     <string name="comments">导评</string>
     <string name="lost_pictures">%1$d%% 的画面来不及显示</string>
     <string name="e_full">菜单需要 %1$d MB，这台设备的可用空间不够</string>
+    <string name="ask_3d">这是 3D 光盘，要怎么看？</string>
 </resources>
