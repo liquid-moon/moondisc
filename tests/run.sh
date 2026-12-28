@@ -10,6 +10,7 @@ javac -nowarn -Xlint:none -encoding UTF-8 -cp "${ANDROID_JAR:?set ANDROID_JAR}" 
 javac -nowarn -encoding UTF-8 -cp "$out/app" -d "$out/tests" io/github/moondisc/*.java
 java -cp "$out/tests:$out/app" io.github.moondisc.LinkTest
 java -cp "$out/tests:$out/app" io.github.moondisc.DriveTest
+java -cp "$out/tests:$out/app" io.github.moondisc.FingerTest
 mkdir "$out/disc"; javac -nowarn -Xlint:none -source 8 -target 8 -encoding UTF-8 -d "$out/disc" disc/*.java
 java -cp "$out/tests:$out/app" io.github.moondisc.FenceTest "$out/disc"
 java -Djava.awt.headless=true -cp "$out/tests:$out/app" io.github.moondisc.UiTest $app/res "$regular" "$bold" ${3:+"$3"}

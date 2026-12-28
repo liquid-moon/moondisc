@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package io.github.moondisc;
+
+import java.util.*;
+
+/** Touching menus that only know arrow keys: made-up menus with buttons in rows, with words above a line, with ends that join, and with a moving background. */
+public class FingerTest {
+    static final class Fake implements Finger.Menu {
+        final int cols, rows, w, h, dx, dy; final boolean line, round, busy; int at, pressed = -1, keys; final Random rnd = new Random(5);
+        Fake(int cols, int rows, int w, int h, boolean line, boolean round, boolean busy) { this.cols = cols; this.rows = rows; this.w = w; this.h = h; dx = w + 40; dy = h + 14; this.line = line; this.round = round; this.busy = busy; }
+        public synchronized int[] look() {
+            int[] p = new int[1920 * 1080];
+            for (int i = 0; i < cols * rows; i++) { int x = 100 + i % cols * dx, y = 300 + i / cols * dy; fill(p, x + 10, y + 10, w - 20, h - 24, 0xFFAAAAAA); if (i == at) if (line) fill(p, x + w / 3, y + h - 8, w / 3, 6, 0xFFFF0000); else fill(p, x, y, w, h, 0xFFFFCC44); }
+            if (busy) for (int i = 0; i < 40; i++) fill(p, rnd.nextInt(1900), rnd.nextInt(1060), 9, 9, 0xFFFFFFFF);
+            return p;
+        }
+        private static void fill(int[] p, int x, int y, int w, int h, int c) { for (int j = y; j < y + h; j++) Arrays.fill(p, j * 1920 + x, j * 1920 + x + w, c); }
+        public synchronized void key(int k) {
+            keys++; int c = at % cols, r = at / cols; if (k == Ui.OK) { pressed = at; return; }
+            if (k == Ui.LEFT) c--; if (k == Ui.RIGHT) c++; if (k == Ui.UP) r--; if (k == Ui.DOWN) r++;
+            if (round) { c = (c + cols) % cols; r = (r + rows) % rows; } if (c >= 0 && c < cols && r >= 0 && r < rows) at = r * cols + c;
+        }
+        public void log(String s) { }
+        float x(int i) { return 100 + i % cols * dx + w * .3f; }
+        float y(int i) { return 300 + i / cols * dy + h * .4f; }
+    }
+    public static void main(String[] a) {
+        int bad = 0;
+        Object[][] menus = {{"list", new int[]{1, 6, 400, 60}, false, false, false}, {"list that goes round", new int[]{1, 5, 400, 60}, false, true, false}, {"row of words with a line", new int[]{5, 1, 200, 60}, true, false, false}, {"the same, going round", new int[]{5, 1, 200, 60}, true, true, false}, {"two words, going round", new int[]{2, 1, 250, 60}, true, true, false}, {"two buttons, going round", new int[]{1, 2, 400, 60}, false, true, false}, {"pictures in a grid", new int[]{4, 2, 300, 180}, false, false, false}, {"grid over a moving background", new int[]{3, 2, 300, 180}, false, false, true}};
+        for (Object[] m : menus) {
+            int[] s = (int[]) m[1]; int n = s[0] * s[1], wrong = 0, keys = 0, tries = 0;
+            for (int from = 0; from < n; from++) for (int to = 0; to < n; to++) { Fake f = new Fake(s[0], s[1], s[2], s[3], (Boolean) m[2], (Boolean) m[3], (Boolean) m[4]); f.at = from; boolean ok = new Finger(f).tap(f.x(to), f.y(to)); tries++; keys += f.keys; if (!ok || f.pressed != to) wrong++; }
+            if (wrong > 0) bad++; System.out.println((wrong > 0 ? "FAIL " : "ok   ") + m[0] + ": " + tries + " touches, " + wrong + " wrong, " + keys / tries + " keys each");
+        }
+        Fake f = new Fake(1, 4, 400, 60, false, false, false); boolean hit = new Finger(f).tap(1500, 900); boolean ok = !hit && f.keys == 0; if (!ok) bad++; System.out.println((ok ? "ok   " : "FAIL ") + "an empty place presses nothing");
+        System.out.println("failed: " + bad); System.exit(bad > 0 ? 1 : 0);
+    }
+}

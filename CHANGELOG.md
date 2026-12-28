@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.0
+
+- Blu-ray menus can be touched. Menus without Java know where their buttons are. For Java menus, which only know a remote control, the player leads the highlight to the finger and presses OK when it has arrived
+- A touch where there is nothing to press shows or hides the arrow keys
+
 ## 0.12.0
 
 - Bad networks: when the connection to a network drive fails, playback waits and goes on by itself, for up to ten minutes. The screen says what is happening, and closing the disc works at once

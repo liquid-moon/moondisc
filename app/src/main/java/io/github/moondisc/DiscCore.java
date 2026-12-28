@@ -19,7 +19,7 @@ abstract class DiscCore extends Core implements Libbluray.Host {
         String id = "00000000000000000000000000000000"; File f = new File(root, "CERTIFICATE/id.bdmv"); if (f.isFile()) id = BdFiles.discId(BdFiles.read(f))[0]; Libbluray.host = this; Libbluray.init(1, id, root.getPath(), persistent.getPath(), bindingUnit.getPath());
         clock = new Thread(new Runnable() { public void run() { while (alive) { try { Thread.sleep(20); tick(); if (hdmv != null) hdmv.tick(); } catch (InterruptedException e) { return; } catch (Throwable e) { log(true, "clock", String.valueOf(e)); } } } }, "disc-clock"); clock.start(); if (play(0xffff) == 0 && play(0) == 0) playMain();
     }
-    void stop() { leaveHdmv(); alive = false; clock.interrupt(); Libbluray.shutdown(); closeList(); }
+    void stop() { finger.stop(); leaveHdmv(); alive = false; clock.interrupt(); Libbluray.shutdown(); closeList(); }
     /** The subtitle track to show; pid 0 = none. first = time stamp of the clip's first picture, 45 kHz. */
     protected void subtitle(int pid, boolean on, boolean hdr, long first) { }
     /** Position in the clip, about every 20 ms while playing. */
@@ -53,7 +53,10 @@ abstract class DiscCore extends Core implements Libbluray.Host {
     private static String format(StreamInfo s) { return audioName(s.getCodingTypeValue()); }
     static String audioName(int t) { switch (t & 255) { case 0x80: case 0xA0: return "LPCM"; case 3: return "MPEG"; case 0x81: return "Dolby Digital"; case 0x82: return "DTS"; case 0x83: return "TrueHD"; case 0x84: return "Dolby Digital Plus"; case 0x85: case 0x86: return "DTS-HD"; default: return ""; } }
     /** One press of the BD remote, in the player core's key numbers. */
-    void key(int k) { boolean h = hdmv != null && hdmv.active(); if (k == 10) { if (h) hdmv.suspend(); play(0); return; } if (h) { hdmv.key(k); return; } if (!bdj) return; Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x80000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x40000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x20000000); }
+    private final Finger finger = new Finger(new Finger.Menu() { public int[] look() { bdjrt.awt.Image m = bdjrt.awt.Component.screen; int[] p = bdjrt.awt.Toolkit.host.read(m); return p != null && p == m.pix ? p.clone() : p; } public void key(int k) { press(k); } public void log(String s) { DiscCore.this.log(false, "core", s); } });
+    @Override boolean point(float x, float y) { if (hdmv != null && hdmv.active()) return hdmv.point(x, y); return bdj && finger.tap(x, y); }
+    void key(int k) { finger.stop(); press(k); }
+    private void press(int k) { boolean h = hdmv != null && hdmv.active(); if (k == 10) { if (h) hdmv.suspend(); play(0); return; } if (h) { hdmv.key(k); return; } if (!bdj) return; Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x80000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x40000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x20000000); }
     /** Lets HDMV menus read their graphics from the disc's clips. */
     Udf disc; private Hdmv hdmv; private volatile boolean bdj; private boolean holding; private long holdAt;
     private Hdmv hdmv() { if (hdmv == null) try { hdmv = new Hdmv(new Hdmv.Player() {

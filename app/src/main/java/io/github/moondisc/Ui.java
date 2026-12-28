@@ -29,7 +29,7 @@ final class Ui {
     private boolean hadTrouble;
     /** Call a few times a second; true while something must be redrawn. */
     boolean tick() {
-        long n = host.now(); if (!asked && n > backAt + 900) { asked = true; if (mode == PLAY && panel == null && host.menuShown()) toast(L.t("back_again")); } if (scrub >= 0 && !scrubbing && n > scrubAt) { host.seek(scrub); scrub = -1; } String bad = mode == HOME ? null : host.trouble(); boolean r = bad != null || hadTrouble; hadTrouble = bad != null; r |= controls || n < toastUntil + 400 || panel != null || info; if (controls && !scrubbing && panel == null && n > until && host.state().playing) { controls = false; r = true; }
+        long n = host.now(); if (!asked && n > backAt + 900) { asked = true; if (mode == PLAY && panel == null && host.menuShown()) toast(L.t("back_again")); } if (scrub >= 0 && !scrubbing && n > scrubAt) { host.seek(scrub); scrub = -1; } String bad = mode == HOME ? null : host.trouble(); boolean r = bad != null || hadTrouble; hadTrouble = bad != null; r |= controls || n - tapAt < 4400 || n < toastUntil + 400 || panel != null || info; if (controls && !scrubbing && panel == null && n > until && host.state().playing) { controls = false; r = true; }
         if ("resume".equals(panel) && n > resumeUntil) { panel = null; r = true; } return r;
     }
     /** The film itself is showing, with nothing from the disc's menu on top. */
@@ -42,6 +42,7 @@ final class Ui {
     // ---- drawing
     void draw(Pen p) {
         g = p; W = p.width(); H = p.height(); M = tv ? 48 : 28; hits.clear(); bw = 0; if (mode == HOME) home0(); else if (mode == LOADING) loading0(); else { if (controls) controls0(); else if (touch && panel == null) { if (!film() && pad) pad0(); } if (info && status != null) { float w = Math.min(W - 2 * M, g.measure(status, 12, false) + 20); g.rect(8, 8, w, 26, 6, SHADE); g.text(fit(status, 12, false, w - 16), 18, 25, 12, INK, 0, false); } }
+        if (host.now() - tapAt < 4000) { float a = (host.now() - tapAt) % 600 / 600f; g.ring(tapX, tapY, 16 + 14 * a, 3, 0xCCFFFFFF); }
         if (panel != null) panel0(); String wrong = mode == HOME ? null : host.trouble(); if (wrong != null) { float w = Math.min(W - 2 * M, g.measure(wrong, 15, true) + 58), x = (W - w) / 2, y = mode == LOADING ? H / 2 + 52 : M + 50; g.rect(x, y, w, 38, 19, 0xF0222A38); float a = host.now() % 1200 / 1200f; for (int i = 0; i < 3; i++) g.rect(x + 16 + i * 8, y + 16, 5, 5, 2.5f, (int) (a * 3) == i ? BLUE : 0xFF4A5568); g.text(fit(wrong, 15, true, w - 58), x + 44, y + 25, 15, INK, 0, true); }
         if (host.now() < toastUntil) { float w = g.measure(toast, 15, false) + 36; g.rect((W - w) / 2, H * .72f, w, 38, 19, 0xF0222A38); g.text(toast, W / 2, H * .72f + 25, 15, INK, 1, false); }
         boolean found = false; for (Hit h : hits) found |= h.id.equals(focus); if (!found && !hits.isEmpty()) for (Hit h : hits) if (h.id.equals("open") || h.id.equals("play") || h.id.equals("p0") || h.id.equals("back")) { focus = h.id; break; }
@@ -154,10 +155,13 @@ final class Ui {
     private Hit find(float x, float y) { for (int i = hits.size() - 1; i >= 0; i--) { Hit h = hits.get(i); if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; } return null; }
     void down(float x, float y) { keyed = false; downX = x; downY = lastY = y; downAt = host.now(); dragged = held = false; down = find(x, y); if (down != null && down.id.equals("bar") && bw > 0) { scrubbing = true; move(x, y); } }
     void move(float x, float y) { if (scrubbing) { DiscCore.State s = host.state(); scrub = (long) (Math.max(0, Math.min(1, (x - bx) / bw)) * Math.max(0, s.dur - 2000)); until = host.now() + HIDE; host.changed(); return; } if (Math.abs(x - downX) > 12 || Math.abs(y - downY) > 12) dragged = true; if (dragged && (panel != null || mode == HOME)) { scroll = Math.max(0, Math.min(scrollMax, scroll + lastY - y)); host.changed(); } lastY = y; if (!dragged && !held && down != null && down.hold != null && host.now() - downAt > 550) { held = true; down.hold.run(); host.changed(); } }
+    private float tapX, tapY; private long tapAt = -10000;
+    /** The disc's menu has dealt with a touch. Where there was nothing to press, a touch shows or hides the arrow keys. */
+    void touched(boolean hit) { tapAt = -10000; if (!hit && mode == PLAY && panel == null && !controls) pad = !pad; host.changed(); }
     void up(float x, float y) {
         if (scrubbing) { scrubbing = false; host.seek(scrub); scrub = -1; until = host.now() + HIDE; host.changed(); return; } if (held) return; if (!dragged && down != null && down.hold != null && host.now() - downAt > 550) { down.hold.run(); host.changed(); return; }
         if (dragged) { if (mode == PLAY && panel == null && !controls && !film()) { float dx = x - downX, dy = y - downY; if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) host.disc(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? RIGHT : LEFT : dy > 0 ? DOWN : UP); } return; }
-        if (down != null) { focus = down.id; until = host.now() + HIDE; down.run.run(); host.changed(); return; } if (mode != PLAY) return; if (panel == null && !controls && host.menuShown()) { float vw = Math.min(W, H * 16 / 9), vh = Math.min(H, W * 9 / 16); if (host.point((x - (W - vw) / 2) * 1920 / vw, (y - (H - vh) / 2) * 1080 / vh)) return; } long n = host.now(); boolean twice = n - lastTap < 320 && Math.abs(x - lastTapX) < 80; lastTap = n; lastTapX = x;
+        if (down != null) { focus = down.id; until = host.now() + HIDE; down.run.run(); host.changed(); return; } if (mode != PLAY) return; if (panel == null && !controls && host.menuShown()) { float vw = Math.min(W, H * 16 / 9), vh = Math.min(H, W * 9 / 16); if (host.point((x - (W - vw) / 2) * 1920 / vw, (y - (H - vh) / 2) * 1080 / vh)) { tapX = x; tapY = y; tapAt = host.now(); host.changed(); return; } } long n = host.now(); boolean twice = n - lastTap < 320 && Math.abs(x - lastTapX) < 80; lastTap = n; lastTapX = x;
         if (film() || controls) { if (twice && film() && (x < W * .35f || x > W * .65f)) { show(null); step(x > W / 2 ? 10000 : -10000); toast(x > W / 2 ? L.t("forward10") : L.t("back10")); lastTap = 0; } else if (controls) controls = false; else show("play"); } else if (!pad) { pad = true; } else pad = false; host.changed();
     }
 }

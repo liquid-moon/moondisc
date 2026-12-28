@@ -23,6 +23,12 @@ final class Hdmv {
     /** Before the main menu is called up during a film, so that the menu can go back to it. */
     synchronized void suspend() { if (object == null && playing != null) { if (playing.resume) { save(); suspended = playing; suspendedPc = playingPc; } playing = null; } else if (object != null) { object = null; ig = false; } }
     synchronized boolean key(int k) { if (!active || set == null) return false; if (k == 11) { popup(!popupOn); run(); return true; } input(k); run(); return true; }
+    /** A touch: chooses the button there and presses it. False when there is none. */
+    synchronized boolean point(float px, float py) {
+        if (!active || set == null || set.popup && !popupOn || !drawn) return false; Page g = page(); if (g == null) return false; float x = px * set.w / 1920, y = py * set.h / 1080, near = 25; int size = 0; Button hit = null;
+        for (int i = 0; i < g.groups.length; i++) { Button b = active(g, i); if (b == null) continue; int w = 0, h = 0; for (int k = 0; k < 6; k += 2) { byte[] o = b.a[k] >= 0xffff ? null : set.objects.get(b.a[k]); if (o != null) { w = Math.max(w, u16(o, 0)); h = Math.max(h, u16(o, 2)); } } if (w == 0) continue; float dx = Math.max(0, Math.max(b.x - x, x - b.x - w)), dy = Math.max(0, Math.max(b.y - y, y - b.y - h)), d = Math.max(dx, dy); if (d < near || d == near && hit != null && w * h < size) { near = d; size = w * h; hit = b; } }
+        if (hit == null) return false; touch(); if (in != null || out != null) return true; boolean other = hit.id != psr(10); if (other) select(hit.id); if (hit.auto) { if (other) render(0xffff, true); } else { render(hit.id, false); if (hit.soundActivate < 255) p.sound(hit.soundActivate); execute(hit); } run(); return true;
+    }
     /** Timers and animations; also picks up graphics that finished loading. */
     synchronized void tick() { if (!active) return; Set2 s = loaded; if (s != null) { loaded = null; if (s.serial == serial) { set = s; dirty = true; selectPage(0, false); render(0xffff, true); } } if (set != null) { animate(); timers(); } if (object != null) run(); flush(); }
     // ---- registers
