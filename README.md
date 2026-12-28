@@ -15,7 +15,8 @@ This is a beta. See [what has been tested](docs/STATUS.md).
 - From ISO files, from folders with `BDMV` or `VIDEO_TS`, and from a disc drive on USB
 - Films in H.264, HEVC, VC-1 and MPEG-2, with interlaced DVD pictures put together; HDR on HDR screens, converted to normal range on others
 - Dolby Digital, Dolby Digital Plus, TrueHD, DTS, DTS-HD, MPEG and LPCM sound, decoded by the app itself
-- Subtitles, chapters, resume, and skipping trailers with one key
+- Subtitles, chapters and resume
+- Settings for the languages of sound, subtitles and disc menus, buffering, HDR, 3D, sound output and sound delay
 - 3D discs: side by side, top and bottom, or red-cyan
 - One app for phones and TVs, made to be used with a remote control
 - English, 繁體中文, 简体中文, 日本語, 한국어, Español, Français, Deutsch
@@ -45,6 +46,13 @@ Needs Android 7.0 or newer. Download the APK from the Releases page and open it.
 ## Kodi
 
 `kodi/context.moondisc` is an add-on for Kodi on Android that puts "Open in Moondisc" in the context menu of ISO files. Other apps can start a disc with a link: `moondisc://open?src=<address of the ISO, percent-encoded>`.
+
+## Good to know
+
+- **4K discs need a device with a 4K decoder.** Many 1080p projectors and small boxes have none; the app then says so.
+- **3D is decoded by the processor** and needs a fast one. When the device is too slow, the app changes to 2D.
+- **Sound leaves the device as PCM**: stereo, or 5.1 and 7.1 when an HDMI output takes it. Dolby Atmos and DTS:X play as their 5.1 or 7.1 base, and Dolby Vision as HDR10.
+- The first time, a disc with a Java menu takes up to a minute or two on slow devices, because its menu program is converted.
 
 ## Not supported
 

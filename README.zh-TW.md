@@ -15,7 +15,8 @@
 - 來源：ISO 檔、內有 `BDMV` 或 `VIDEO_TS` 的資料夾、USB 光碟機
 - 影片格式：H.264、HEVC、VC-1、MPEG-2（含 DVD 去隔行）；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
 - 音訊格式：Dolby Digital、Dolby Digital Plus、TrueHD、DTS、DTS-HD、MPEG、LPCM，由 App 自己解碼
-- 字幕、章節、續播，一個按鍵跳過預告
+- 字幕、章節、續播
+- 設定：音軌、字幕與光碟選單的語言，緩衝、HDR、3D、聲音輸出、聲音延遲
 - 3D 光碟：左右並排、上下並排、紅藍眼鏡
 - 手機和電視用同一個 App，可以只用遙控器操作
 - 介面語言：English、繁體中文、简体中文、日本語、한국어、Español、Français、Deutsch
@@ -45,6 +46,13 @@ Moondisc 透過 **SMB** 開啟網路硬碟裡的光碟，也就是 Windows「共
 ## Kodi
 
 `kodi/context.moondisc` 是 Android 版 Kodi 的附加元件，會在 ISO 檔的操作選單加上「用 Moondisc 開啟」。其他 App 可以用連結開啟光碟：`moondisc://open?src=<ISO 的位址，百分號編碼>`。
+
+## 使用前要知道
+
+- **4K 光碟需要能解 4K 的裝置。**許多 1080p 投影機和小型播放盒沒有這個能力，App 會直接說明。
+- **3D 由處理器解碼**，需要較快的處理器。跑不動時會自動改用 2D。
+- **聲音以 PCM 輸出**：立體聲，或在 HDMI 設備支援時輸出 5.1、7.1。Dolby Atmos 和 DTS:X 只播放底層的 5.1 或 7.1，杜比視界以 HDR10 播放。
+- 使用 Java 選單的光碟第一次開啟要轉換選單程式，較慢的裝置可能要一兩分鐘。
 
 ## 不支援
 

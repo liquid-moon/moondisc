@@ -13,4 +13,4 @@ Android only installs an update over an app signed with the same key. Make the k
    ```
 3. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, and add the changes to `CHANGELOG.md`.
 4. Run `./gradlew assembleRelease`. The APK is in `app/build/outputs/apk/release`.
-5. On GitHub, make a release with a tag such as `v0.9.0`, and attach the APK and a zip of `kodi/context.moondisc`.
+5. On GitHub, make a release with a tag such as `v0.14.0`, and attach the APK and a zip of `kodi/context.moondisc`.
