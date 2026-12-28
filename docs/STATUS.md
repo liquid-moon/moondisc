@@ -1,6 +1,6 @@
 # What has been tested
 
-Version 0.10.0 adds DVD, disc folders and USB drives to 0.9.0. The project came out of a private test app. The engine is the same, but the name, the texts and the build of the decoders are new, and **this version has only been checked on a PC so far**: the interface in every language, one HDMV and one BD-J menu, the decoders, and a home-made DVD with moving and still menus, chapters, two sound tracks, subtitles, resuming, and an interlaced 4:3 title. The table shows what the test app went through before the change of name.
+Version 0.10 adds DVD, disc folders and USB drives to 0.9.0. The project came out of a private test app. The engine is the same, but the name, the texts and the build of the decoders are new, and **this version has only been checked on a PC so far**: the interface in every language, one HDMV and one BD-J menu, the decoders, and a home-made DVD with moving and still menus, chapters, two sound tracks, subtitles, resuming, and an interlaced 4:3 title. The table shows what the test app went through before the change of name.
 
 | | Result |
 |---|---|
