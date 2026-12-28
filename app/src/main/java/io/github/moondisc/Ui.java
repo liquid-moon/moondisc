@@ -8,7 +8,7 @@ final class Ui {
     /** What Ui asks the app to do. */
     interface Host {
         void pick(); void openRecent(Recent r); void openFile(File f); void forget(Recent r); Net net(); void addNet(Net.Server old); void openNet(Net.Server s, String share, String path); List<Recent> recents(); boolean needFiles(); void askFiles(); File[] roots(); /** Name of an optical drive on USB, null when there is none. */ String driveName(); void openDrive();
-        /** Whether the disc in the player has 3D films. */ boolean disc3d(); /** How they are shown, see Stereo. */ int eyes(); void eyes(int mode); DiscCore.State state(); boolean menuShown(); /** A touch on a menu, on a plane of 1920 x 1080. False when the menu does not take touches. */ boolean point(float x, float y); void disc(int key); void pause(boolean on); void seek(long ms); void audio(int n); void subtitle(int n); void playMain(); void closeDisc(); void quit(); void share(); void bench(); /** 0 = the picture is not HDR, 1 = HDR shown in normal range, 2 = HDR. */ int hdrNow(); String hdrText(); void hdrSwitch(); void changed(); long now();
+        /** Whether the disc in the player has 3D films. */ boolean disc3d(); /** How they are shown, see Stereo. */ int eyes(); void eyes(int mode); DiscCore.State state(); boolean menuShown(); /** A touch on a menu, on a plane of 1920 x 1080. False when the menu does not take touches. */ boolean point(float x, float y); void disc(int key); void pause(boolean on); void seek(long ms); void audio(int n); void subtitle(int n); void playMain(); void closeDisc(); void quit(); void share(); void bench(); /** 0 = the picture is not HDR, 1 = HDR shown in normal range, 2 = HDR. */ int hdrNow(); String hdrText(); void hdrSwitch(); void changed(); /** Why the picture stands still, or null. */ String trouble(); long now();
     }
     static final int HOME = 0, LOADING = 1, PLAY = 2, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15, OK = 16, BACK = 1, MENU = 11, TOP = 10, MORE = 2, PLAYPAUSE = 3, NEXT = 4, PREV = 5, FORWARD = 6, REWIND = 7;
     private static final int BG = 0xFF0B0E14, CARD = 0xFF181E29, CARD2 = 0xFF222A38, INK = 0xFFF2F5FA, DIM = 0xFF9BA6B8, BLUE = 0xFF4C9DFF, SHADE = 0xE60B0E14, WARM = 0xFFFFC45C; private static final long HIDE = 4000;
@@ -26,9 +26,10 @@ final class Ui {
     /** Offers to continue where the film was left. */
     void offer(Recent r) { resume = r; resumeUntil = host.now() + 12000; panel = "resume"; focus = "p0"; scroll = 0; host.changed(); }
     void toast(String s) { toast = s; toastUntil = host.now() + (s.length() > 16 ? 6000 : 2500); host.changed(); } void info(String s) { status = s; if (info) host.changed(); } boolean onDisc() { return mode == PLAY; } int mode() { return mode; } boolean wantsInfo() { return info; }
+    private boolean hadTrouble;
     /** Call a few times a second; true while something must be redrawn. */
     boolean tick() {
-        long n = host.now(); if (!asked && n > backAt + 900) { asked = true; if (mode == PLAY && panel == null && host.menuShown()) toast(L.t("back_again")); } if (scrub >= 0 && !scrubbing && n > scrubAt) { host.seek(scrub); scrub = -1; } boolean r = controls || n < toastUntil + 400 || panel != null || info; if (controls && !scrubbing && panel == null && n > until && host.state().playing) { controls = false; r = true; }
+        long n = host.now(); if (!asked && n > backAt + 900) { asked = true; if (mode == PLAY && panel == null && host.menuShown()) toast(L.t("back_again")); } if (scrub >= 0 && !scrubbing && n > scrubAt) { host.seek(scrub); scrub = -1; } String bad = mode == HOME ? null : host.trouble(); boolean r = bad != null || hadTrouble; hadTrouble = bad != null; r |= controls || n < toastUntil + 400 || panel != null || info; if (controls && !scrubbing && panel == null && n > until && host.state().playing) { controls = false; r = true; }
         if ("resume".equals(panel) && n > resumeUntil) { panel = null; r = true; } return r;
     }
     /** The film itself is showing, with nothing from the disc's menu on top. */
@@ -41,7 +42,8 @@ final class Ui {
     // ---- drawing
     void draw(Pen p) {
         g = p; W = p.width(); H = p.height(); M = tv ? 48 : 28; hits.clear(); bw = 0; if (mode == HOME) home0(); else if (mode == LOADING) loading0(); else { if (controls) controls0(); else if (touch && panel == null) { if (!film() && pad) pad0(); } if (info && status != null) { float w = Math.min(W - 2 * M, g.measure(status, 12, false) + 20); g.rect(8, 8, w, 26, 6, SHADE); g.text(fit(status, 12, false, w - 16), 18, 25, 12, INK, 0, false); } }
-        if (panel != null) panel0(); if (host.now() < toastUntil) { float w = g.measure(toast, 15, false) + 36; g.rect((W - w) / 2, H * .72f, w, 38, 19, 0xF0222A38); g.text(toast, W / 2, H * .72f + 25, 15, INK, 1, false); }
+        if (panel != null) panel0(); String wrong = mode == HOME ? null : host.trouble(); if (wrong != null) { float w = Math.min(W - 2 * M, g.measure(wrong, 15, true) + 58), x = (W - w) / 2, y = mode == LOADING ? H / 2 + 52 : M + 50; g.rect(x, y, w, 38, 19, 0xF0222A38); float a = host.now() % 1200 / 1200f; for (int i = 0; i < 3; i++) g.rect(x + 16 + i * 8, y + 16, 5, 5, 2.5f, (int) (a * 3) == i ? BLUE : 0xFF4A5568); g.text(fit(wrong, 15, true, w - 58), x + 44, y + 25, 15, INK, 0, true); }
+        if (host.now() < toastUntil) { float w = g.measure(toast, 15, false) + 36; g.rect((W - w) / 2, H * .72f, w, 38, 19, 0xF0222A38); g.text(toast, W / 2, H * .72f + 25, 15, INK, 1, false); }
         boolean found = false; for (Hit h : hits) found |= h.id.equals(focus); if (!found && !hits.isEmpty()) for (Hit h : hits) if (h.id.equals("open") || h.id.equals("play") || h.id.equals("p0") || h.id.equals("back")) { focus = h.id; break; }
     }
     private boolean on(String id) { return focus.equals(id) && (tv || !touch || keyed); } private boolean keyed;

@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% 的画面来不及显示</string>
     <string name="e_full">菜单需要 %1$d MB，这台设备的可用空间不够</string>
     <string name="ask_3d">这是 3D 光盘，要怎么看？</string>
+    <string name="net_lost">网络中断，正在重新连接…</string>
+    <string name="buffering">缓冲中…</string>
+    <string name="e_changed">网络硬盘上的文件已经改变，请重新打开光盘</string>
 </resources>

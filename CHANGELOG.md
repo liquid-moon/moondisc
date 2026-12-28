@@ -1,5 +1,11 @@
 # Changes
 
+## 0.12.0
+
+- Bad networks: when the connection to a network drive fails, playback waits and goes on by itself, for up to ten minutes. The screen says what is happening, and closing the disc works at once
+- A slow network is no longer taken for a broken one, or for a film that cannot be decoded. After running dry the player collects more before it goes on, and more again when it keeps happening
+- The Wi-Fi does not save power while a film comes over it
+
 ## 0.11.2
 
 - 3D: the choice between 2D and 3D only appears for 3D discs. The player asks when such a disc is opened, and it can be changed while it plays

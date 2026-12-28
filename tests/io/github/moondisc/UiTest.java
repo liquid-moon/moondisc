@@ -113,6 +113,7 @@ public class UiTest {
             check("3D is offered on 3D discs only", ((List<?>) rows.invoke(q, "more")).size() == plain + 1);
             q.ask3d("Film"); Screen.shot(q, 960, 540, System.getProperty("pictures") == null ? null : new File(System.getProperty("pictures"), "ask3d-" + tv + ".png")); check("asks before a 3D disc starts, last answer first: " + get(q, "focus"), "eyes".equals(get(q, "panel")) && get(q, "focus").equals("p1"));
             d.log.setLength(0); q.key(Ui.UP); q.key(Ui.OK); check("the answer: " + d.log, d.log.toString().contains("eyes0") && get(q, "panel") == null);
+            q.playing("t"); d.t += 100000; q.tick(); d.trouble = L.t("net_lost"); check("a lost network is drawn", q.tick()); Screen.shot(q, 960, 540, System.getProperty("pictures") == null ? null : new File(System.getProperty("pictures"), "lost-" + tv + ".png")); d.trouble = null; check("and taken away again", q.tick());
             q.ask3d("Film"); d.log.setLength(0); q.key(Ui.BACK); check("back leaves the disc: " + d.log, d.log.toString().contains("close"));
         }
         Ui v = new Ui(h, false, true); h.menu = false; h.s.dur = 90000; h.s.pos = 5000; h.s.playing = true; v.playing("t");

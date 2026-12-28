@@ -18,19 +18,40 @@ interface Disk extends Closeable {
     final class Remote implements Disk {
         /** The drive sent less than was asked for; the connection itself is fine. */
         private static final class Cut extends IOException { Cut() { super(L.t("e_data")); } }
-        interface Connector { Smb connect() throws IOException; }
+        /** The file on the drive is no longer the one that was opened. */
+        private static final class Changed extends IOException { Changed() { super(L.t("e_changed")); } }
+        /** Makes connections to one drive, and decides how long to keep trying when the network fails. */
+        static abstract class Connector {
+            abstract Smb connect() throws IOException;
+            /** The network has failed for more than a moment, or works again. */ void lost(boolean now) { }
+            /** How long to go on trying, in ms. */ volatile long patience = 45000;
+            private volatile boolean closed, troubled, once; private final Set<Smb> links = Collections.newSetFromMap(new WeakHashMap<Smb, Boolean>());
+            final Smb open() throws IOException { if (closed) throw new IOException(L.t("e_disc_closed")); Smb s = connect(); synchronized (links) { links.add(s); } if (closed) s.close(); once = true; return s; }
+            /** Ends all waiting at once. */
+            final void shut() { closed = true; List<Smb> l; synchronized (links) { l = new ArrayList<Smb>(links); links.clear(); } for (Smb s : l) if (s != null) s.close(); }
+            /** After try number go (from 0) failed: waits a little before the next one, or gives up. since: nanoTime of the first try. */
+            final void again(IOException e, int go, long since) throws IOException {
+                boolean refused = e instanceof Smb.Failure && ((Smb.Failure) e).login(); // a drive that has just started may refuse at first; more tries could lock the account
+                if (closed || e instanceof Changed || refused && (!once || go > 1) || System.nanoTime() - since > patience * 1000000L) throw e;
+                if (go > 0 && !troubled) { troubled = true; lost(true); }
+                long end = System.nanoTime() + (refused ? 5000 : Math.min(3000, 200L << Math.min(go, 5))) * 1000000L; while (!closed && System.nanoTime() < end) try { Thread.sleep(50); } catch (InterruptedException x) { throw new InterruptedIOException(); }
+            }
+            final void fine() { if (troubled) { troubled = false; lost(false); } }
+        }
         private static final class Piece { long no; Smb.Call call; Smb from; byte[] m; int start, len; long used; IOException bad; }
-        private static final int AHEAD = 8, KEEP = (int) Math.max(14, Math.min(32, Runtime.getRuntime().maxMemory() / (16 << 19))); private final Connector to; private final String share, path; private Smb link; private Smb.Handle file; private final int size; private final long length; private final Map<Long, Piece> pieces = new HashMap<Long, Piece>(); private final long[] recent = new long[8]; private int turn; private long clock; private boolean closed; volatile long bytes, waits; private long lastTry;
+        private static final int AHEAD = 8, KEEP = (int) Math.max(14, Math.min(32, Runtime.getRuntime().maxMemory() / (16 << 19))); private final Connector to; private final String share, path; private volatile Smb link; private volatile Smb.Handle file; private final Object joining = new Object(); private final int size; private volatile long length = -1; private final Map<Long, Piece> pieces = new HashMap<Long, Piece>(); private final long[] recent = new long[8]; private int turn; private long clock; private volatile boolean closed; volatile long bytes, waits; private long lastTry;
         Remote(Connector c, String share, String path) throws IOException { to = c; this.share = share; this.path = path; connect(); size = Math.min(1 << 19, link.readSize()); length = file.size; Arrays.fill(recent, -9); }
-        private void connect() throws IOException { Smb s = to.connect(); boolean ok = false; try { file = s.open(s.tree(share), path, false); link = s; ok = true; } finally { if (!ok) s.close(); } }
+        private void connect() throws IOException { Smb s = to.open(); boolean ok = false; try { Smb.Handle f = s.open(s.tree(share), path, false); if (length >= 0 && f.size != length) throw new Changed(); synchronized (this) { if (closed) throw new IOException(L.t("e_disc_closed")); file = f; link = s; } ok = true; } finally { if (!ok) s.close(); } }
+        /** Connects again when needed. Not while holding the lock on the pieces: that can take long, and closing must not wait for it. */
+        private void renew() throws IOException { if (link.alive()) return; synchronized (joining) { if (!closed && !link.alive()) { link.close(); connect(); } } }
         private synchronized Piece piece(long no, boolean ahead) throws IOException {
             if (closed) throw new IOException(L.t("e_disc_closed")); Piece p = pieces.get(no); if (p != null && p.bad == null) { if (!ahead) p.used = ++clock; return p; } if (no * size >= length) return null;
-            if (!link.alive()) { if (ahead) return null; link.close(); connect(); } p = new Piece(); p.no = no; p.used = ++clock; p.from = link; p.call = link.read(file, no * size, (int) Math.min(size, length - no * size)); pieces.put(no, p);
+            if (!link.alive()) { if (ahead) return null; throw new IOException(L.t("e_dropped")); } p = new Piece(); p.no = no; p.used = ++clock; p.from = link; p.call = link.read(file, no * size, (int) Math.min(size, length - no * size)); pieces.put(no, p);
             while (pieces.size() > KEEP) { Piece old = null; for (Piece x : pieces.values()) if (x != p && (old == null || x.used < old.used)) old = x; pieces.remove(old.no); } return p;
         }
         private Piece ready(long no) throws IOException {
-            for (int go = 0; ; go++) { Piece p = null; try { p = piece(no, false); if (p == null) throw new EOFException(L.t("e_cut")); synchronized (p) { if (p.m == null) { if (!p.call.finished()) waits++; byte[] m = p.call.get(); int[] d = Smb.data(m); int want = (int) Math.min(size, length - no * size); if (d[1] < want) throw new Cut(); p.start = d[0]; p.len = d[1]; p.m = m; p.call = null; bytes += d[1]; } } return p; }
-                catch (EOFException e) { throw e; } catch (Smb.Failure e) { if (p != null) p.bad = e; if (e.login() || go > 1) throw e; } catch (IOException e) { synchronized (this) { if (p != null) { p.bad = e; if (p.from == link && !(e instanceof Cut)) p.from.close(); } if (closed || go > 5) throw e; } try { Thread.sleep(Math.min(2000, 200L << go)); } catch (InterruptedException x) { throw new InterruptedIOException(); } } }
+            long since = System.nanoTime(); for (int go = 0; ; go++) { Piece p = null; try { renew(); p = piece(no, false); if (p == null) throw new EOFException(L.t("e_cut")); synchronized (p) { if (p.m == null) { if (!p.call.finished()) waits++; byte[] m = p.call.get(); int[] d = Smb.data(m); int want = (int) Math.min(size, length - no * size); if (d[1] < want) throw new Cut(); p.start = d[0]; p.len = d[1]; p.m = m; p.call = null; bytes += d[1]; to.fine(); } } return p; }
+                catch (EOFException e) { throw e; } catch (IOException e) { synchronized (this) { if (p != null) { p.bad = e; if (p.from == link && !(e instanceof Cut)) p.from.close(); /* also after a refusal: the drive may have forgotten the session or the file */ } } if (closed || e instanceof Cut && go > 5) throw e; to.again(e, go, since); } }
         }
         public void peek(long at, byte[] b) throws IOException {
             Smb.Call c = null; synchronized (this) { if (!closed && at + b.length <= length && !pieces.containsKey(at / size) && link.alive()) c = link.read(file, at, b.length); }
@@ -41,6 +62,6 @@ interface Disk extends Closeable {
         }
         /** Reading on from an earlier piece: fetch the next ones. */
         private void follow(long no) { synchronized (this) { boolean run = false, known = false; for (int i = 0; i < recent.length; i++) if (recent[i] == no) known = true; else if (recent[i] == no - 1) { run = true; recent[i] = no; } if (known && !run) return; if (!run) { recent[turn++ % recent.length] = no; return; } try { for (int i = 1; i <= AHEAD; i++) piece(no + i, true); } catch (IOException ignored) { } } }
-        public synchronized void close() { closed = true; pieces.clear(); if (link != null) { link.close(file); link.close(); } } String about() { return link.about(); }
+        public void close() { closed = true; Smb l = link; if (l != null) { l.close(file); l.close(); } synchronized (this) { pieces.clear(); } } String about() { return link.about(); }
     }
 }

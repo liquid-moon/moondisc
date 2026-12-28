@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% de imágenes perdidas</string>
     <string name="e_full">El menú necesita %1$d MB y no hay espacio suficiente</string>
     <string name="ask_3d">Disco 3D: ¿cómo quieres verlo?</string>
+    <string name="net_lost">Conexión perdida, reintentando…</string>
+    <string name="buffering">Cargando…</string>
+    <string name="e_changed">El archivo de la unidad de red ha cambiado. Ábrelo de nuevo</string>
 </resources>

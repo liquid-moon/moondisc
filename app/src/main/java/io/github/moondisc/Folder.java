@@ -68,10 +68,14 @@ abstract class Folder extends Udf {
         private final Disk.Remote.Connector to; private final String share, dir; private Smb link;
         Remote(Disk.Remote.Connector to, String share, String dir) { super(dir.substring(dir.lastIndexOf('\\') + 1)); this.to = to; this.share = share; this.dir = dir; }
         private String at(String p) { p = p.replace('/', '\\'); return dir.length() == 0 ? p : p.length() == 0 ? dir : dir + "\\" + p; }
-        private synchronized Smb link() throws IOException { if (link == null || !link.alive()) { if (link != null) link.close(); link = to.connect(); } return link; }
-        synchronized List<Entry> entries(String p) throws IOException { List<Entry> l = new ArrayList<Entry>(); for (Smb.Entry e : link().list(link().tree(share), at(p))) l.add(new Entry(e.name, e.dir, e.size)); return l; }
+        private synchronized Smb link() throws IOException { if (link == null || !link.alive()) { if (link != null) link.close(); link = to.open(); } return link; }
+        /** Small things are asked for again as a whole. */
+        private abstract class Try<T> { abstract T go() throws IOException; T run() throws IOException { long since = System.nanoTime(); for (int n = 0; ; n++) try { T t = go(); to.fine(); return t; } catch (EOFException e) { throw e; } catch (IOException e) { synchronized (Remote.this) { if (link != null) link.close(); } to.again(e, n, since); } } }
+        List<Entry> entries(final String p) throws IOException { return new Try<List<Entry>>() { List<Entry> go() throws IOException { return entries0(p); } }.run(); }
+        byte[] whole(final String p, final int size) throws IOException { return new Try<byte[]>() { byte[] go() throws IOException { return whole0(p, size); } }.run(); }
+        private synchronized List<Entry> entries0(String p) throws IOException { List<Entry> l = new ArrayList<Entry>(); for (Smb.Entry e : link().list(link().tree(share), at(p))) l.add(new Entry(e.name, e.dir, e.size)); return l; }
         Disk file(String p) throws IOException { return new Disk.Remote(to, share, at(p)); }
-        synchronized byte[] whole(String p, int size) throws IOException {
+        private synchronized byte[] whole0(String p, int size) throws IOException {
             byte[] b = new byte[size]; Smb s = link(); Smb.Handle h = s.open(s.tree(share), at(p), false);
             try { for (int done = 0; done < size; ) { byte[] m = s.read(h, done, Math.min(s.readSize(), size - done)).get(); int[] d = Smb.data(m); if (d[1] <= 0) throw new EOFException(L.t("e_cut")); System.arraycopy(m, d[0], b, done, d[1]); done += d[1]; } } finally { s.close(h); }
             return b;

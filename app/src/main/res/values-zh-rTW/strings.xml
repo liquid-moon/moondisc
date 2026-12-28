@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% 的畫面來不及顯示</string>
     <string name="e_full">選單需要 %1$d MB，這台裝置的可用空間不夠</string>
     <string name="ask_3d">這是 3D 光碟，要怎麼看？</string>
+    <string name="net_lost">網路中斷，重新連線中…</string>
+    <string name="buffering">緩衝中…</string>
+    <string name="e_changed">網路硬碟上的檔案已經改變，請重新開啟光碟</string>
 </resources>

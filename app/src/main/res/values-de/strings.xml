@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
     <string name="e_full">Das Menü braucht %1$d MB, mehr als frei ist</string>
     <string name="ask_3d">3D-Disc: Wie möchtest du sie sehen?</string>
+    <string name="net_lost">Verbindung verloren, neuer Versuch …</string>
+    <string name="buffering">Wird gepuffert …</string>
+    <string name="e_changed">Die Datei auf dem Netzlaufwerk hat sich geändert. Bitte neu öffnen</string>
 </resources>

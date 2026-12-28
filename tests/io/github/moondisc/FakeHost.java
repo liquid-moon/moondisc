@@ -22,6 +22,7 @@ final class FakeHost implements Ui.Host {
     public void addNet(Net.Server o) { l("addnet"); }
     public void openNet(Net.Server a, String b, String c) { l("net:" + b + ":" + c); }
     public List<Ui.Recent> recents() { return r; }
+    String trouble; public String trouble() { return trouble; }
     boolean three; int eyes = 1;
     public boolean disc3d() { return three; }
     public int eyes() { return eyes; }

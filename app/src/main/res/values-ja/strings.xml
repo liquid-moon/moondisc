@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% のコマを表示できず</string>
     <string name="e_full">メニューに %1$d MB 必要ですが、空き容量が足りません</string>
     <string name="ask_3d">3Dディスクです。どう見ますか？</string>
+    <string name="net_lost">接続が切れました。再接続中…</string>
+    <string name="buffering">バッファ中…</string>
+    <string name="e_changed">ネットワークドライブのファイルが変わりました。開き直してください</string>
 </resources>

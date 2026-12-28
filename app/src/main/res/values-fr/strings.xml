@@ -193,4 +193,7 @@
     <string name="lost_pictures">%1$d%% d’images perdues</string>
     <string name="e_full">Le menu demande %1$d Mo, plus que l’espace libre</string>
     <string name="ask_3d">Disque 3D : comment le regarder ?</string>
+    <string name="net_lost">Connexion perdue, nouvel essai…</string>
+    <string name="buffering">Mise en mémoire tampon…</string>
+    <string name="e_changed">Le fichier du disque réseau a changé. Ouvrez-le de nouveau</string>
 </resources>

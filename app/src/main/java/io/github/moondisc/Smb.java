@@ -8,8 +8,9 @@ final class Smb implements Closeable {
     static final class Handle { byte[] id; long size; int tree; }
     static final class Failure extends IOException { final int status; Failure(int s, String m) { super(m); status = s; } boolean login() { return status == 0xC000006D || status == 0xC000006E || status == 0xC0000022 || status == 0xC0000071 || status == 0xC0000072 || status == 0xC0000234 || status == 0xC0000224; } }
     /** One request under way. */
-    static final class Call { private byte[] answer; private IOException bad; private final CountDownLatch done = new CountDownLatch(1); private boolean signed, sealed; boolean finished() { return done.getCount() == 0; }
-        byte[] get() throws IOException { try { if (!done.await(20, TimeUnit.SECONDS)) throw new SocketTimeoutException(L.t("e_silent")); } catch (InterruptedException e) { throw new InterruptedIOException(); } if (bad != null) throw new IOException(bad.getMessage(), bad); return answer; } }
+    static final class Call { private byte[] answer; private IOException bad; private final CountDownLatch done = new CountDownLatch(1); private boolean signed, sealed; private final Smb on; private final long sent = System.nanoTime(); Call(Smb s) { on = s; } boolean finished() { return done.getCount() == 0; }
+        byte[] get() throws IOException { /* A slow network may take its time as long as something arrives. */ try { while (!done.await(250, TimeUnit.MILLISECONDS)) { long now = System.nanoTime(); if (now - Math.max(sent, on.heard) > QUIET || now - sent > 6 * QUIET) throw new SocketTimeoutException(L.t("e_silent")); } } catch (InterruptedException e) { throw new InterruptedIOException(); } if (bad != null) throw new IOException(bad.getMessage(), bad); return answer; } }
+    /** A drive that sends nothing at all for this long is given up; long enough for a sleeping disk to start. */ private static final long QUIET = 12000000000L; /** When something last arrived. */ private volatile long heard = System.nanoTime();
     private static final int NEGOTIATE = 0, SETUP = 1, TREE = 3, CREATE = 5, CLOSE = 6, READ = 8, IOCTL = 11, QUERY = 14;
     private final SocketChannel channel; private final ByteBuffer in = ByteBuffer.allocateDirect(1 << 17); private final BlockingQueue<byte[]> out = new LinkedBlockingQueue<byte[]>(); private final Map<Long, Call> open = new HashMap<Long, Call>(); private final String host; private volatile boolean dead; private volatile IOException why;
     private long nextId, session; private int credits = 1, dialect, maxRead = 65536; private boolean big, sign, encrypt; private byte[] signKey, inKey, outKey; private long nonce = new SecureRandom().nextLong();
@@ -28,7 +29,7 @@ final class Smb implements Closeable {
 
     // ---- messages
     private Call send(int cmd, int tree, byte[] body, int payload) throws IOException {
-        int charge = big ? Math.max(1, (payload + 65535) / 65536) : dialect >= 0x210 ? 1 : 0, cost = Math.max(1, charge); Call c = new Call(); byte[] m = new byte[64 + body.length];
+        int charge = big ? Math.max(1, (payload + 65535) / 65536) : dialect >= 0x210 ? 1 : 0, cost = Math.max(1, charge); Call c = new Call(this); byte[] m = new byte[64 + body.length];
         synchronized (open) {
             long end = System.nanoTime() + 20000000000L; while (!dead && credits < cost) { if (System.nanoTime() > end) throw new SocketTimeoutException(L.t("e_silent")); try { open.wait(500); } catch (InterruptedException e) { throw new InterruptedIOException(); } } if (dead) throw new IOException(L.t("e_dropped"), why); credits -= cost; long id = nextId; nextId += cost;
             m[0] = (byte) 0xFE; m[1] = 'S'; m[2] = 'M'; m[3] = 'B'; le(m, 4, 64, 2); le(m, 6, charge, 2); le(m, 12, cmd, 2); le(m, 14, Math.max(1, Math.min(256, 256 - credits)), 2); le(m, 24, id, 8); le(m, 36, tree, 4); le(m, 40, session, 8); System.arraycopy(body, 0, m, 64, body.length); open.put(id, c);
@@ -47,7 +48,7 @@ final class Smb implements Closeable {
     }
     /** The one who asked learns the reason; the connection ends for everybody. */
     private IOException forged(Call c) { c.bad = new IOException(L.t("e_signature")); c.done.countDown(); return c.bad; }
-    private void full(byte[] b, int n) throws IOException { for (int o = 0; o < n; ) { if (!in.hasRemaining()) { in.clear(); int r = channel.read(in); in.flip(); if (r < 0) throw new EOFException(L.t("e_dropped")); continue; } int c = Math.min(n - o, in.remaining()); in.get(b, o, c); o += c; } }
+    private void full(byte[] b, int n) throws IOException { for (int o = 0; o < n; ) { if (!in.hasRemaining()) { in.clear(); int r = channel.read(in); in.flip(); if (r < 0) throw new EOFException(L.t("e_dropped")); heard = System.nanoTime(); continue; } int c = Math.min(n - o, in.remaining()); in.get(b, o, c); o += c; } }
     private static int status(byte[] m) { return (int) le(m, 8, 4); }
     private byte[] ask(int cmd, int tree, byte[] body, int payload, String what) throws IOException { byte[] m = send(cmd, tree, body, payload).get(); int s = status(m); if (s != 0 && s != 0x80000005) throw failure(s, what); if (m.length < 64 + (cmd == CREATE ? 80 : cmd == IOCTL ? 48 : cmd == TREE ? 16 : 8)) throw new IOException(L.t("e_data")); return m; }
     private static Failure failure(int s, String what) {

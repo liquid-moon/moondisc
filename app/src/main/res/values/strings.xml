@@ -195,4 +195,7 @@
     <string name="lost_pictures">%1$d%% of pictures left out</string>
     <string name="e_full">The menu needs %1$d MB, more than this device has free</string>
     <string name="ask_3d">3D disc: how do you want to watch it?</string>
+    <string name="net_lost">Connection lost, trying again…</string>
+    <string name="buffering">Buffering…</string>
+    <string name="e_changed">The file on the network drive has changed. Open the disc again</string>
 </resources>

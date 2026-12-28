@@ -193,4 +193,7 @@
     <string name="lost_pictures">프레임 %1$d%% 누락</string>
     <string name="e_full">메뉴에 %1$d MB가 필요하지만 저장 공간이 부족합니다</string>
     <string name="ask_3d">3D 디스크입니다. 어떻게 볼까요?</string>
+    <string name="net_lost">연결이 끊겨 다시 연결하는 중…</string>
+    <string name="buffering">버퍼링 중…</string>
+    <string name="e_changed">네트워크 드라이브의 파일이 바뀌었습니다. 다시 여세요</string>
 </resources>

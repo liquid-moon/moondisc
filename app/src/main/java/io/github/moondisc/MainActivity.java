@@ -45,11 +45,20 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     private void log(String s) { Log.i(TAG, s); synchronized (log) { log.add(String.format(Locale.US, "%7.2f %s", (SystemClock.uptimeMillis() - t0) / 1000.0, s)); if (log.size() > 600) log.removeFirst(); } }
     private void ui(Runnable r) { runOnUiThread(r); } private void say(final String title, final String s, final float part) { ui(new Runnable() { public void run() { if (ui.mode() == Ui.PLAY) ui.toast(s); else ui.loading(title, s, part); } }); }
     // ---- opening and closing
-    private void openDisc(final Uri u) { ui.loading("", L.t("reading_disc"), -1); work.post(new Runnable() { public void run() { try {
+    /** The network drive that the disc is on. */ private volatile Disk.Remote.Connector line; private volatile boolean away; private android.net.wifi.WifiManager.WifiLock wifi;
+    /** Ends waiting for a drive that does not answer, so that closing never takes long. */
+    /** While a film runs it is worth waiting for a router that starts again. */
+    private void patient() { Disk.Remote.Connector l = line; if (l != null) l.patience = 600000; }
+    private void hangUp() { final Disk.Remote.Connector l = line; line = null; away = false; if (l != null) new Thread(new Runnable() { public void run() { l.shut(); } }, "hang-up").start(); }
+    /** Keeps the Wi-Fi from saving power while a film comes over it. */
+    private synchronized void wifi(boolean on) { try { if (wifi == null) { if (!on) return; wifi = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(Build.VERSION.SDK_INT >= 29 ? 4 : 3, "Moondisc:film"); wifi.setReferenceCounted(false); } if (on) wifi.acquire(); else if (wifi.isHeld()) wifi.release(); } catch (RuntimeException e) { note("Wi-Fi: " + e); } }
+    /** What to say when the picture stands still for a reason outside. */
+    public String trouble() { return away ? L.t("net_lost") : core != null && video.hungry() ? L.t("buffering") : null; }
+    private void openDisc(final Uri u) { hangUp(); ui.loading("", L.t("reading_disc"), -1); work.post(new Runnable() { public void run() { try {
         closeCore(); synchronized (log) { log.clear(); } t0 = SystemClock.uptimeMillis(); current = u; Udf fs;
         if ("smb".equals(u.getScheme())) {
             final Net.Server s = net.find(u.getAuthority()); if (s == null) throw new IOException(L.t("drive_gone", u.getAuthority())); List<String> p = u.getPathSegments(); StringBuilder path = new StringBuilder(); for (int i = 1; i < p.size(); i++) path.append(i > 1 ? "\\" : "").append(p.get(i));
-            Disk.Remote.Connector to = new Disk.Remote.Connector() { public Smb connect() throws IOException { return Net.connect(s); } };
+            Disk.Remote.Connector to = new Disk.Remote.Connector() { Smb connect() throws IOException { return Net.connect(s); } void lost(boolean now) { away = now; note(now ? "network lost, trying again" : "network is back"); changed(); } }; line = to; wifi(true);
             if (!path.toString().toLowerCase(Locale.ROOT).endsWith(".iso")) fs = new Folder.Remote(to, p.get(0), path.toString()); else { Disk.Remote d = new Disk.Remote(to, p.get(0), path.toString()); note("network drive " + d.about()); try { fs = Iso9660.open(d); } catch (IOException e) { d.close(); throw e; } }
         } else if (DRIVE.equals(u.getScheme())) { Optical d = drive(); note("USB drive " + d.name + ", " + d.size() / 1000000 + " MB"); try { fs = Iso9660.open(d); } catch (IOException e) { d.close(); throw e; }
         } else if ("file".equals(u.getScheme()) && new File(u.getPath()).isDirectory()) { fs = new Folder.Local(new File(u.getPath()));
@@ -68,7 +77,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     private SurfaceView under; private final Runnable show = new Runnable() { public void run() { under.setVisibility(View.VISIBLE); } };
     /** Takes the last picture off the screen: only a new surface is sure to be empty. */
     private void blank() { ui(new Runnable() { public void run() { under.setVisibility(View.INVISIBLE); under.removeCallbacks(show); under.postDelayed(show, 60); } }); }
-    private void closeCore() { begin = null; disc3d = false; remember(true); Core c = core; core = null; recent = null; waiting = false; if (c != null) c.stop(); video.setDisc(null); blank(); subs.select(0, false, false, 0); renderer.discard(); bdjrt.awt.Recorder.take(); bdjrt.awt.Component.screen = new bdjrt.awt.Image(1920, 1080); renderer.hdr = false; view.requestRender(); if (disc != null) try { disc.close(); } catch (IOException ignored) { } disc = null; videoProblem = null; offered = -1; }
+    private void closeCore() { wifi(false); begin = null; disc3d = false; remember(true); Core c = core; core = null; recent = null; waiting = false; if (c != null) c.stop(); video.setDisc(null); blank(); subs.select(0, false, false, 0); renderer.discard(); bdjrt.awt.Recorder.take(); bdjrt.awt.Component.screen = new bdjrt.awt.Image(1920, 1080); renderer.hdr = false; view.requestRender(); if (disc != null) try { disc.close(); } catch (IOException ignored) { } disc = null; videoProblem = null; offered = -1; }
     private String fileName(Uri u, String or) { if (DRIVE.equals(u.getScheme())) return or.length() > 0 ? or.replace('_', ' ') : L.t("usb_drive"); if ("file".equals(u.getScheme()) || "smb".equals(u.getScheme())) or = new File(u.getPath()).getName(); else try { Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null); if (c != null) try { if (c.moveToFirst() && c.getString(0) != null) or = c.getString(0); } finally { c.close(); } } catch (RuntimeException ignored) { } return or.toLowerCase(Locale.ROOT).endsWith(".iso") ? or.substring(0, or.length() - 4) : or; }
     /** Runs on the disc thread. */
     private void load(final Udf fs, final Uri u) throws Exception {
@@ -88,13 +97,13 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
             public int soundEffect(int id) { String r = sounds.play(id); if (r.length() > 0) note("menu sound " + id + r); return 1; } public int playSound(File f) { try { return sounds.play(f); } catch (IOException e) { note("menu sound " + f.getName() + ": " + e); return -1; } } public void stopSound() { sounds.stop(); }
             public void log(boolean e, String c, String m) { if (e || c.equals("core")) note((e ? "error " : "") + c + ": " + m); }
             public int selectPlaylist(int id, int item, int mark, long time) { int r = super.selectPlaylist(id, item, mark, time); boolean h = hdr(); if (id >= 0 && h != renderer.hdr) { renderer.hdr = h; note("menu colours: " + (h ? "HDR→SDR" : "SDR")); view.requestRender(); } return r; } };
-        c.disc = fs; note(sounds.open(new File(root, "BDMV/AUXDATA/sound.bdmv"))); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; org.videolan.Fence.allow(new String[]{System.getProperty("java.io.tmpdir") + "/libbluray-bdj-cache", root.getPath(), keep.getPath()}); org.videolan.Fence.readable(new String[]{getCodeCacheDir().getPath()}); core = c; waiting = true; c.start(save, unit);
+        c.disc = fs; note(sounds.open(new File(root, "BDMV/AUXDATA/sound.bdmv"))); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; org.videolan.Fence.allow(new String[]{System.getProperty("java.io.tmpdir") + "/libbluray-bdj-cache", root.getPath(), keep.getPath()}); org.videolan.Fence.readable(new String[]{getCodeCacheDir().getPath()}); patient(); core = c; waiting = true; c.start(save, unit);
     }
     private void dvd(final Udf fs, Uri u, final String name) throws Exception {
         say(name, L.t("starting_menu"), -1); Locale l = Locale.getDefault(); final List<Subs.Pic> none = new ArrayList<Subs.Pic>();
         DvdCore c = new DvdCore(fs, video, new Subs.Listener() { public void changed(List<Subs.Pic> p, boolean h) { renderer.subsHdr = false; renderer.subs = p; view.requestRender(); changed(); } private void changed() { MainActivity.this.changed(); } }, l.getLanguage(), l.getCountry().length() == 2 ? l.getCountry() : "US") {
             protected void log(String s) { note("dvd: " + s); } protected void ended() { MainActivity.this.closeDisc(); } };
-        recent = library.add(u.toString(), name); video.setDisc(c.disc()); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; core = c; waiting = true; c.start();
+        recent = library.add(u.toString(), name); video.setDisc(c.disc()); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; core = c; waiting = true; patient(); c.start();
     }
     private volatile String pending = "";
     /** Converted code for these JARs, from the cache when possible. */
@@ -156,7 +165,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     private interface Act { void on(Core c); } private void act(final Act a) { work.post(new Runnable() { public void run() { Core c = core; if (c != null) try { a.on(c); } catch (RuntimeException e) { note(Log.getStackTraceString(e)); } changed(); } }); }
     public void disc(final int k) { act(new Act() { public void on(Core c) { c.key(k); } }); } public void pause(final boolean on) { act(new Act() { public void on(Core c) { c.userPause(on); } }); } public void seek(final long ms) { act(new Act() { public void on(Core c) { c.userSeek(ms); } }); } public void audio(final int n) { act(new Act() { public void on(Core c) { c.chooseAudio(n); } }); } public void subtitle(final int n) { act(new Act() { public void on(Core c) { c.chooseSubtitle(n); } }); }
     public void playMain() { act(new Act() { public void on(Core c) { bdjrt.awt.Recorder.take(); if (!c.playMain()) ui(new Runnable() { public void run() { ui.toast(L.t("no_film")); } }); else { bdjrt.awt.Graphics g = bdjrt.awt.Component.screen.getGraphics(); g.clearRect(0, 0, 1920, 1080); renderer.publish(); } } }); }
-    public void closeDisc() { ui(new Runnable() { public void run() { ui.home(); } }); work.post(new Runnable() { public void run() { closeCore(); changed(); } }); } public void quit() { finish(); }
+    public void closeDisc() { hangUp(); ui(new Runnable() { public void run() { ui.home(); } }); work.post(new Runnable() { public void run() { closeCore(); changed(); } }); } public void quit() { finish(); }
     public void share() { StringBuilder s = new StringBuilder("Moondisc " + version() + "\n" + info + "\nvideo: " + (videoProblem == null ? "ok" : videoProblem) + "\n" + (result == null ? "" : result + "\n") + "\n"); synchronized (log) { for (String x : log) s.append(x).append('\n'); } startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s.toString()), L.t("share_log"))); }
     public void bench() { view.queueEvent(new Runnable() { public void run() { renderer.startBench(); } }); }
     @Override protected void onActivityResult(int q, int r, Intent d) { super.onActivityResult(q, r, d); if (q != PICK || r != RESULT_OK || d == null || d.getData() == null) return; try { getContentResolver().takePersistableUriPermission(d.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (SecurityException ignored) { } openDisc(d.getData()); }
@@ -191,5 +200,5 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
     @Override protected void onResume() { super.onResume(); view.onResume(); video.resumeAll(); face.invalidate(); }
     @Override protected void onPause() { super.onPause(); remember(true); view.onPause(); video.pauseAll(); }
-    @Override protected void onDestroy() { super.onDestroy(); unregisterReceiver(unplugged); unregisterReceiver(cable); main.removeCallbacks(beat); video.shutdown(); work.removeCallbacksAndMessages(null); work.post(new Runnable() { public void run() { closeCore(); } }); thread.quitSafely(); }
+    @Override protected void onDestroy() { super.onDestroy(); hangUp(); unregisterReceiver(unplugged); unregisterReceiver(cable); main.removeCallbacks(beat); video.shutdown(); work.removeCallbacksAndMessages(null); work.post(new Runnable() { public void run() { closeCore(); } }); thread.quitSafely(); }
 }
