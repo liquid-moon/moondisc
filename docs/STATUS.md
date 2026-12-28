@@ -7,6 +7,7 @@ As of version 0.13. Everything was tested with unencrypted disc images; "PC" mea
 | BenQ GV50 projector (Google TV, Android 14, 1080p, 32 bit) | HDMV and BD-J menus over SMB. An H.264 disc ran for 11 minutes without a late picture; VC-1 films and an HDMV menu likewise for shorter times. 4K: the chip has no decoder for it, and the app says so. 3D: too slow, the app changes to 2D. |
 | Samsung Galaxy S24 Ultra | Menus, scene selection, 4K HDR films, resuming, a network drive, the question on 3D discs. Last checked with 0.13.3. |
 | Android TV emulator | HDMV and BD-J menus, pop-up menus, VC-1, 3D output, opening from a link; with a version before 0.9 |
+| Menus of 90 disc images | PC only, 0.13.16: started, main menu reached, buttons moved and pressed, by an automatic test without pictures or sound. One image is not a disc file system; one bonus disc has no menu of its own. |
 | Bad networks | Cuts, long silence, very slow and very late answers: PC only |
 | Hostile discs and network drives | PC only, see SECURITY.md |
 | DVD | A home-made one, PC only |

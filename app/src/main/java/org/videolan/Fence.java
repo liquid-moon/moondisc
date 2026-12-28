@@ -28,7 +28,7 @@ public final class Fence {
         "org/bluray/", "org/blurayx/", "org/havi/", "org/dvb/", "org/davic/", "com/aacsla/", "bdjrt/awt/", "bdjrt/lang/", "bdjrt/net/", "bdjrt/rmi/"};
 /** Exceptions to it: whole packages (ending with /), beginnings of names (ending with *) and single classes. */
     private static final String[] NO = {"java/lang/Runtime", "java/lang/Process*", "java/lang/Compiler", "java/lang/invoke/", "java/lang/instrument/", "java/lang/management/", "java/lang/Module*", "java/lang/StackWalker",
-        "java/util/prefs/", "java/util/logging/", "java/util/ServiceLoader*", "java/util/jar/", "java/util/zip/ZipFile", "java/util/Scanner", "java/util/Formatter", "java/net/URLClassLoader", "java/net/NetworkInterface", "java/net/InetSocketAddress", "java/net/InterfaceAddress*", "java/net/Proxy*", "java/net/http/",
+        "java/util/prefs/", "java/util/logging/", "java/util/ServiceLoader*", "java/util/jar/Pack200*", "java/util/Scanner", "java/util/Formatter", "java/net/URLClassLoader", "java/net/NetworkInterface", "java/net/InetSocketAddress", "java/net/InterfaceAddress*", "java/net/Proxy*", "java/net/http/",
         "java/net/SocketImpl*", "java/net/DatagramSocketImpl*", "java/net/URLStreamHandler*", "java/net/ContentHandler*", "java/net/Authenticator*", "java/net/CookieHandler*", "java/net/ResponseCache*", "java/nio/file/", "java/nio/channels/spi/", "java/nio/channels/SocketChannel", "java/nio/channels/ServerSocketChannel", "java/nio/channels/DatagramChannel", "java/nio/channels/MulticastChannel", "java/nio/channels/NetworkChannel", "java/nio/channels/Asynchronous*", "java/security/KeyStore*", "java/security/Security$*", "java/security/Provider$*", "java/security/CodeSource", "java/net/SocketPermission", "java/util/spi/", "java/io/FileDescriptor"};
     /** Whether a class of the system may be named by a disc. Slashes in the name. */
     public static boolean type(String n) {
@@ -41,7 +41,7 @@ public final class Fence {
     private static boolean fine(Class c) { while (c.isArray()) c = c.getComponentType(); return c.isPrimitive() || disc(c) || type(c.getName().replace('.', '/')); }
     private static Class checked(Class c) throws ClassNotFoundException { if (!fine(c)) throw new ClassNotFoundException(c.getName()); return c; }
     /** Classes with a harmless stand-in in bdjrt. */
-    public static boolean standIn(String n) { return n.equals("java/lang/Runtime") || n.equals("java/net/Socket") || n.equals("java/net/ServerSocket") || n.equals("java/net/DatagramSocket") || n.equals("java/net/MulticastSocket"); }
+    public static boolean standIn(String n) { return n.equals("java/lang/Runtime") || n.equals("java/net/Socket") || n.equals("java/net/ServerSocket") || n.equals("java/net/DatagramSocket") || n.equals("java/net/MulticastSocket") || n.equals("java/net/SocketPermission") || n.equals("java/net/URLClassLoader"); }
     private static String real(String n) { return standIn(n.replace('.', '/')) ? "bdjrt." + n.substring(5) : n.startsWith("java.awt.") || n.startsWith("java.rmi.") ? "bdjrt." + n.substring(5) : n; }
     public static Class forName(String n, Class caller) throws ClassNotFoundException { return checked(Class.forName(real(n), true, caller.getClassLoader())); }
     public static Class forName(String n, boolean init, ClassLoader l) throws ClassNotFoundException { return checked(Class.forName(real(n), init, l)); }
@@ -51,7 +51,7 @@ public final class Fence {
 
     // ---- reflection
     /** Calls into these go through this class, so reflection must not lead around it. */
-    private static final Set<String> KEPT = new HashSet<String>(java.util.Arrays.asList("java.lang.Class", "java.lang.ClassLoader", "java.io.ObjectInputStream", "java.lang.System", "java.lang.Thread", "java.lang.reflect.Method", "java.lang.reflect.Field", "java.lang.reflect.Constructor", "java.lang.reflect.AccessibleObject", "java.lang.reflect.Proxy", "java.io.File", "java.security.Security", "java.io.FileInputStream", "java.io.FileOutputStream", "java.io.FileReader", "java.io.FileWriter", "java.io.RandomAccessFile", "java.io.PrintStream", "java.io.PrintWriter", "java.net.URL", "java.net.URLConnection", "java.net.InetAddress", "java.net.Inet4Address", "java.net.Inet6Address", "org.dvb.dsmcc.DSMCCObject"));
+    private static final Set<String> KEPT = new HashSet<String>(java.util.Arrays.asList("java.lang.Class", "java.lang.ClassLoader", "java.io.ObjectInputStream", "java.lang.System", "java.lang.Thread", "java.lang.reflect.Method", "java.lang.reflect.Field", "java.lang.reflect.Constructor", "java.lang.reflect.AccessibleObject", "java.lang.reflect.Proxy", "java.io.File", "java.security.Security", "java.io.FileInputStream", "java.io.FileOutputStream", "java.io.FileReader", "java.io.FileWriter", "java.io.RandomAccessFile", "java.io.PrintStream", "java.io.PrintWriter", "java.util.zip.ZipFile", "java.util.jar.JarFile", "java.net.URL", "java.net.URLConnection", "java.net.InetAddress", "java.net.Inet4Address", "java.net.Inet6Address", "org.dvb.dsmcc.DSMCCObject"));
     private static boolean member(Member m) { Class c = m.getDeclaringClass(); return disc(c) || fine(c) && !KEPT.contains(c.getName()) && Modifier.isPublic(m.getModifiers()) && Modifier.isPublic(c.getModifiers()); }
     private static NoSuchMethodException none(Class c, String n) { return new NoSuchMethodException(c.getName() + "." + n); }
     public static Method getMethod(Class c, String n, Class[] p) throws NoSuchMethodException { Method m = c.getMethod(n, p); if (!member(m)) { m = offered(c, n, p); if (m == null) throw none(c, n); } return m; }
@@ -78,6 +78,9 @@ public final class Fence {
         catch (InvocationTargetException e) { Throwable t = e.getTargetException(); if (t instanceof RuntimeException) throw (RuntimeException) t; if (t instanceof Error) throw (Error) t; throw new UndeclaredThrowableException(t); }
     }
 
+    /** In front of calls that are not for discs. */
+    public static void refused() { throw new SecurityException("not for discs"); }
+
     // ---- files
     private static boolean within(File f, String[] roots) { try { String p = f.getCanonicalPath(); for (String r : roots) if (p.equals(r) || p.startsWith(r + File.separator)) return true; } catch (IOException e) { } return false; }
     /** The plain file that is really meant. A class of the disc that extends File may give wrong answers about itself; making a child of it reads its path directly. */
@@ -91,6 +94,10 @@ public final class Fence {
     public static File createTempFile(String a, String b, File d) throws IOException { return d == null ? createTempFile(a, b) : File.createTempFile(a, b, file(d)); }
 
     // ---- addresses
+    /** Asking for a name would look it up in the network. */
+    public static String getHostName(InetAddress a) { return a.getHostAddress(); }
+    public static String getCanonicalHostName(InetAddress a) { return a.getHostAddress(); }
+    public static boolean isReachable(InetAddress a, int ms) { return false; }
     public static URL url(URL u) throws IOException {
         String p = u.getProtocol(), f = u.getFile();
         if ("jar".equals(p)) { int i = f.indexOf("!/"); if (i > 0 && f.startsWith("file:")) { File x = new File(URLDecoder.decode(f.substring(5, i).replace("+", "%2B"), "UTF-8")); if (within(x, own) || within(x, code)) return u; } }

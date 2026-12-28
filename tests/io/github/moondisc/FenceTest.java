@@ -16,6 +16,7 @@ public class FenceTest {
         final File dir = Files.createTempDirectory("fence").toFile().getCanonicalFile(), own = new File(dir, "own"); own.mkdir();
         Files.write(new File(dir, "secret.txt").toPath(), "secret".getBytes()); Files.write(new File(dir, "victim").toPath(), "x".getBytes());
         ZipOutputStream j = new ZipOutputStream(new FileOutputStream(new File(dir, "secret.jar"))); j.putNextEntry(new ZipEntry("secret.txt")); j.write("secret".getBytes()); j.close();
+        j = new ZipOutputStream(new FileOutputStream(new File(own, "app.jar"))); j.putNextEntry(new ZipEntry("own.txt")); j.write(1); j.close();
         ObjectOutputStream so = new ObjectOutputStream(new FileOutputStream(new File(own, "app.object"))); so.writeObject(new Private()); so.close();
         System.setProperty("moondisc.test", dir.getPath()); Fence.allow(new String[]{own.getPath()});
 

@@ -8,7 +8,7 @@ import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.video
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
 class Converter {
     /** Raise when the output or the rules in Fence change: programs converted before are kept over updates of the app, and would go on with the old rules. tests/converter.sh reminds of it. */
-    static final int VERSION = 8;
+    static final int VERSION = 9;
     final Map<String, byte[]> classes = new LinkedHashMap<String, byte[]>(), files = new HashMap<String, byte[]>();
     double rewriteMs, dexMs;
     /** Menus are a few megabytes; a small JAR that unpacks to much more is a trap. */
@@ -41,7 +41,7 @@ class Converter {
     /** Sends calls that open files, find classes or leave the program through Fence. */
     private static final class Homing extends ClassVisitor {
         private static final String FENCE = "org/videolan/Fence", FILE = "java/io/File", OBJECTS = "java/io/ObjectInputStream";
-        private static final Set<String> OPEN = new HashSet<String>(Arrays.asList("java/io/FileInputStream", "java/io/FileOutputStream", "java/io/FileReader", "java/io/FileWriter", "java/io/RandomAccessFile", "java/io/PrintStream", "java/io/PrintWriter"));
+        private static final Set<String> OPEN = new HashSet<String>(Arrays.asList("java/io/FileInputStream", "java/io/FileOutputStream", "java/io/FileReader", "java/io/FileWriter", "java/io/RandomAccessFile", "java/io/PrintStream", "java/io/PrintWriter", "java/util/zip/ZipFile", "java/util/jar/JarFile"));
         private static final Set<String> USE = new HashSet<String>(Arrays.asList("canExecute", "canRead", "canWrite", "createNewFile", "delete", "deleteOnExit", "exists", "getFreeSpace", "getTotalSpace", "getUsableSpace", "isDirectory", "isFile", "isHidden", "lastModified", "length", "list", "listFiles", "mkdir", "mkdirs", "renameTo", "setExecutable", "setLastModified", "setReadOnly", "setReadable", "setWritable", "toPath"));
         private static final Set<String> LOOK = new HashSet<String>(Arrays.asList("getMethod", "getDeclaredMethod", "getMethods", "getDeclaredMethods", "getConstructor", "getDeclaredConstructor", "getConstructors", "getDeclaredConstructors", "getField", "getDeclaredField", "getFields", "getDeclaredFields", "newInstance"));
         private static final Set<String> SYSTEM_FINE = new HashSet<String>(Arrays.asList("currentTimeMillis", "nanoTime", "arraycopy", "identityHashCode", "gc", "runFinalization", "getSecurityManager", "lineSeparator"));
@@ -56,7 +56,8 @@ class Converter {
             private void file() { call("file", "(Ljava/io/File;)Ljava/io/File;"); }
             private void swapped(Runnable r) { visitInsn(Opcodes.SWAP); r.run(); visitInsn(Opcodes.SWAP); }
             private final Runnable FILES = new Runnable() { public void run() { file(); } }, NAMES = new Runnable() { public void run() { call("open", "(Ljava/lang/String;)Ljava/lang/String;"); } };
-            private void refuse(int op, String owner, String name, String desc) { super.visitMethodInsn(op, "blocked/" + owner, name, desc, false); }
+            /** Only this one call fails, not the whole class: the call stays, behind one that always throws. */
+            private void refuse(int op, String owner, String name, String desc) { call("refused", "()V"); super.visitMethodInsn(op, owner, name, desc, false); }
             public void visitLdcInsn(Object v) { if (v instanceof Handle) throw new IllegalArgumentException("method handle"); super.visitLdcInsn(v); }
             public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { throw new IllegalArgumentException("invokedynamic"); }
             public void visitMethodInsn(int op, String owner, String name, String desc, boolean itf) {
@@ -67,7 +68,7 @@ class Converter {
                     else if (owner.equals(FILE) && (args.equals("(Ljava/lang/String;Ljava/lang/String;)") || args.equals("(Ljava/io/File;Ljava/lang/String;)"))) { super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/videolan/Home", "path", args + "Ljava/lang/String;", false); super.visitMethodInsn(op, owner, name, "(Ljava/lang/String;)V", itf); return; }
                     else if (OPEN.contains(owner)) {
                         if (args.equals("(Ljava/lang/String;)")) NAMES.run(); else if (args.equals("(Ljava/lang/String;Ljava/lang/String;)") || args.equals("(Ljava/lang/String;Z)")) swapped(NAMES);
-                        else if (args.equals("(Ljava/io/File;)")) file(); else if (args.equals("(Ljava/io/File;Ljava/lang/String;)") || args.equals("(Ljava/io/File;Z)")) swapped(FILES);
+                        else if (args.equals("(Ljava/io/File;)")) file(); else if (args.equals("(Ljava/io/File;Ljava/lang/String;)") || args.equals("(Ljava/io/File;Z)") || args.equals("(Ljava/io/File;I)")) swapped(FILES);
                         else if (args.startsWith("(Ljava/lang/String;") || args.startsWith("(Ljava/io/File;")) { refuse(op, owner, name, desc); return; }
                     } else if (owner.equals("org/dvb/dsmcc/DSMCCObject")) { if (args.equals("(Ljava/lang/String;)")) NAMES.run(); else if (args.equals("(Ljava/lang/String;Ljava/lang/String;)")) { refuse(op, owner, name, desc); return; } }
                 }
@@ -89,7 +90,7 @@ class Converter {
                 else if (owner.equals("java/lang/ClassLoader") && op != Opcodes.INVOKESTATIC && (name.equals("findSystemClass") || name.equals("loadClass"))) { if (args.equals("(Ljava/lang/String;Z)")) visitInsn(Opcodes.POP); call("parentClass", "(Ljava/lang/ClassLoader;Ljava/lang/String;)Ljava/lang/Class;"); return; }
                 else if (owner.equals("java/net/URL") && (name.equals("openStream") || name.equals("openConnection") || name.equals("getContent"))) { if (!args.equals("()")) { refuse(op, owner, name, desc); return; } call("url", "(Ljava/net/URL;)Ljava/net/URL;"); }
                 else if (owner.equals("java/security/Security")) { if (name.endsWith("Provider") && !name.startsWith("get") || name.equals("insertProviderAt")) { call(name, desc); return; } if (!name.startsWith("get")) { refuse(op, owner, name, desc); return; } }
-                else if (owner.startsWith("java/net/Inet")) { if (name.equals("getByName") || name.equals("getAllByName") || name.equals("getLocalHost")) { call(name, desc); return; } if (name.contains("HostName") || name.equals("isReachable")) { refuse(op, owner, name, desc); return; } }
+                else if (owner.startsWith("java/net/Inet")) { if (name.equals("getByName") || name.equals("getAllByName") || name.equals("getLocalHost")) { call(name, desc); return; } if (name.contains("HostName") && args.equals("()") || name.equals("isReachable") && args.equals("(I)")) { call(name, "(Ljava/net/InetAddress;" + desc.substring(1)); return; } if (name.contains("HostName") || name.equals("isReachable")) { refuse(op, owner, name, desc); return; } }
                 super.visitMethodInsn(op, owner, name, desc, itf);
             }
             private void any(String owner) { call("any", "(Ljava/lang/Object;)Ljava/lang/Object;"); super.visitTypeInsn(Opcodes.CHECKCAST, owner); }

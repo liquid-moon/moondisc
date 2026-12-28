@@ -57,7 +57,7 @@ abstract class DiscCore extends Core implements Libbluray.Host {
     /** One press of the BD remote, in the player core's key numbers. */
     /** Menus without Java say where their buttons are. Java menus do not, and only know the keys of a remote control. */
     @Override boolean point(float x, float y) { return hdmv != null && hdmv.active() && hdmv.point(x, y); }
-    void key(int k) { boolean h = hdmv != null && hdmv.active(); if (k == 10) { if (h) hdmv.suspend(); play(0); return; } if (h) { hdmv.key(k); return; } if (!bdj) return; Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x80000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x40000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x20000000); }
+    void key(int k) { boolean h = hdmv != null && hdmv.active(); if (k == 10) { if (bdj && !h && psr[4] == 0 && list != null) return; /* starting a menu again from itself leaves some of them empty */ if (h) hdmv.suspend(); play(0); return; } if (h) { hdmv.key(k); return; } if (!bdj) return; Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x80000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x40000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x20000000); }
     /** Lets HDMV menus read their graphics from the disc's clips. */
     Udf disc; private Hdmv hdmv; private volatile boolean bdj; private boolean holding; private long holdAt;
     private Hdmv hdmv() { if (hdmv == null) try { hdmv = new Hdmv(new Hdmv.Player() {
