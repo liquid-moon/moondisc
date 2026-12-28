@@ -4,11 +4,9 @@ package io.github.moondisc;
 import android.opengl.*; import bdjrt.awt.*; import java.util.*; import javax.microedition.khronos.egl.EGLConfig; import javax.microedition.khronos.opengles.GL10;
 /** Shows the menu's frames with either backend and measures them. */
 final class MenuRenderer implements GLSurfaceView.Renderer {
-    interface Listener { void live(String s); void done(String s); void failed(Throwable t); void lost(); void requestRender(); void onGl(Runnable r); }
-    private static final double WARM = 1.5, RUN = 8; static final double BUDGET = 1000 / 24.0;
-    private final Listener out; private final Object lock = new Object(); private ArrayList<Op> ops; private int waiting; private GpuBackend gpu; private int context, sw, sh; private String gl = "?";
-    /** The menu's colours are HDR (UHD discs): convert them for the normal screen layer. */ volatile boolean hdr, subsHdr; volatile List<Subs.Pic> subs = new ArrayList<Subs.Pic>(); private volatile boolean useGpu = true; private boolean onGpu = true, dead; private int step = -1; private double stepAt; private long hudAt, winAt; private final Meter hud = new Meter(), run = new Meter(); private StringBuilder report = new StringBuilder();
-    static final class Meter { int n, late; double work, worst; void add(double ms) { n++; work += ms; worst = Math.max(worst, ms); if (ms > BUDGET) late++; } void clear() { n = late = 0; work = worst = 0; } }
+    interface Listener { /** Once a second: menu frames drawn per second. */ void live(double fps); void failed(Throwable t); void lost(); void requestRender(); void onGl(Runnable r); }
+    private final Listener out; private final Object lock = new Object(); private ArrayList<Op> ops; private int waiting; private GpuBackend gpu; private int context, sw, sh;
+    /** The menu's colours are HDR (UHD discs): convert them for the normal screen layer. */ volatile boolean hdr, subsHdr; volatile List<Subs.Pic> subs = new ArrayList<Subs.Pic>(); private volatile boolean useGpu = true; private boolean onGpu = true, dead; private long hudAt; private int drawn;
     MenuRenderer(Listener l) { out = l; }
     /** Called by the menu when a frame is complete. Holds the menu back when the renderer cannot keep up. */
     void publish() {
@@ -25,11 +23,9 @@ final class MenuRenderer implements GLSurfaceView.Renderer {
         try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } return r[0];
     }
     void discard() { shown = false; synchronized (lock) { ops = null; waiting = 0; lock.notifyAll(); } }
-    void startBench() { step = 0; report = new StringBuilder(); apply(false); }
-    void toggleMode() { step = -1; use(!useGpu); }
-    private void apply(boolean gpuOn) { use(gpuOn); stepAt = System.nanoTime() / 1e9; run.clear(); }
-    private void use(boolean g) { useGpu = g; hud.clear(); hudAt = System.nanoTime(); out.requestRender(); }
-    public void onSurfaceCreated(GL10 g, EGLConfig c) { context++; gl = GLES20.glGetString(GLES20.GL_RENDERER); try { gpu = new GpuBackend(context); dead = false; } catch (RuntimeException e) { fail(e); } if (context > 1) out.lost(); }
+    void toggleMode() { use(!useGpu); }
+    private void use(boolean g) { useGpu = g; drawn = 0; hudAt = System.nanoTime(); out.requestRender(); }
+    public void onSurfaceCreated(GL10 g, EGLConfig c) { context++; try { gpu = new GpuBackend(context); dead = false; } catch (RuntimeException e) { fail(e); } if (context > 1) out.lost(); }
     public void onSurfaceChanged(GL10 g, int w, int h) { sw = w; sh = h; }
     private void fail(Throwable t) { dead = true; out.failed(t); }
     /** Whether the disc's menu has anything on screen, checked shortly after it stops drawing. */
@@ -47,16 +43,8 @@ final class MenuRenderer implements GLSurfaceView.Renderer {
     public void onDrawFrame(GL10 g) {
         if (dead) return;
         try {
-            long t = System.nanoTime(); int frames = draw(), vw = Math.min(sw, sh * 16 / 9), vh = Math.min(sh, sw * 9 / 16); gpu.present(Component.screen, !onGpu, hdr, subs, subsHdr, (sw - vw) / 2, (sh - vh) / 2, vw, vh, split); GLES20.glFinish(); // include the GPU's own time
-            long e = System.nanoTime(); if (frames > 0) for (int i = 0; i < frames; i++) { double ms = (e - t) / 1e6 / frames; hud.add(ms); if (step >= 0 && e / 1e9 - stepAt > WARM) { if (run.n == 0) winAt = e; run.add(ms); } } tick(e);
+            int frames = draw(), vw = Math.min(sw, sh * 16 / 9), vh = Math.min(sh, sw * 9 / 16); gpu.present(Component.screen, !onGpu, hdr, subs, subsHdr, (sw - vw) / 2, (sh - vh) / 2, vw, vh, split); GLES20.glFinish(); drawn += frames; tick(System.nanoTime());
         } catch (Throwable e) { fail(e); }
     }
-    private String name() { return useGpu ? L.t("draw_gpu") : L.t("draw_cpu"); }
-    void tick(long t) {
-        if (t - hudAt > 1000000000L) { out.live(String.format(Locale.US, "%s   %.1f fps%s%s", name(), hud.n * 1e9 / (t - hudAt), hud.n == 0 ? " " + L.t("still") : "   " + L.t("per_frame", hud.work / hud.n), step >= 0 ? "   " + L.t("test_n", step + 1) : "")); hud.clear(); hudAt = t; }
-        if (step >= 0 && t / 1e9 - stepAt > WARM + RUN) {
-            report.append(run.n < 2 ? name() + "\n   " + L.t("test_still") + "\n" : name() + "\n   " + L.t("test_result", (run.n - 1) * 1e9 / (t - winAt), run.work / run.n, run.worst, 100.0 * run.late / run.n));
-            if (step == 0) { step = 1; apply(true); } else { step = -1; out.done(report + "GPU: " + gl + "\n" + sw + "×" + sh); }
-        }
-    }
+    void tick(long t) { if (t - hudAt > 1000000000L) { out.live(drawn * 1e9 / (t - hudAt)); drawn = 0; hudAt = t; } }
 }

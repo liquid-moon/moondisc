@@ -14,6 +14,8 @@ abstract class DiscCore extends Core implements Libbluray.Host {
         this.root = root; this.video = video; byte[] ix = BdFiles.read(new File(root, "BDMV/index.bdmv")); titles = BdFiles.titles(ix); boolean uhd = ix[5] >= '3';
         int[] init = {0, 1, 1, 0xff, 2, 0x0fff0fff, 3, 1, 4, 0xffff, 5, 0xffff, 10, 0xffff, 12, 0xff, 13, 0xff, 14, 0xffff, 15, 0x11111111, 16, code(lang), 17, code(lang), 18, code(lang), 19, code(country), 20, uhd ? 2 : 1, 21, 0, 29, 3, 30, 0x1ffff, 31, uhd ? 0x0310 : 0x30200, 36, 0xffff, 37, 0xffff, 42, 0xffff, 44, 0xff}; for (int i = 0; i < init.length; i += 2) psr[init[i]] = init[i + 1]; if (uhd) psr[25] = psr[26] = psr[27] = -1; /* a player and screen for HDR, as libbluray does; otherwise discs ask for another TV */ if (stereo && !uhd) { psr[21] = 1; psr[22] = 1; psr[23] = 0x6403; psr[24] = 0x1ff; psr[31] = 0x130240; } for (int i = 48; i < 62; i++) psr[i] = -1;
     }
+    /** What the user wants: languages of sound, subtitles and menus, and whether subtitles start switched on. Before start. */
+    void prefer(String sound, String subs, String menu, boolean on) { psr[16] = code(sound); psr[17] = code(subs); psr[18] = code(menu); if (on) psr[2] |= 0x80000000; }
     private static int code(String s) { int c = 0; for (int i = 0; i < s.length(); i++) c = c << 8 | s.charAt(i); return c; }
     void start(File persistent, File bindingUnit) throws IOException {
         String id = "00000000000000000000000000000000"; File f = new File(root, "CERTIFICATE/id.bdmv"); if (f.isFile()) id = BdFiles.discId(BdFiles.read(f))[0]; Libbluray.host = this; Libbluray.init(1, id, root.getPath(), persistent.getPath(), bindingUnit.getPath());

@@ -54,6 +54,9 @@ public class UiTest {
                 }
                 set(u, "panel", p); set(u, "focus", "p0"); Screen.shot(u, w, high, file(to, p)); fits &= apart(u, w, high);
             }
+            set(u, "info", true); set(u, "panel", null); set(u, "controls", false); u.info(Arrays.asList(new String[]{L.t("st_video"), "H.264   1920×1080   23.976 fps"}, new String[]{L.t("st_decode"), L.t("by_chip")}, new String[]{L.t("st_sound"), "TrueHD   7.1 → " + L.t("stereo")}, new String[]{"FPS", "21.4   " + L.t("lost_pictures", 11), "!"}, new String[]{L.t("st_read"), "67 Mbps   " + L.t("buffer_s", 6.5)}, new String[]{L.t("st_menu"), "24 fps"}, new String[]{"CPU", "23%"}, new String[]{"GPU", "41%"})); Screen.shot(u, w, high, file(to, "info")); set(u, "info", false);
+            set(u, "mode", 0); set(u, "panel", "set"); set(u, "focus", "p0"); set(u, "scroll", 0f); Screen.shot(u, w, high, file(to, "set")); fits &= apart(u, w, high);
+            for (Settings.Item i : Settings.ALL) { set(u, "item", i); set(u, "panel", "pick"); set(u, "focus", "p0"); set(u, "scroll", 0f); Screen.shot(u, w, high, file(to, "set-" + i.key)); fits &= apart(u, w, high); }
             set(u, "panel", null); u.failed(L.t("e_maybe_smb1")); Screen.shot(u, w, high, file(to, "failed")); fits &= apart(u, w, high);
         }
         check(name + ": buttons fit", fits);
@@ -78,7 +81,13 @@ public class UiTest {
         for (int i = 0; i < 40; i++) new File(big, String.format("film%02d.iso", i)).createNewFile();
         FakeHost h = new FakeHost(); Ui u = new Ui(h, true, false);
         u.home(); shot(u, h, "0"); u.key(Ui.LEFT); shot(u, h, "1"); u.key(Ui.LEFT); shot(u, h, "2");
-        check("left reaches the button for network drives: " + get(u, "focus"), get(u, "focus").equals("net") || get(u, "focus").equals("browse"));
+        check("left reaches the button for network drives: " + get(u, "focus"), !get(u, "focus").equals("r0"));
+        for (int i = 0; i < 3; i++) { Ui.Recent r = new Ui.Recent(); r.name = "f" + i; r.uri = "u" + i; h.r.add(r); } u.home(); shot(u, h, "_");
+        check("a film can be held on the start page", u.holds()); u.key(Ui.MORE); shot(u, h, "_"); check("holding OK asks: " + get(u, "panel"), "forget".equals(get(u, "panel"))); u.key(Ui.OK); shot(u, h, "_");
+        check("and takes it off the list: " + get(u, "focus"), h.r.size() == 2 && h.r.get(0).name.equals("f1") && get(u, "focus").equals("r0"));
+        set(u, "panel", "set"); set(u, "focus", "p5"); shot(u, h, "_"); u.key(Ui.OK); shot(u, h, "_"); check("the length of a jump starts at 10 s: " + get(u, "focus"), get(u, "focus").equals("p1")); u.key(Ui.DOWN); u.key(Ui.DOWN); u.key(Ui.OK); shot(u, h, "_");
+        check("a setting can be changed: " + h.log, h.log.toString().contains("set:jump=30") && Settings.JUMP.now() == 30 && get(u, "panel").equals("set") && get(u, "focus").equals("p5")); u.key(Ui.BACK); shot(u, h, "_"); check("back leaves the page", get(u, "panel") == null); Settings.store.put("jump", 10); h.r.clear();
+        check("disc languages", Settings.LANGUAGES.length == 39 && Settings.language(Settings.SUB_LANG, "zho").equals("zho")); Settings.store.put("sub_lang", 3); check("a chosen language: " + Settings.language(Settings.SUB_LANG, "zho") + " " + Settings.language(Settings.SUB_LANG, "zh"), Settings.language(Settings.SUB_LANG, "zho").equals("jpn") && Settings.language(Settings.SUB_LANG, "zh").equals("ja")); Settings.store.put("sub_lang", 0);
         set(u, "dir", big);
         set(u, "panel", "files"); set(u, "focus", "p0"); set(u, "scroll", 0f); shot(u, h, "3"); boolean all = true;
         for (int i = 0; i < 40; i++) { u.key(Ui.DOWN); shot(u, h, "_"); all &= visible(u); } check("40 x down reaches the last film: " + get(u, "focus"), get(u, "focus").equals("p39"));

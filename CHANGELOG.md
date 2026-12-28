@@ -1,5 +1,11 @@
 # Changes
 
+## 0.13.12
+
+- A settings page, on the start page and in the menu while playing: languages of sound, subtitles and disc menus, subtitles at the start, continuing films, length of jumps, skipping of intros, buffering, HDR, 3D, screen rate, sound output, sound delay and more
+- Playback information shows what is playing: format, size, decoder, sound track, pictures per second, reading speed, use of processor and, where the device allows it, graphics chip. The drawing speed test is gone
+- TV: holding OK on the start page takes a film off the list; before, there was no way to do that with a remote
+
 ## 0.13.11
 
 - TV: capitals can be locked when typing an account or password. Pressing the key once makes one capital, twice keeps them on

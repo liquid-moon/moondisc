@@ -48,7 +48,10 @@ final class FakeHost implements Ui.Host {
     public void closeDisc() { l("close"); }
     public void quit() { l("quit"); }
     public void share() { l("share"); }
-    public void bench() { l("bench"); }
+    public void set(Settings.Item i) { l("set:" + i.key + "=" + i.now()); }
+    public String cleanable(boolean p) { return p ? "12.3 MB" : "4"; }
+    public void clean(boolean p) { l("clean" + p); }
+    public String about() { return "0.13"; }
     public void changed() { }
     public long now() { return t; }
 }

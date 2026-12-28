@@ -39,6 +39,8 @@ class DvdCore extends Core {
         System.arraycopy(v, 0, vm.s, 0, v.length);
         clock = new Thread(new Runnable() { public void run() { while (alive) try { Thread.sleep(20); tick(); } catch (InterruptedException e) { return; } catch (Throwable e) { log("clock: " + e); } } }, "disc-clock");
     }
+    /** What the user wants: languages of sound, subtitles and menus, and whether subtitles start switched on. Before start. */
+    void prefer(String sound, String subs, String menu, boolean on) { vm.s[16] = code(sound); vm.s[18] = code(subs); vm.s[0] = code(menu); if (on) vm.s[2] = 64; }
     static boolean is(Udf d) throws IOException { return d.find("VIDEO_TS/VIDEO_TS.IFO") != null; }
     /** The region a player bought in this country has. */
     private static int region(String c) {
