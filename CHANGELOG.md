@@ -1,5 +1,9 @@
 # Changes
 
+## 0.11.1
+
+- Phones and tablets: the password of a network drive is hidden while you type it. Before, it could be read on the screen
+
 ## 0.11.0
 
 Security. Earlier versions should only be used with discs you made or know.
