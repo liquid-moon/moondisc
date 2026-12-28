@@ -3,7 +3,7 @@
     <string name="back_again">Zum Schließen der Disc noch einmal Zurück drücken</string>
     <string name="skipped">Übersprungen</string>
     <string name="open_file">Datei öffnen</string>
-    <string name="browse">Dateien</string>
+    <string name="open_folder">Disc-Ordner öffnen</string>
     <string name="network">Netzwerk (SMB)</string>
     <string name="network_title">Netzlaufwerke (SMB)</string>
     <string name="no_history">Noch nichts abgespielt</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">Diese Datei lässt sich nicht öffnen</string>
     <string name="no_permission">Datei nicht gefunden oder keine Leserechte. Bitte erneut wählen.</string>
     <string name="went_wrong">Ein Fehler ist aufgetreten: %1$s</string>
-    <string name="no_picker">Keine Dateiauswahl auf diesem Gerät. Bitte Dateien verwenden.</string>
     <string name="allow_files">Zugriff auf alle Dateien erlauben, um USB-Laufwerke und Ordner zu sehen</string>
     <string name="no_file_setting">Keine Einstellung für Dateizugriff. Bitte %1$s verwenden.</string>
     <string name="no_film">Kein Film auf dieser Disc gefunden</string>

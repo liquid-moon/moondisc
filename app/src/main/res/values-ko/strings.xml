@@ -3,7 +3,7 @@
     <string name="back_again">「뒤로」를 한 번 더 누르면 디스크를 닫습니다</string>
     <string name="skipped">건너뜀</string>
     <string name="open_file">디스크 파일 열기</string>
-    <string name="browse">파일 찾아보기</string>
+    <string name="open_folder">디스크 폴더 열기</string>
     <string name="network">네트워크(SMB)</string>
     <string name="network_title">네트워크 드라이브(SMB)</string>
     <string name="no_history">재생 기록이 없습니다</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">이 파일을 열 수 없습니다</string>
     <string name="no_permission">파일을 찾을 수 없거나 읽을 권한이 없습니다. 다시 선택하세요.</string>
     <string name="went_wrong">오류가 발생했습니다: %1$s</string>
-    <string name="no_picker">이 기기에는 파일 선택기가 없습니다. 파일 찾아보기를 사용하세요.</string>
     <string name="allow_files">USB 드라이브와 폴더를 보려면 모든 파일 접근을 허용하세요</string>
     <string name="no_file_setting">이 기기에는 파일 접근 설정이 없습니다. %1$s을(를) 사용하세요.</string>
     <string name="no_film">본편을 찾을 수 없습니다</string>

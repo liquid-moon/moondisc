@@ -3,7 +3,7 @@
     <string name="back_again">再按一次“返回”可以关闭光盘</string>
     <string name="skipped">已跳过</string>
     <string name="open_file">打开光盘文件</string>
-    <string name="browse">浏览文件</string>
+    <string name="open_folder">打开光盘文件夹</string>
     <string name="network">网络硬盘（SMB）</string>
     <string name="network_title">网络硬盘（SMB）</string>
     <string name="no_history">还没有播放记录</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">无法打开这个文件</string>
     <string name="no_permission">找不到这个文件，或没有读取权限。请重新选择。</string>
     <string name="went_wrong">发生错误：%1$s</string>
-    <string name="no_picker">这台设备没有系统文件选择器，请用“浏览文件”</string>
     <string name="allow_files">请允许“所有文件访问权限”，才能浏览 U 盘和文件夹</string>
     <string name="no_file_setting">这台设备不提供文件权限设置，请用“%1$s”</string>
     <string name="no_film">找不到正片</string>

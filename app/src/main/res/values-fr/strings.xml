@@ -3,7 +3,7 @@
     <string name="back_again">Appuyez encore sur Retour pour fermer le disque</string>
     <string name="skipped">Passé</string>
     <string name="open_file">Ouvrir un fichier</string>
-    <string name="browse">Parcourir</string>
+    <string name="open_folder">Ouvrir un dossier de disque</string>
     <string name="network">Réseau (SMB)</string>
     <string name="network_title">Lecteurs réseau (SMB)</string>
     <string name="no_history">Aucune lecture pour l’instant</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">Impossible d’ouvrir ce fichier</string>
     <string name="no_permission">Fichier introuvable ou accès refusé. Choisissez-le à nouveau.</string>
     <string name="went_wrong">Une erreur est survenue : %1$s</string>
-    <string name="no_picker">Pas de sélecteur de fichiers sur cet appareil. Utilisez Parcourir.</string>
     <string name="allow_files">Autorisez l’accès à tous les fichiers pour parcourir clés USB et dossiers</string>
     <string name="no_file_setting">Pas de réglage d’accès aux fichiers ici. Utilisez %1$s.</string>
     <string name="no_film">Film introuvable sur ce disque</string>

@@ -3,7 +3,7 @@
     <string name="back_again">もう一度「戻る」を押すとディスクを閉じます</string>
     <string name="skipped">スキップしました</string>
     <string name="open_file">ディスクファイルを開く</string>
-    <string name="browse">ファイルを見る</string>
+    <string name="open_folder">ディスクフォルダーを開く</string>
     <string name="network">ネットワーク（SMB）</string>
     <string name="network_title">ネットワークドライブ（SMB）</string>
     <string name="no_history">再生履歴はありません</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">このファイルを開けません</string>
     <string name="no_permission">ファイルが見つからないか、読み取り権限がありません。もう一度選んでください。</string>
     <string name="went_wrong">エラーが発生しました：%1$s</string>
-    <string name="no_picker">この端末にはファイル選択画面がありません。「ファイルを見る」を使ってください。</string>
     <string name="allow_files">USBドライブやフォルダーを見るには「すべてのファイルへのアクセス」を許可してください</string>
     <string name="no_file_setting">この端末にはファイルアクセスの設定がありません。「%1$s」を使ってください。</string>
     <string name="no_film">本編が見つかりません</string>

@@ -3,7 +3,7 @@
     <string name="back_again">Pulsa Atrás otra vez para cerrar el disco</string>
     <string name="skipped">Saltado</string>
     <string name="open_file">Abrir archivo</string>
-    <string name="browse">Explorar archivos</string>
+    <string name="open_folder">Abrir carpeta de disco</string>
     <string name="network">Red (SMB)</string>
     <string name="network_title">Unidades de red (SMB)</string>
     <string name="no_history">Aún no hay reproducciones</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">No se puede abrir este archivo</string>
     <string name="no_permission">No se encuentra el archivo o no hay permiso para leerlo. Elígelo otra vez.</string>
     <string name="went_wrong">Se ha producido un error: %1$s</string>
-    <string name="no_picker">Este dispositivo no tiene selector de archivos. Usa Explorar archivos.</string>
     <string name="allow_files">Permite el acceso a todos los archivos para ver unidades USB y carpetas</string>
     <string name="no_file_setting">Este dispositivo no permite ajustar el acceso a archivos. Usa %1$s.</string>
     <string name="no_film">No se encuentra la película</string>

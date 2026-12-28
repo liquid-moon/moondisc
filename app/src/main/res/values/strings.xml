@@ -5,7 +5,7 @@
     <string name="back_again">Press Back again to close the disc</string>
     <string name="skipped">Skipped</string>
     <string name="open_file">Open disc file</string>
-    <string name="browse">Browse files</string>
+    <string name="open_folder">Open disc folder</string>
     <string name="network">Network (SMB)</string>
     <string name="network_title">Network drives (SMB)</string>
     <string name="no_history">Nothing played yet</string>
@@ -123,7 +123,6 @@
     <string name="cannot_open">This file cannot be opened</string>
     <string name="no_permission">File not found, or no permission to read it. Choose it again.</string>
     <string name="went_wrong">Something went wrong: %1$s</string>
-    <string name="no_picker">This device has no file picker. Use Browse files.</string>
     <string name="allow_files">Allow access to all files to browse USB drives and folders</string>
     <string name="no_file_setting">This device has no setting for file access. Use %1$s.</string>
     <string name="no_film">No film found on this disc</string>

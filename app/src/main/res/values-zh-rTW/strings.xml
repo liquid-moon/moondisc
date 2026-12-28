@@ -3,7 +3,7 @@
     <string name="back_again">再按一次「返回」可以關閉光碟</string>
     <string name="skipped">已跳過</string>
     <string name="open_file">開啟光碟檔</string>
-    <string name="browse">瀏覽檔案</string>
+    <string name="open_folder">開啟光碟資料夾</string>
     <string name="network">網路硬碟（SMB）</string>
     <string name="network_title">網路硬碟（SMB）</string>
     <string name="no_history">還沒有播放紀錄</string>
@@ -121,7 +121,6 @@
     <string name="cannot_open">無法開啟這個檔案</string>
     <string name="no_permission">找不到這個檔案，或沒有讀取權限。請重新選擇。</string>
     <string name="went_wrong">發生錯誤：%1$s</string>
-    <string name="no_picker">這台裝置沒有系統檔案選擇器，請用「瀏覽檔案」</string>
     <string name="allow_files">請允許「所有檔案存取權」，才能瀏覽隨身碟和資料夾</string>
     <string name="no_file_setting">這台裝置不提供檔案權限設定，請用「%1$s」</string>
     <string name="no_film">找不到正片</string>

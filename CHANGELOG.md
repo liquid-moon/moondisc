@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.15
+
+- One button to open a disc on this device instead of two that looked alike. On phones, folders with `BDMV` or `VIDEO_TS` are opened from the settings page
+
 ## 0.13.14
 
 - Security: menu programs converted by an older version are not used again once the rules for them have changed; each disc converts its menu once more after this update
