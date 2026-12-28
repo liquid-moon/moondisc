@@ -4,7 +4,7 @@ package io.github.moondisc;
 import android.media.*; import android.os.*; import android.util.Log; import android.view.SurfaceHolder;
 /** Plays the disc's clips underneath the menu. MediaPlayer is only touched on the main thread; the disc clock reads the position from its own thread. */
 final class VideoPlayer implements DiscCore.Video, SurfaceHolder.Callback {
-    interface Status { /** The way two eyes share the screen has changed. */ void split(); void video(String problem); /** Type of the audio track now playing, as written on the disc. */ void audio(int type, boolean own); void note(String s); boolean stereo(); }
+    interface Status { /** 3D was given up because the device is too slow. */ void slow(); /** The way two eyes share the screen has changed. */ void split(); void video(String problem); /** Type of the audio track now playing, as written on the disc. */ void audio(int type, boolean own); void note(String s); boolean stereo(); }
     private final Handler main = new Handler(Looper.getMainLooper()); private final SurfaceHolder holder; private final Status status; private volatile Udf disc;
     private MediaPlayer mp; private boolean surface, away, want, ready; private String stream; private long start; private int audio, audioType; private long first; private volatile AudioPump pump; private final boolean own = AudioDecoder.available(); private final Subs subs;
     private volatile int serial; private volatile long posAt = -1, posNs; private volatile boolean moving, ended;

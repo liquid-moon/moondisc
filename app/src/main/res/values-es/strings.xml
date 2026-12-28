@@ -198,4 +198,5 @@
     <string name="key_caps_once">Mayús.: una</string>
     <string name="key_caps_lock">Mayús.: fijas</string>
     <string name="no_4k">El chip de este dispositivo no puede decodificar vídeo 4K. Los discos 1080p funcionan; el menú sigue disponible.</string>
+    <string name="slow_3d">Este dispositivo es demasiado lento para 3D; se reproduce en 2D</string>
 </resources>

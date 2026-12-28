@@ -198,4 +198,5 @@
     <string name="key_caps_once">Maj. : une</string>
     <string name="key_caps_lock">Maj. : fixes</string>
     <string name="no_4k">La puce de cet appareil ne décode pas la vidéo 4K. Les disques 1080p fonctionnent ; le menu reste utilisable.</string>
+    <string name="slow_3d">Cet appareil est trop lent pour la 3D, lecture en 2D</string>
 </resources>

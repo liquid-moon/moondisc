@@ -200,4 +200,5 @@
     <string name="key_caps_once">Capital: next</string>
     <string name="key_caps_lock">Capitals: on</string>
     <string name="no_4k">The chip of this device cannot decode 4K video. 1080p discs work; the menu still works.</string>
+    <string name="slow_3d">This device is too slow for 3D, playing in 2D</string>
 </resources>

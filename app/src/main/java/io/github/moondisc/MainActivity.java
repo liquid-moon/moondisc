@@ -188,6 +188,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     private android.content.SharedPreferences prefs() { return getSharedPreferences("player", 0); } public int eyes() { return Math.max(0, Math.min(3, prefs().getInt("3d", 0))); }
     public boolean disc3d() { return disc3d; }
     public void eyes(int m) { prefs().edit().putInt("3d", m).apply(); video.eyes(m); note("3D mode " + m); Runnable b = begin; begin = null; if (b != null) { ui.loading("", L.t("starting_menu"), -1); work.post(b); } }
+    public void slow() { ui(new Runnable() { public void run() { ui.toast(L.t("slow_3d")); } }); }
     public void split() { renderer.split = video.split; view.requestRender(); changed(); }
     public int hdrNow() { return !video.dynamic ? 0 : hdr.use() ? 2 : 1; }
     public String hdrText() { return !hdr.can() ? L.t("screen_no") : hdr.auto() ? L.t("auto") : L.t("off"); }
