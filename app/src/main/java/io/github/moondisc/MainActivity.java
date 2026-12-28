@@ -97,7 +97,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
             public int soundEffect(int id) { String r = sounds.play(id); if (r.length() > 0) note("menu sound " + id + r); return 1; } public int playSound(File f) { try { return sounds.play(f); } catch (IOException e) { note("menu sound " + f.getName() + ": " + e); return -1; } } public void stopSound() { sounds.stop(); }
             public void log(boolean e, String c, String m) { if (e || c.equals("core")) note((e ? "error " : "") + c + ": " + m); }
             public int selectPlaylist(int id, int item, int mark, long time) { int r = super.selectPlaylist(id, item, mark, time); boolean h = hdr(); if (id >= 0 && h != renderer.hdr) { renderer.hdr = h; note("menu colours: " + (h ? "HDR→SDR" : "SDR")); view.requestRender(); } return r; } };
-        c.disc = fs; note(sounds.open(new File(root, "BDMV/AUXDATA/sound.bdmv"))); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; org.videolan.Fence.allow(new String[]{System.getProperty("java.io.tmpdir") + "/libbluray-bdj-cache", root.getPath(), keep.getPath()}); org.videolan.Fence.readable(new String[]{getCodeCacheDir().getPath()}); patient(); c.prefer(Settings.language(Settings.SOUND_LANG, lang), Settings.language(Settings.SUB_LANG, lang), Settings.language(Settings.MENU_LANG, lang), Settings.SUBS.now() == 1); core = c; waiting = true; c.start(save, unit);
+        c.disc = fs; note(sounds.open(new File(root, "BDMV/AUXDATA/sound.bdmv"))); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; org.videolan.Fence.allow(new String[]{System.getProperty("java.io.tmpdir") + "/libbluray-bdj-cache", root.getPath(), keep.getPath()}); org.videolan.Fence.readable(new String[]{programs().getPath()}); patient(); c.prefer(Settings.language(Settings.SOUND_LANG, lang), Settings.language(Settings.SUB_LANG, lang), Settings.language(Settings.MENU_LANG, lang), Settings.SUBS.now() == 1); core = c; waiting = true; c.start(save, unit);
     }
     private void dvd(final Udf fs, Uri u, final String name) throws Exception {
         say(name, L.t("starting_menu"), -1); Locale l = Locale.getDefault(); final List<Subs.Pic> none = new ArrayList<Subs.Pic>();
@@ -106,13 +106,20 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
         recent = library.add(u.toString(), name); video.setDisc(c.disc()); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; c.prefer(Settings.language(Settings.SOUND_LANG, l.getLanguage()), Settings.language(Settings.SUB_LANG, l.getLanguage()), Settings.language(Settings.MENU_LANG, l.getLanguage()), Settings.SUBS.now() == 1); core = c; waiting = true; patient(); c.start();
     }
     private volatile String pending = ""; /** A menu program is being converted: that can take a minute on a slow device. */ private volatile boolean converting;
+    /** Converted menu programs. Not in the system's cache for code: that is emptied with every update of the app, and converting takes long. Discs may read here, but not write. */
+    private File programs() { File d = new File(getFilesDir(), "programs"); d.mkdirs(); return d; }
+    /** Removes what an older converter made, and the programs not used for longest beyond 200 MB. */
+    static void tidy(File dir, File now) {
+        File[] f = dir.listFiles(); if (f == null) return; List<File> l = new ArrayList<File>(); for (File x : f) if (x.getName().endsWith(".jar") && !x.getName().endsWith("-v" + Converter.VERSION + ".jar")) x.delete(); else if (x.isFile()) l.add(x);
+        Collections.sort(l, new Comparator<File>() { public int compare(File a, File b) { return Long.compare(b.lastModified(), a.lastModified()); } }); long n = now.length(); for (File x : l) if (!x.equals(now) && (n += x.length()) > 200L << 20) x.delete();
+    }
     /** Converted code for these JARs, from the cache when possible. */
     private synchronized ClassLoader convert(final String name, List<File> jars) throws Exception {
         long t = System.nanoTime(); MessageDigest h = MessageDigest.getInstance("SHA-256"); byte[] b = new byte[1 << 16]; for (File f : jars) { InputStream in = new FileInputStream(f); try { for (int n; (n = in.read(b)) > 0; ) h.update(b, 0, n); } finally { in.close(); } } StringBuilder id = new StringBuilder(); for (byte x : h.digest()) id.append(String.format("%02x", x));
-        File dir = getCodeCacheDir(), jar = new File(dir, id.substring(0, 20) + "-v" + Converter.VERSION + ".jar");
-        if (!jar.exists()) try {
+        File dir = programs(), jar = new File(dir, id.substring(0, 20) + "-v" + Converter.VERSION + ".jar");
+        if (jar.exists()) jar.setLastModified(System.currentTimeMillis()); else try {
             converting = true; say(name, L.t("converting"), 0); Converter c = new Converter() { private long said; void done(float part) { long now = SystemClock.uptimeMillis(); if (now - said < 200) return; said = now; if (waiting) progress(name, L.t("converting"), part); } }; for (File f : jars) { InputStream in = new FileInputStream(f); try { c.add(in); } finally { in.close(); } } Set<String> miss = Linker.missing(c.rewrite(), getClassLoader()); note("menu program: " + c.classes.size() + " classes, not found: " + miss);
-            File tmp = new File(dir, "tmp.jar"); tmp.delete(); FileOutputStream o = new FileOutputStream(tmp); try { c.writeTo(o); } finally { o.close(); } tmp.setReadOnly(); if (!tmp.renameTo(jar)) throw new IOException(L.t("went_wrong", "cache")); say(name, L.t("starting_menu"), -1); // Android 14+ only loads read-only code
+            File tmp = new File(dir, "tmp.jar"); tmp.delete(); FileOutputStream o = new FileOutputStream(tmp); try { c.writeTo(o); } finally { o.close(); } tmp.setReadOnly(); if (!tmp.renameTo(jar)) throw new IOException(L.t("went_wrong", "cache")); tidy(dir, jar); say(name, L.t("starting_menu"), -1); // Android 14+ only loads read-only code
         } finally { waitFrom = SystemClock.uptimeMillis(); converting = false; }
         note(String.format(Locale.US, "program loaded in %.0f ms", (System.nanoTime() - t) / 1e6)); return new DexClassLoader(jar.getPath(), dir.getPath(), null, getClassLoader());
     }
@@ -195,8 +202,8 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     private String glow() { int n = hdrNow(); float f = n == 2 ? hdr.ratio() : 0; if (n == 2 && Math.abs(f - lit) > 0.3f) { lit = f; note(String.format(Locale.US, "HDR brightness x%.1f", f)); } return n == 0 ? "" : n == 1 ? "   " + L.t("hdr_as_sdr") : f > 1.05f ? "   " + L.t("hdr_level", f) : "   HDR"; }
     /** A setting has been changed on the settings page. */
     public void set(Settings.Item i) { note("setting " + i.key + " " + i.now()); if (i == Settings.HDR) { hdr.look(); video.hdr(hdr.use()); } }
-    public String cleanable(boolean programs) { if (!programs) return library.all().isEmpty() ? null : "" + library.all().size(); long n = 0; File[] f = getCodeCacheDir().listFiles(); if (f != null) for (File x : f) if (x.getName().endsWith(".jar")) n += x.length(); return n == 0 ? null : String.format(Locale.US, "%.1f MB", n / 1e6); }
-    public void clean(boolean programs) { if (!programs) { for (Ui.Recent r : new ArrayList<Ui.Recent>(library.all())) if (r != recent) library.remove(r); return; } if (core != null) return; File[] f = getCodeCacheDir().listFiles(); if (f != null) for (File x : f) if (x.getName().endsWith(".jar")) x.delete(); }
+    public String cleanable(boolean programs) { if (!programs) return library.all().isEmpty() ? null : "" + library.all().size(); long n = 0; File[] f = programs().listFiles(); if (f != null) for (File x : f) if (x.getName().endsWith(".jar")) n += x.length(); return n == 0 ? null : String.format(Locale.US, "%.1f MB", n / 1e6); }
+    public void clean(boolean programs) { if (!programs) { for (Ui.Recent r : new ArrayList<Ui.Recent>(library.all())) if (r != recent) library.remove(r); return; } if (core != null) return; File[] f = programs().listFiles(); if (f != null) for (File x : f) if (x.getName().endsWith(".jar")) x.delete(); }
     public String about() { return version(); }
     private final Load load = new Load();
     public void live(final double menu) { ui(new Runnable() { public void run() {
