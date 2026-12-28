@@ -1,11 +1,12 @@
 # Changes
 
-## 0.13.8
+## 0.13.9
 
 - TV: capitals can be locked when typing an account or password. Pressing the key once makes one capital, twice keeps them on
 - Reading ahead no longer takes several times the memory of the pictures it holds; this could end playback of 4K films on devices with little memory
 - Menu programs are converted on all processor cores, with a progress bar that stays until it is done
 - TV: no more hint about skipping trailers when a disc starts, as what plays first is often no trailer
+- Says so plainly when the chip of a device has no 4K decoder
 - When a decoder of the device fails, other ways of setting it up are tried before giving up; one that stops in the middle of a film is started again
 
 ## 0.13.4

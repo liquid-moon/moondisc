@@ -197,4 +197,5 @@
     <string name="e_changed">네트워크 드라이브의 파일이 바뀌었습니다. 다시 여세요</string>
     <string name="key_caps_once">대문자: 한 글자</string>
     <string name="key_caps_lock">대문자: 고정</string>
+    <string name="no_4k">이 기기의 칩은 4K 영상을 지원하지 않습니다. 1080p 디스크를 사용하세요. 메뉴는 조작할 수 있습니다</string>
 </resources>

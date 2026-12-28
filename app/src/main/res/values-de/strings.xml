@@ -197,4 +197,5 @@
     <string name="e_changed">Die Datei auf dem Netzlaufwerk hat sich geändert. Bitte neu öffnen</string>
     <string name="key_caps_once">Groß: einmal</string>
     <string name="key_caps_lock">Groß: fest</string>
+    <string name="no_4k">Der Chip dieses Geräts kann kein 4K-Video dekodieren. 1080p-Discs funktionieren; das Menü bleibt bedienbar.</string>
 </resources>

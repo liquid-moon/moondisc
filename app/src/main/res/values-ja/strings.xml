@@ -197,4 +197,5 @@
     <string name="e_changed">ネットワークドライブのファイルが変わりました。開き直してください</string>
     <string name="key_caps_once">大文字：次だけ</string>
     <string name="key_caps_lock">大文字：固定</string>
+    <string name="no_4k">この機器のチップは 4K 映像に対応していません。1080p 版をお使いください。メニューは操作できます</string>
 </resources>

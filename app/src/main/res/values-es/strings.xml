@@ -197,4 +197,5 @@
     <string name="e_changed">El archivo de la unidad de red ha cambiado. Ábrelo de nuevo</string>
     <string name="key_caps_once">Mayús.: una</string>
     <string name="key_caps_lock">Mayús.: fijas</string>
+    <string name="no_4k">El chip de este dispositivo no puede decodificar vídeo 4K. Los discos 1080p funcionan; el menú sigue disponible.</string>
 </resources>
