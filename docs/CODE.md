@@ -10,6 +10,9 @@ BD-J menus are Java programs written for a disc player. The first time a disc is
 | · `Udf`, `Extract`, `Disk` | Reading the ISO, from a file or the network |
 | · `BdFiles`, `DiscCore` | index, MovieObject, BDJO, MPLS and CLPI files; titles, timeline, marks, registers |
 | · `Converter`, `Linker` | JAR to DEX; lists what a program asks for and does not find |
+| · `Ifo`, `DvdCore`, `DvdVm` | DVD: the tables, the player, and the commands of menus |
+| · `DvdClip`, `DvdOverlay` | DVD: recordings handed on as if they were Blu-ray clips; subtitles and buttons |
+| · `Iso9660`, `Folder`, `Optical`, `UsbDrives` | Other sources: older disc images, folders, and drives on USB |
 | · `Hdmv` | HDMV menus: navigation commands, button pages, animations |
 | · `GpuBackend`, `CpuBackend`, `MenuRenderer` | Drawing the recorded commands; HDR to SDR |
 | · `CodecPlayer`, `Decoder`, `SoftVideo`, `Painter` | Video: hardware decoders, and FFmpeg for VC-1 |
@@ -28,5 +31,5 @@ BD-J menus are Java programs written for a disc player. The first time a disc is
 
 ## Limits on purpose
 
-- No decryption. Discs with an `AACS` folder are refused. The classes in `com/aacsla` are empty shells from libbluray: some menus on unencrypted discs look for their names. They hold no keys, and every request for AACS data gets nothing.
+- No decryption. Discs with an `AACS` folder are refused, and so are DVDs with scrambled sectors. A USB drive is only sent plain reading commands; what it refuses to read stays unread. The classes in `com/aacsla` are empty shells from libbluray: some menus on unencrypted discs look for their names. They hold no keys, and every request for AACS data gets nothing.
 - Programs from a disc get no network. Ordinary sockets are switched off for the whole app; only the SMB client, which uses channels, can connect.

@@ -8,7 +8,7 @@
     <string name="network">網路硬碟（SMB）</string>
     <string name="network_title">網路硬碟（SMB）</string>
     <string name="no_history">還沒有播放紀錄</string>
-    <string name="no_history_hint">選一個未加密的藍光 ISO（裝置裡或 SMB 網路硬碟），之後會列在這裡</string>
+    <string name="no_history_hint">選一個未加密的藍光或 DVD 的 ISO（裝置裡或 SMB 網路硬碟），之後會列在這裡</string>
     <string name="recent">最近播放</string>
     <string name="watched_to">看到 %1$s</string>
     <string name="not_started">尚未開始正片</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">這個共用資料夾要求加密，但登入方式不支援</string>
     <string name="e_no_list">伺服器不提供共用資料夾清單，請在位址後面加上資料夾名稱</string>
     <string name="e_data">網路硬碟傳來的資料不完整或損壞</string>
-    <string name="e_not_udf">這不是藍光 ISO（沒有 UDF 檔案系統）</string>
+    <string name="e_not_udf">這不是藍光或 DVD 的映像檔</string>
     <string name="e_udf">ISO 檔損壞（%1$s）</string>
     <string name="e_missing">ISO 裡沒有 %1$s</string>
     <string name="e_cut">ISO 檔不完整</string>
     <string name="e_disc_closed">光碟已關閉</string>
     <string name="e_aacs">這片有加密（AACS），不支援</string>
+    <string name="usb_drive">USB 光碟機</string>
+    <string name="usb_gone">找不到 USB 光碟機，請檢查接線和供電</string>
+    <string name="usb_refused">沒有允許存取，無法使用光碟機</string>
+    <string name="usb_not_optical">這個 USB 裝置不是光碟機</string>
+    <string name="usb_no_disc">光碟機裡沒有可以讀取的光碟</string>
+    <string name="usb_broken">與光碟機的連線失敗，可能是供電不足</string>
+    <string name="usb_error">光碟機讀不到光碟（%1$s）</string>
+    <string name="e_locked_disc">這片光碟有防拷保護，不支援</string>
+    <string name="e_css">這片 DVD 有加密（CSS），不支援</string>
+    <string name="e_no_video">這不是藍光或 DVD 影片光碟</string>
+    <string name="play_folder">▶ 把這個資料夾當成光碟播放</string>
+    <string name="comments">導評</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="network">네트워크(SMB)</string>
     <string name="network_title">네트워크 드라이브(SMB)</string>
     <string name="no_history">재생 기록이 없습니다</string>
-    <string name="no_history_hint">이 기기나 SMB 네트워크 드라이브에서 암호화되지 않은 블루레이 ISO를 선택하세요. 여기에 표시됩니다.</string>
+    <string name="no_history_hint">이 기기나 SMB 네트워크 드라이브에서 암호화되지 않은 블루레이 또는 DVD ISO를 선택하세요. 여기에 표시됩니다.</string>
     <string name="recent">최근 재생</string>
     <string name="watched_to">%1$s까지 시청</string>
     <string name="not_started">본편 시작 안 함</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">이 공유 폴더는 암호화가 필요하지만 현재 로그인 방식은 지원하지 않습니다</string>
     <string name="e_no_list">서버가 공유 폴더 목록을 제공하지 않습니다. 주소 뒤에 폴더 이름을 붙이세요.</string>
     <string name="e_data">네트워크 드라이브의 데이터가 손상되었거나 불완전합니다</string>
-    <string name="e_not_udf">블루레이 ISO가 아닙니다(UDF 파일 시스템 없음)</string>
+    <string name="e_not_udf">블루레이나 DVD 이미지가 아닙니다</string>
     <string name="e_udf">ISO 파일이 손상되었습니다(%1$s)</string>
     <string name="e_missing">ISO에 %1$s이(가) 없습니다</string>
     <string name="e_cut">ISO 파일이 불완전합니다</string>
     <string name="e_disc_closed">디스크가 닫혔습니다</string>
     <string name="e_aacs">암호화된(AACS) 디스크는 지원하지 않습니다</string>
+    <string name="usb_drive">USB 광학 드라이브</string>
+    <string name="usb_gone">USB 광학 드라이브를 찾을 수 없습니다. 케이블과 전원을 확인하세요.</string>
+    <string name="usb_refused">권한이 없으면 드라이브를 사용할 수 없습니다</string>
+    <string name="usb_not_optical">이 USB 기기는 광학 드라이브가 아닙니다</string>
+    <string name="usb_no_disc">드라이브에 읽을 수 있는 디스크가 없습니다</string>
+    <string name="usb_broken">드라이브 연결에 실패했습니다. 전원이 부족할 수 있습니다.</string>
+    <string name="usb_error">드라이브가 디스크를 읽을 수 없습니다(%1$s)</string>
+    <string name="e_locked_disc">복사 방지된 디스크는 지원하지 않습니다</string>
+    <string name="e_css">암호화된(CSS) DVD는 지원하지 않습니다</string>
+    <string name="e_no_video">블루레이나 DVD 비디오 디스크가 아닙니다</string>
+    <string name="play_folder">▶ 이 폴더를 디스크로 재생</string>
+    <string name="comments">코멘터리</string>
 </resources>

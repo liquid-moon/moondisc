@@ -8,7 +8,7 @@
     <string name="network">ネットワーク（SMB）</string>
     <string name="network_title">ネットワークドライブ（SMB）</string>
     <string name="no_history">再生履歴はありません</string>
-    <string name="no_history_hint">暗号化されていないBlu-ray ISOを、この端末かSMBネットワークドライブから選んでください。ここに表示されます。</string>
+    <string name="no_history_hint">暗号化されていないBlu-ray/DVDのISOを、この端末かSMBネットワークドライブから選んでください。ここに表示されます。</string>
     <string name="recent">最近再生した項目</string>
     <string name="watched_to">%1$s まで視聴</string>
     <string name="not_started">本編未再生</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">この共有フォルダーは暗号化が必要ですが、このサインイン方法では使えません</string>
     <string name="e_no_list">共有フォルダーの一覧を取得できません。アドレスの後にフォルダー名を付けてください。</string>
     <string name="e_data">ネットワークドライブからのデータが不完全か破損しています</string>
-    <string name="e_not_udf">Blu-ray ISOではありません（UDFファイルシステムなし）</string>
+    <string name="e_not_udf">Blu-rayやDVDのイメージではありません</string>
     <string name="e_udf">ISOファイルが破損しています（%1$s）</string>
     <string name="e_missing">ISOに %1$s がありません</string>
     <string name="e_cut">ISOファイルが不完全です</string>
     <string name="e_disc_closed">ディスクは閉じられています</string>
     <string name="e_aacs">このディスクは暗号化（AACS）されているため対応していません</string>
+    <string name="usb_drive">USB光学ドライブ</string>
+    <string name="usb_gone">USB光学ドライブが見つかりません。ケーブルと電源を確認してください。</string>
+    <string name="usb_refused">許可がないとドライブを使えません</string>
+    <string name="usb_not_optical">このUSB機器は光学ドライブではありません</string>
+    <string name="usb_no_disc">ドライブに読み取れるディスクがありません</string>
+    <string name="usb_broken">ドライブとの接続に失敗しました。電力不足かもしれません。</string>
+    <string name="usb_error">ドライブがディスクを読み取れません（%1$s）</string>
+    <string name="e_locked_disc">このディスクはコピー保護されているため対応していません</string>
+    <string name="e_css">このDVDは暗号化（CSS）されているため対応していません</string>
+    <string name="e_no_video">Blu-rayやDVDのビデオディスクではありません</string>
+    <string name="play_folder">▶ このフォルダーをディスクとして再生</string>
+    <string name="comments">音声解説</string>
 </resources>

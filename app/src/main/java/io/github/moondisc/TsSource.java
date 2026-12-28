@@ -6,6 +6,8 @@ import android.media.MediaDataSource; import java.io.IOException; import java.ut
 final class TsSource extends MediaDataSource {
     private final Udf fs; private final Udf.Node file; private final byte[] buf = new byte[192 * 512]; private final Subs subs; private int pmtPid = -1, audio, audioType; private byte[] pmt; private final Set<Integer> pg = new HashSet<Integer>(); private final boolean silent; private byte[] pat; private long base; private int extra; private boolean sized = true; private int video = -1;
     TsSource(Udf fs, String path, int audioPid, Subs subs, boolean silent) throws IOException { this.silent = silent; this.fs = fs; this.subs = subs; file = fs.find(path); if (file == null) throw new IOException(L.t("e_missing", path)); audio = audioPid; scan(); }
+    /** A DVD clip, which says itself what is in it. */
+    TsSource(DvdClip c, int audioPid) { silent = true; fs = null; subs = null; file = null; video = DvdClip.VIDEO; videoType = 2; tones.addAll(c.sounds.keySet()); if (c.sounds.containsKey(audioPid)) { audio = audioPid; audioType = c.sounds.get(audioPid); } }
     /** Stream type of the audio track in use, as written on the disc; 0 = none. */
     int videoPid() { return video; } int videoType() { return videoType; } Set<Integer> subtitles() { return pg; } /** All sound tracks. */ Set<Integer> sounds() { return tones; } private final Set<Integer> tones = new HashSet<Integer>(); private int videoType;
     int audioType() { return audioType; } int audioPid() { return audio; }

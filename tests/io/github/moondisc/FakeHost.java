@@ -30,8 +30,12 @@ final class FakeHost implements Ui.Host {
     public boolean needFiles() { return false; }
     public void askFiles() { }
     public File[] roots() { return new File[]{new File("/tmp")}; }
+    String drive;
+    public String driveName() { return drive; }
+    public void openDrive() { l("drive"); }
     public DiscCore.State state() { return s; }
     public boolean menuShown() { return menu; }
+    public boolean point(float x, float y) { return false; }
     public void disc(int k) { l("disc" + k); }
     public void pause(boolean o) { s.playing = !o; l(o ? "pause" : "play"); }
     public void seek(long m) { s.pos = m; l("seek" + m); }

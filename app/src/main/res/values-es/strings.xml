@@ -8,7 +8,7 @@
     <string name="network">Red (SMB)</string>
     <string name="network_title">Unidades de red (SMB)</string>
     <string name="no_history">Aún no hay reproducciones</string>
-    <string name="no_history_hint">Elige una ISO de Blu-ray sin cifrar, en este dispositivo o en una unidad de red SMB. Aparecerá aquí.</string>
+    <string name="no_history_hint">Elige una ISO de Blu-ray o DVD sin cifrar, en este dispositivo o en una unidad de red SMB. Aparecerá aquí.</string>
     <string name="recent">Recientes</string>
     <string name="watched_to">Visto hasta %1$s</string>
     <string name="not_started">Película sin empezar</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">La carpeta exige cifrado y este inicio de sesión no lo admite</string>
     <string name="e_no_list">El servidor no muestra sus carpetas. Añade el nombre tras la dirección.</string>
     <string name="e_data">Los datos de la unidad de red están dañados o incompletos</string>
-    <string name="e_not_udf">No es una ISO de Blu-ray (sin sistema UDF)</string>
+    <string name="e_not_udf">No es una imagen de Blu-ray ni de DVD</string>
     <string name="e_udf">El archivo ISO está dañado (%1$s)</string>
     <string name="e_missing">La ISO no contiene %1$s</string>
     <string name="e_cut">El archivo ISO está incompleto</string>
     <string name="e_disc_closed">El disco está cerrado</string>
     <string name="e_aacs">Este disco está cifrado (AACS) y no es compatible</string>
+    <string name="usb_drive">Lector de discos USB</string>
+    <string name="usb_gone">No se encuentra ningún lector USB. Comprueba el cable y la alimentación.</string>
+    <string name="usb_refused">Sin permiso no se puede usar el lector</string>
+    <string name="usb_not_optical">Este dispositivo USB no es un lector de discos</string>
+    <string name="usb_no_disc">No hay ningún disco legible en el lector</string>
+    <string name="usb_broken">Ha fallado la conexión con el lector. Quizá necesite más corriente.</string>
+    <string name="usb_error">El lector no puede leer el disco (%1$s)</string>
+    <string name="e_locked_disc">Este disco está protegido contra copia y no es compatible</string>
+    <string name="e_css">Este DVD está cifrado (CSS) y no es compatible</string>
+    <string name="e_no_video">No es un disco de vídeo Blu-ray ni DVD</string>
+    <string name="play_folder">▶ Reproducir esta carpeta como disco</string>
+    <string name="comments">comentarios</string>
 </resources>

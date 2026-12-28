@@ -3,7 +3,7 @@
 package io.github.moondisc;
 import java.io.*; import java.util.*; import org.videolan.*; import org.videolan.bdjo.Bdjo;
 /** The player side of BD-J: titles, playlists, registers, and the events a menu waits for. */
-abstract class DiscCore implements Libbluray.Host {
+abstract class DiscCore extends Core implements Libbluray.Host {
     /** Plays one clip at a time; positions are milliseconds from the start of the clip file. */
     interface Video { void open(String stream, long startMs, boolean playing, int audioPid, long first); /** Changes the audio track without stopping; false = not possible, open again. */ boolean audio(int pid); void pause(boolean on); void close(); /** Position, or -1 while the clip has not started. -2 when it cannot be shown. */ long position(); boolean finished(); }
     /** Players that can show both eyes are told where the second one is, before open. */ interface Eyes { void second(String stream, boolean rightFirst); }
@@ -37,7 +37,7 @@ abstract class DiscCore implements Libbluray.Host {
     }
     private static String channels(int f) { return f == 1 ? " " + L.t("mono") : f == 3 ? " " + L.t("stereo") : f == 6 || f == 12 ? " " + L.t("surround") : ""; }
     private static final String[] LANG = {"eng", "en", "jpn", "ja", "kor", "ko", "fra fre", "fr", "deu ger", "de", "spa", "es", "ita", "it", "por", "pt", "rus", "ru", "tha", "th", "vie", "vi", "ind", "in", "msa may", "ms", "nld dut", "nl", "pol", "pl", "ces cze", "cs", "slk slo", "sk", "hun", "hu", "dan", "da", "fin", "fi", "nor nob", "no", "swe", "sv", "isl ice", "is", "tur", "tr", "ara", "ar", "heb", "iw", "hin", "hi", "ell gre", "el", "ukr", "uk", "ron rum", "ro", "bul", "bg", "hrv", "hr", "slv", "sl", "cat", "ca", "est", "et", "lav", "lv", "lit", "lt"};
-    private static String language(String c) { if (c == null || c.length() < 2) return L.t("unlabelled"); String k = c.equals("zho") || c.equals("chi") ? "zh" : c; for (int i = 0; i < LANG.length; i += 2) if (LANG[i].contains(c)) k = LANG[i + 1]; String s = new Locale(k).getDisplayLanguage(); return s.length() == 0 ? c : s.substring(0, 1).toUpperCase(Locale.getDefault()) + s.substring(1); }
+    static String language(String c) { if (c == null || c.length() < 2) return L.t("unlabelled"); String k = c.equals("zho") || c.equals("chi") ? "zh" : c; if (c.length() > 2) for (int i = 0; i < LANG.length; i += 2) if (LANG[i].contains(c)) k = LANG[i + 1]; String s = new Locale(k).getDisplayLanguage(); return s.length() == 0 ? c : s.substring(0, 1).toUpperCase(Locale.getDefault()) + s.substring(1); }
     void chooseAudio(int n) { writeReg(1, 1, n, -1); } /** 0 = off. */ void chooseSubtitle(int n) { if (n == 0) writeReg(1, 2, 0, 0x80000000); else writeReg(1, 2, 0x80000000 | n, 0x80000fff); }
     /** Pause and seek from the player's controls. The menu is told, as with a real player. */
     void userPause(boolean on) { synchronized (this) { if (list == null || armed || playing == !on) return; playing = !on; video.pause(on); blindAt = System.nanoTime(); blindPos = pos; } event(Libbluray.BDJ_EVENT_RATE, on ? 0 : 90000); }
@@ -51,7 +51,7 @@ abstract class DiscCore implements Libbluray.Host {
     String nextAudio() { StreamInfo[] s; int n; synchronized (this) { if (list == null || (s = list.items[item].streams[1]).length < 2) return null; n = psr[1] >= s.length ? 1 : psr[1] + 1; } writeReg(1, 1, n, -1); return n + "/" + s.length + " " + s[n - 1].getLang() + " " + format(s[n - 1]); }
     String nextSubtitle() { StreamInfo[] s; int n; synchronized (this) { if (list == null || (s = list.items[item].streams[2]).length == 0) return null; n = psr[2] >= 0 ? 1 : (psr[2] & 0xfff) + 1; } if (n > s.length) { writeReg(1, 2, 0, 0x80000000); return L.t("off"); } writeReg(1, 2, 0x80000000 | n, 0x80000fff); return n + "/" + s.length + " " + s[n - 1].getLang(); }
     private static String format(StreamInfo s) { return audioName(s.getCodingTypeValue()); }
-    static String audioName(int t) { switch (t & 255) { case 0x80: return "LPCM"; case 0x81: return "Dolby Digital"; case 0x82: return "DTS"; case 0x83: return "TrueHD"; case 0x84: return "Dolby Digital Plus"; case 0x85: case 0x86: return "DTS-HD"; default: return ""; } }
+    static String audioName(int t) { switch (t & 255) { case 0x80: case 0xA0: return "LPCM"; case 3: return "MPEG"; case 0x81: return "Dolby Digital"; case 0x82: return "DTS"; case 0x83: return "TrueHD"; case 0x84: return "Dolby Digital Plus"; case 0x85: case 0x86: return "DTS-HD"; default: return ""; } }
     /** One press of the BD remote, in the player core's key numbers. */
     void key(int k) { boolean h = hdmv != null && hdmv.active(); if (k == 10) { if (h) hdmv.suspend(); play(0); return; } if (h) { hdmv.key(k); return; } if (!bdj) return; Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x80000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x40000000); Libbluray.processEvent(Libbluray.BDJ_EVENT_VK_KEY, k | 0x20000000); }
     /** Lets HDMV menus read their graphics from the disc's clips. */

@@ -10,7 +10,7 @@
     <string name="network">Network (SMB)</string>
     <string name="network_title">Network drives (SMB)</string>
     <string name="no_history">Nothing played yet</string>
-    <string name="no_history_hint">Choose an unencrypted Blu-ray ISO, on this device or on an SMB network drive. It will be listed here.</string>
+    <string name="no_history_hint">Choose an unencrypted Blu-ray or DVD ISO, on this device or on an SMB network drive. It will be listed here.</string>
     <string name="recent">Recent</string>
     <string name="watched_to">Watched to %1$s</string>
     <string name="not_started">Film not started</string>
@@ -176,10 +176,22 @@
     <string name="e_share_cipher">This shared folder requires encryption, which this sign-in does not support</string>
     <string name="e_no_list">The server does not list its shared folders. Add the folder’s name after the address.</string>
     <string name="e_data">The data from the network drive is damaged or incomplete</string>
-    <string name="e_not_udf">This is not a Blu-ray ISO (no UDF file system)</string>
+    <string name="e_not_udf">This is not an image of a Blu-ray or DVD</string>
     <string name="e_udf">The ISO file is damaged (%1$s)</string>
     <string name="e_missing">The ISO has no %1$s</string>
     <string name="e_cut">The ISO file is incomplete</string>
     <string name="e_disc_closed">The disc is closed</string>
     <string name="e_aacs">This disc is encrypted (AACS) and is not supported</string>
+    <string name="usb_drive">USB disc drive</string>
+    <string name="usb_gone">No USB disc drive found. Check the cable and its power supply.</string>
+    <string name="usb_refused">Without permission the drive cannot be used</string>
+    <string name="usb_not_optical">This USB device is not a disc drive</string>
+    <string name="usb_no_disc">There is no readable disc in the drive</string>
+    <string name="usb_broken">The connection to the drive failed. It may need more power.</string>
+    <string name="usb_error">The drive cannot read the disc (%1$s)</string>
+    <string name="e_locked_disc">This disc is copy-protected and is not supported</string>
+    <string name="e_css">This DVD is encrypted (CSS) and is not supported</string>
+    <string name="e_no_video">This is not a Blu-ray or DVD video disc</string>
+    <string name="play_folder">▶ Play this folder as a disc</string>
+    <string name="comments">commentary</string>
 </resources>

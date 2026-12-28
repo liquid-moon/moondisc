@@ -46,6 +46,7 @@ public class UiTest {
             h.net = new Net(new Net.Back() { public void changed() { } public void save(List<Net.Server> l) { } }, new ArrayList<Net.Server>());
             File to = pictures == null ? null : new File(pictures, name + (tv ? "-tv-" : "-phone-"));
             u.home(); Screen.shot(u, w, high, file(to, "home")); fits &= apart(u, w, high);
+            h.drive = "Slim Portable DVD Writer"; Screen.shot(u, w, high, file(to, "drive")); fits &= apart(u, w, high); h.drive = null;
             for (String p : new String[]{"net", "files", "more", "exit"}) {
                 if (p.equals("more") || p.equals("exit")) {
                     u.playing("Film"); set(u, "mode", 2); h.s.dur = 8160000; h.s.pos = 3725000; h.s.playlist = 800; h.s.chapters = new long[]{0, 500000, 4000000};
@@ -62,7 +63,7 @@ public class UiTest {
     private static boolean apart(Ui u, int w, int h) throws Exception {
         List<float[]> l = new ArrayList<>(); boolean ok = true;
         for (Object o : (List<?>) get(u, "hits")) {
-            String id = (String) get(o, "id"); if (!id.matches("open|browse|net|back|share")) continue;
+            String id = (String) get(o, "id"); if (!id.matches("open|browse|net|back|share|drive")) continue;
             float[] r = {(Float) get(o, "x"), (Float) get(o, "y"), (Float) get(o, "w"), (Float) get(o, "h")};
             if (r[0] < 0 || r[1] < 0 || r[0] + r[2] > w || r[1] + r[3] > h || id.matches("open|browse|net") && r[0] < 168) { ok = false; System.out.println("     outside: " + id + " " + Arrays.toString(r)); }
             for (float[] q : l) if (r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]) { ok = false; System.out.println("     overlap: " + id); }

@@ -1,19 +1,20 @@
 <p align="center"><img src="art/icon.svg" width="112" alt=""></p>
 <h1 align="center">Moondisc</h1>
-<p align="center">Plays Blu-ray and Ultra HD Blu-ray ISO files on Android and Android TV, with the disc's own menus.</p>
+<p align="center">Plays Blu-ray, Ultra HD Blu-ray and DVD on Android and Android TV, with the disc's own menus.</p>
 <p align="center">English · <a href="README.zh-TW.md">繁體中文</a></p>
 
-Most Android players skip a disc's menu and jump to the longest video. Moondisc starts the menu programs that are on the disc, both kinds (HDMV and BD-J), draws them with the GPU and lays them over hardware-decoded video.
+Most Android players skip a disc's menu and jump to the longest video. Moondisc runs the menus that are on the disc: HDMV and BD-J on Blu-ray, and the menus of DVD-Video.
 
-> **Unencrypted discs only.** Moondisc has no way to decrypt anything, and it refuses discs that carry AACS. Please do not ask for it.
+> **Unencrypted discs only.** Moondisc has no way to decrypt anything, and it refuses discs that carry AACS (Blu-ray) or CSS (DVD). Most discs from a shop do. Please do not ask for it.
 
 This is a beta. See [what has been tested](docs/STATUS.md).
 
 ## What it does
 
-- Original menus: HDMV and BD-J, pop-up menus, animated menus and menu sounds
-- Films in H.264, HEVC and VC-1; HDR on HDR screens, converted to normal range on others
-- Dolby Digital, Dolby Digital Plus, TrueHD, DTS, DTS-HD and LPCM sound, decoded by the app itself
+- Original menus: HDMV, BD-J and DVD, pop-up menus, animated menus and menu sounds
+- From ISO files, from folders with `BDMV` or `VIDEO_TS`, and from a disc drive on USB
+- Films in H.264, HEVC, VC-1 and MPEG-2, with interlaced DVD pictures put together; HDR on HDR screens, converted to normal range on others
+- Dolby Digital, Dolby Digital Plus, TrueHD, DTS, DTS-HD, MPEG and LPCM sound, decoded by the app itself
 - Subtitles, chapters, resume, and skipping trailers with one key
 - 3D discs: side by side, top and bottom, or red-cyan
 - One app for phones and TVs, made to be used with a remote control
@@ -30,6 +31,13 @@ Moondisc opens discs from network drives over **SMB**, the protocol of Windows s
 
 If the router or NAS offers a choice of protocol, turn on **SMB 2 or newer**. The app only reads; it never changes anything on the drive. Passwords are stored encrypted with a key from the device's key store. How to set it up: [docs/NETWORK.md](docs/NETWORK.md).
 
+## Disc drives on USB
+
+Connect the drive before or after starting the app, choose **USB disc drive** and allow access when Android asks. Neither root nor a changed drive firmware is needed: the app sends the drive ordinary reading commands.
+
+- The device must support USB host (OTG). Many phones and TVs give too little power for a drive; use a powered hub or a drive with its own supply.
+- Discs from a shop are usually encrypted and will not play. Home-made and other unprotected discs do.
+
 ## Install
 
 Needs Android 7.0 or newer. Download the APK from the Releases page and open it. On a TV, send the file over with an app such as *Send files to TV*, or use `adb install`.
@@ -40,7 +48,7 @@ Needs Android 7.0 or newer. Download the APK from the Releases page and open it.
 
 ## Not supported
 
-Encrypted discs, picture-in-picture, text subtitles (TextST), and BD-Live. Programs on a disc cannot reach the network.
+Encrypted discs, HD DVD, Video CD, picture-in-picture, text subtitles (TextST), and BD-Live. Programs on a disc cannot reach the network.
 
 ## Build
 

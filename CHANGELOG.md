@@ -1,5 +1,13 @@
 # Changes
 
+## 0.10.0
+
+- DVD-Video with its menus: buttons, moving and still menus, chapters, angles, sound tracks and subtitles
+- MPEG-2 is decoded by the app, with interlaced pictures put together; MPEG and DVD LPCM sound
+- Discs in a USB drive, without root
+- Folders with `BDMV` or `VIDEO_TS`, on the device and on SMB drives; older images with ISO 9660 only; camera discs (AVCHD)
+- DVD menus can be touched directly
+
 ## 0.9.0
 
 First public version.

@@ -7,9 +7,12 @@ interface Disk extends Closeable {
     /** Reads exactly n bytes. Several threads may read at once. */
     void read(long at, byte[] b, int o, int n) throws IOException;
 
+    /** Reads a few bytes from a place where nothing more is wanted. */
+    void peek(long at, byte[] b) throws IOException;
+
     /** A file on this device, possibly inside another one. */
     final class Local implements Disk { private final FileChannel ch; private final long base; private final Closeable owner; Local(FileChannel c, long base, Closeable owner) { ch = c; this.base = base; this.owner = owner; }
-        public void read(long at, byte[] b, int o, int n) throws IOException { ByteBuffer t = ByteBuffer.wrap(b, o, n); while (t.hasRemaining()) { int r = ch.read(t, base + at + t.position() - o); if (r < 0) throw new EOFException(L.t("e_cut")); } } public void close() throws IOException { owner.close(); } }
+        public void read(long at, byte[] b, int o, int n) throws IOException { ByteBuffer t = ByteBuffer.wrap(b, o, n); while (t.hasRemaining()) { int r = ch.read(t, base + at + t.position() - o); if (r < 0) throw new EOFException(L.t("e_cut")); } } public void peek(long at, byte[] b) throws IOException { read(at, b, 0, b.length); } public void close() throws IOException { owner.close(); } }
 
     /** A file on a network drive. Keeps recent pieces and fetches the next ones before they are asked for. Connects again by itself. */
     final class Remote implements Disk {
@@ -28,6 +31,10 @@ interface Disk extends Closeable {
         private Piece ready(long no) throws IOException {
             for (int go = 0; ; go++) { Piece p = null; try { p = piece(no, false); if (p == null) throw new EOFException(L.t("e_cut")); synchronized (p) { if (p.m == null) { if (!p.call.finished()) waits++; byte[] m = p.call.get(); int[] d = Smb.data(m); int want = (int) Math.min(size, length - no * size); if (d[1] < want) throw new Cut(); p.start = d[0]; p.len = d[1]; p.m = m; p.call = null; bytes += d[1]; } } return p; }
                 catch (EOFException e) { throw e; } catch (Smb.Failure e) { if (p != null) p.bad = e; if (e.login() || go > 1) throw e; } catch (IOException e) { synchronized (this) { if (p != null) { p.bad = e; if (p.from == link && !(e instanceof Cut)) p.from.close(); } if (closed || go > 5) throw e; } try { Thread.sleep(Math.min(2000, 200L << go)); } catch (InterruptedException x) { throw new InterruptedIOException(); } } }
+        }
+        public void peek(long at, byte[] b) throws IOException {
+            Smb.Call c = null; synchronized (this) { if (!closed && at + b.length <= length && !pieces.containsKey(at / size) && link.alive()) c = link.read(file, at, b.length); }
+            if (c != null) try { byte[] m = c.get(); int[] d = Smb.data(m); if (d[1] == b.length) { System.arraycopy(m, d[0], b, 0, d[1]); return; } } catch (IOException ignored) { } read(at, b, 0, b.length);
         }
         public void read(long at, byte[] b, int o, int n) throws IOException {
             if (at < 0 || at + n > length) throw new EOFException(L.t("e_cut")); while (n > 0) { long no = at / size; Piece p = ready(no); int in = (int) (at - no * size), c = Math.min(n, p.len - in); System.arraycopy(p.m, p.start + in, b, o, c); at += c; o += c; n -= c; follow(no); }

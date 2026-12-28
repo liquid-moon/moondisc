@@ -3,10 +3,12 @@
 package io.github.moondisc;
 import java.io.*; import java.nio.*; import java.nio.channels.FileChannel; import java.util.*;
 /** Read-only access to the files of a UDF 2.50 image (what Blu-ray discs use). */
-final class Udf implements Closeable {
+class Udf implements Closeable {
     private static final int S = 2048;
-    static final class Node { final String name; final boolean dir; long size; private long[] pos, len; private byte[] inline; private Map<String, Node> kids; private int icbBlock, icbPart; Node(String n, boolean d) { name = n; dir = d; } }
+    static class Node { final String name; final boolean dir; long size; private long[] pos, len; private byte[] inline; private Map<String, Node> kids; private int icbBlock, icbPart; Node(String n, boolean d) { name = n; dir = d; } }
     private final Disk disk; private long partStart; private int metaMap = -1; private Node meta; final Node root; String label = "";
+    /** For discs that are not a UDF image. */ protected Udf(String label) { disk = null; root = new Node("", true); this.label = label; }
+    /** A made-up clip of a DVD, null for ordinary files. */ DvdClip clip(String path) { return null; }
     Udf(FileChannel c, long offset, Closeable owner) throws IOException { this(new Disk.Local(c, offset, owner)); }
     Udf(Disk d) throws IOException {
         disk = d;
@@ -49,12 +51,21 @@ final class Udf implements Closeable {
         int done = 0; for (int i = 0; i < f.pos.length && done < n; i++) { if (at >= f.len[i]) { at -= f.len[i]; continue; } int c = (int) Math.min(n - done, f.len[i] - at); if (f.pos[i] < 0) Arrays.fill(b, o + done, o + done + c, (byte) 0); else full(f.pos[i] + at, b, o + done, c); done += c; at = 0; }
         return done == 0 ? -1 : done;
     }
+    /** A few bytes, without reading ahead of them. */
+    void peek(Node f, long at, byte[] b) throws IOException { long p = at; for (int i = 0; i < f.pos.length; i++) { if (p >= f.len[i]) { p -= f.len[i]; continue; } if (f.pos[i] >= 0 && p + b.length <= f.len[i]) { disk.peek(f.pos[i] + p, b); return; } break; } read(f, at, b, 0, b.length); }
     synchronized Map<String, Node> list(Node d) throws IOException {
         if (d.kids != null) return d.kids; if (d.pos == null) load(d); byte[] b = new byte[(int) d.size]; if (read(d, 0, b, 0, b.length) != b.length) throw new EOFException(d.name); Map<String, Node> m = new TreeMap<String, Node>();
         for (int o = 0; o + 38 <= b.length && u16(b, o) == 257; ) { int flags = b[o + 18], nl = b[o + 19] & 255, iu = u16(b, o + 36); if ((flags & 12) == 0) { Node k = new Node(text(b, o + 38 + iu, nl), (flags & 2) != 0); k.icbBlock = i32(b, o + 24); k.icbPart = u16(b, o + 28); m.put(k.name.toUpperCase(Locale.ROOT), k); } o += 38 + iu + nl + 3 & ~3; }
         return d.kids = m;
     }
-    synchronized Node find(String path) throws IOException { Node n = root; for (String s : path.split("/")) if (s.length() > 0) { if (!n.dir) return null; n = list(n).get(s.toUpperCase(Locale.ROOT)); if (n == null) return null; } if (n.pos == null) load(n); return n; }
+    /** The outermost folder. */ Node top() { return root; }
+    protected void ready(Node n) throws IOException { if (n.pos == null) load(n); }
+    /** Finds a file by its Blu-ray name, also on camera discs (AVCHD), which use short names and may keep everything in a folder of their own. */
+    Node find(String path) throws IOException { Node n = look(path); if (n != null || !path.startsWith("BDMV")) return n; String s = brief(path); for (String in : new String[]{"", "AVCHD/", "PRIVATE/AVCHD/"}) { n = look(in + s); if (n == null) n = look(in + path); if (n != null) return n; } return null; }
+    private static String brief(String p) { return p.replace("index.bdmv", "INDEX.BDM").replace("MovieObject.bdmv", "MOVIEOBJ.BDM").replace(".m2ts", ".MTS").replace(".mpls", ".MPL").replace(".clpi", ".CPI").replace("sound.bdmv", "SOUND.BDM"); }
+    /** The usual name for a short one. */
+    static String full(String n) { String u = n.toUpperCase(Locale.ROOT); if (u.equals("INDEX.BDM")) return "index.bdmv"; if (u.equals("MOVIEOBJ.BDM")) return "MovieObject.bdmv"; if (u.equals("SOUND.BDM")) return "sound.bdmv"; if (u.endsWith(".MPL")) return n.substring(0, n.length() - 4) + ".mpls"; if (u.endsWith(".CPI")) return n.substring(0, n.length() - 4) + ".clpi"; return n; }
+    private synchronized Node look(String path) throws IOException { Node n = top(); for (String s : path.split("/")) if (s.length() > 0) { if (!n.dir) return null; n = list(n).get(s.toUpperCase(Locale.ROOT)); if (n == null) return null; } ready(n); return n; }
     byte[] bytes(String path) throws IOException { Node n = find(path); if (n == null) throw new FileNotFoundException(L.t("e_missing", path)); byte[] b = new byte[(int) n.size]; if (b.length > 0 && read(n, 0, b, 0, b.length) != b.length) throw new EOFException(path); return b; }
     public void close() throws IOException { disk.close(); }
 }

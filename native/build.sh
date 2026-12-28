@@ -49,10 +49,10 @@ for a in $list; do
         arm32|arm64) python3 -m ziglang build-lib empty.zig -static -fcompiler-rt -OReleaseFast -fPIC -target ${t%% *} -femit-bin="$o/libhelp.a"; help=$o/libhelp.a ;;
         x86) ./zcc -target $t -O2 -fPIC -fno-sanitize=all -c "$here/div64.c" -o "$o/div64.o"; help=$o/div64.o ;;
     esac
-    ffmpeg audio_$a $arch "$t" --enable-small --disable-runtime-cpudetect --enable-decoder=ac3,eac3,truehd,mlp,dca,pcm_bluray --enable-parser=ac3,mlp,dca $af
+    ffmpeg audio_$a $arch "$t" --enable-small --disable-runtime-cpudetect --enable-decoder=ac3,eac3,truehd,mlp,dca,pcm_bluray,pcm_dvd,mp2float --enable-parser=ac3,mlp,dca,mpegaudio $af
     ./zcc -target $t -O2 $c -Iaudio_$a -Iffmpeg -c "$here/audio.c" -o "$o/audio.o"
     link "$out/libmoonaudio.so" "$t" "$o/audio.o" audio_$a/libavcodec/libavcodec.a audio_$a/libavutil/libavutil.a $help "$o/libc.so" "$o/libm.so"
-    ffmpeg video_$a $arch "$v" --optflags=-O3 --enable-decoder=vc1 --enable-parser=vc1 $vf
+    ffmpeg video_$a $arch "$v" --optflags=-O3 --enable-decoder=vc1,mpeg2video --enable-parser=vc1,mpegvideo $vf
     ./zcc -target $v -O2 $c -Ivideo_$a -Iffmpeg -c "$here/video.c" -o "$o/video.o"
     link "$out/libmoonvideo.so" "$v" "$o/video.o" video_$a/libavcodec/libavcodec.a video_$a/libavutil/libavutil.a $help "$o/libc.so" "$o/libm.so"
     ./zcc -target $stereo -O3 $c -fvisibility=hidden -Wno-initializer-overrides -DEDGE264_BUILD -Iedge264 -Iedge264/src -c edge264/src/edge264.c -o "$o/edge264.o"

@@ -8,7 +8,7 @@
     <string name="network">Réseau (SMB)</string>
     <string name="network_title">Lecteurs réseau (SMB)</string>
     <string name="no_history">Aucune lecture pour l’instant</string>
-    <string name="no_history_hint">Choisissez une image ISO Blu-ray non chiffrée, sur cet appareil ou un lecteur réseau SMB. Elle s’affichera ici.</string>
+    <string name="no_history_hint">Choisissez une image ISO Blu-ray ou DVD non chiffrée, sur cet appareil ou un lecteur réseau SMB. Elle s’affichera ici.</string>
     <string name="recent">Récents</string>
     <string name="watched_to">Vu jusqu’à %1$s</string>
     <string name="not_started">Film non commencé</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">Ce dossier exige un chiffrement impossible avec cette connexion</string>
     <string name="e_no_list">Le serveur ne liste pas ses dossiers. Ajoutez le nom après l’adresse.</string>
     <string name="e_data">Données du lecteur réseau endommagées ou incomplètes</string>
-    <string name="e_not_udf">Ce n’est pas une image ISO Blu-ray (pas de système UDF)</string>
+    <string name="e_not_udf">Ce n’est pas une image de Blu-ray ou de DVD</string>
     <string name="e_udf">Le fichier ISO est endommagé (%1$s)</string>
     <string name="e_missing">L’image ISO ne contient pas %1$s</string>
     <string name="e_cut">Le fichier ISO est incomplet</string>
     <string name="e_disc_closed">Le disque est fermé</string>
     <string name="e_aacs">Ce disque est chiffré (AACS) et n’est pas pris en charge</string>
+    <string name="usb_drive">Lecteur de disques USB</string>
+    <string name="usb_gone">Aucun lecteur USB trouvé. Vérifiez le câble et l’alimentation.</string>
+    <string name="usb_refused">Sans autorisation, le lecteur est inutilisable</string>
+    <string name="usb_not_optical">Cet appareil USB n’est pas un lecteur de disques</string>
+    <string name="usb_no_disc">Aucun disque lisible dans le lecteur</string>
+    <string name="usb_broken">La connexion au lecteur a échoué. Il manque peut-être de courant.</string>
+    <string name="usb_error">Le lecteur ne peut pas lire le disque (%1$s)</string>
+    <string name="e_locked_disc">Ce disque est protégé contre la copie et n’est pas pris en charge</string>
+    <string name="e_css">Ce DVD est chiffré (CSS) et n’est pas pris en charge</string>
+    <string name="e_no_video">Ce n’est pas un disque vidéo Blu-ray ou DVD</string>
+    <string name="play_folder">▶ Lire ce dossier comme un disque</string>
+    <string name="comments">commentaires</string>
 </resources>

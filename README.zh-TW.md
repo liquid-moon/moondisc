@@ -1,19 +1,20 @@
 <p align="center"><img src="art/icon.svg" width="112" alt=""></p>
 <h1 align="center">Moondisc</h1>
-<p align="center">在 Android 手機與 Android TV 播放藍光和 UHD 藍光 ISO，並顯示光碟原本的選單。</p>
+<p align="center">在 Android 手機與 Android TV 播放藍光、UHD 藍光和 DVD，並顯示光碟原本的選單。</p>
 <p align="center"><a href="README.md">English</a> · 繁體中文</p>
 
-多數 Android 播放器會略過選單，直接播最長的影片。Moondisc 會執行光碟上的選單程式，HDMV 和 BD-J 兩種都支援，用 GPU 繪製，疊在硬體解碼的影片上。
+多數 Android 播放器會略過選單，直接播最長的影片。Moondisc 會執行光碟上的選單：藍光的 HDMV 和 BD-J，以及 DVD-Video 的選單。
 
-> **只支援未加密的光碟。** Moondisc 沒有任何解密功能，遇到有 AACS 的光碟會拒絕開啟，也不接受這類功能要求。
+> **只支援未加密的光碟。** Moondisc 沒有任何解密功能，遇到有 AACS（藍光）或 CSS（DVD）加密的光碟會拒絕開啟，市售片大多有加密。也不接受這類功能要求。
 
 目前是測試版，[測試過哪些項目](docs/STATUS.md)另有說明（英文）。
 
 ## 功能
 
-- 原始選單：HDMV、BD-J、彈出選單、動態選單、選單音效
-- 影片格式：H.264、HEVC、VC-1；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
-- 音訊格式：Dolby Digital、Dolby Digital Plus、TrueHD、DTS、DTS-HD、LPCM，由 App 自己解碼
+- 原始選單：HDMV、BD-J、DVD、彈出選單、動態選單、選單音效
+- 來源：ISO 檔、內有 `BDMV` 或 `VIDEO_TS` 的資料夾、USB 光碟機
+- 影片格式：H.264、HEVC、VC-1、MPEG-2（含 DVD 去隔行）；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
+- 音訊格式：Dolby Digital、Dolby Digital Plus、TrueHD、DTS、DTS-HD、MPEG、LPCM，由 App 自己解碼
 - 字幕、章節、續播，一個按鍵跳過預告
 - 3D 光碟：左右並排、上下並排、紅藍眼鏡
 - 手機和電視用同一個 App，可以只用遙控器操作
@@ -30,6 +31,13 @@ Moondisc 透過 **SMB** 開啟網路硬碟裡的光碟，也就是 Windows「共
 
 如果路由器或 NAS 可以選擇協定，請開啟 **SMB 2 以上**。App 只會讀取，不會更動硬碟裡的檔案。密碼用裝置金鑰庫的金鑰加密保存。設定方法見 [docs/NETWORK.md](docs/NETWORK.md)（英文）。
 
+## USB 光碟機
+
+接上光碟機後，在首頁選「USB 光碟機」，並允許 Android 的存取要求。不需要 root，也不用改光碟機韌體，App 只送出一般的讀取命令。
+
+- 裝置要支援 USB 主機（OTG）。許多手機和電視的供電不夠，請用有外接電源的集線器，或本身有電源的光碟機。
+- 市售光碟通常有加密，不能播。自己燒錄或原本就沒有保護的光碟可以播。
+
 ## 安裝
 
 需要 Android 7.0 以上。從 Releases 頁面下載 APK 後開啟。電視可以用 *Send files to TV* 之類的 App 傳檔，或用 `adb install`。
@@ -40,7 +48,7 @@ Moondisc 透過 **SMB** 開啟網路硬碟裡的光碟，也就是 Windows「共
 
 ## 不支援
 
-加密光碟、子母畫面、文字型字幕（TextST）、BD-Live。光碟上的程式無法連上網路。
+加密光碟、HD DVD、VCD、子母畫面、文字型字幕（TextST）、BD-Live。光碟上的程式無法連上網路。
 
 ## 編譯
 

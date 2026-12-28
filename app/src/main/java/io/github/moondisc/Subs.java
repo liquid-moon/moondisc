@@ -5,7 +5,7 @@ import bdjrt.awt.Image; import java.util.*;
 /** Blu-ray subtitles (PGS): collects them while the player reads the clip, and draws the ones due now. */
 final class Subs {
     /** One picture on the 1920x1080 subtitle plane. */
-    static final class Pic { final Image image; final int x, y; Pic(Image i, int x, int y) { image = i; this.x = x; this.y = y; } }
+    static final class Pic { final Image image; final int x, y, w, h; Pic(Image i, int x, int y) { this(i, x, y, i.w, i.h); } /** Drawn in another size. */ Pic(Image i, int x, int y, int w, int h) { image = i; this.x = x; this.y = y; this.w = w; this.h = h; } }
     interface Listener { void changed(List<Pic> pics, boolean hdr); }
     private static final class Set { long pts; int state; final List<byte[]> parts = new ArrayList<byte[]>(); int bytes; }
     private static final class Track { final TreeMap<Long, Set> sets = new TreeMap<Long, Set>(); Set open; byte[] pes; int have; long last = -1; }

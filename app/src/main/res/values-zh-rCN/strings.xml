@@ -8,7 +8,7 @@
     <string name="network">网络硬盘（SMB）</string>
     <string name="network_title">网络硬盘（SMB）</string>
     <string name="no_history">还没有播放记录</string>
-    <string name="no_history_hint">选一个未加密的蓝光 ISO（设备里或 SMB 网络硬盘），之后会列在这里</string>
+    <string name="no_history_hint">选一个未加密的蓝光或 DVD 的 ISO（设备里或 SMB 网络硬盘），之后会列在这里</string>
     <string name="recent">最近播放</string>
     <string name="watched_to">看到 %1$s</string>
     <string name="not_started">尚未开始正片</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">这个共享文件夹要求加密，但登录方式不支持</string>
     <string name="e_no_list">服务器不提供共享文件夹列表，请在地址后面加上文件夹名称</string>
     <string name="e_data">网络硬盘传来的数据不完整或损坏</string>
-    <string name="e_not_udf">这不是蓝光 ISO（没有 UDF 文件系统）</string>
+    <string name="e_not_udf">这不是蓝光或 DVD 的映像文件</string>
     <string name="e_udf">ISO 文件损坏（%1$s）</string>
     <string name="e_missing">ISO 里没有 %1$s</string>
     <string name="e_cut">ISO 文件不完整</string>
     <string name="e_disc_closed">光盘已关闭</string>
     <string name="e_aacs">这张有加密（AACS），不支持</string>
+    <string name="usb_drive">USB 光驱</string>
+    <string name="usb_gone">找不到 USB 光驱，请检查接线和供电</string>
+    <string name="usb_refused">没有允许访问，无法使用光驱</string>
+    <string name="usb_not_optical">这个 USB 设备不是光驱</string>
+    <string name="usb_no_disc">光驱里没有可以读取的光盘</string>
+    <string name="usb_broken">与光驱的连接失败，可能是供电不足</string>
+    <string name="usb_error">光驱读不到光盘（%1$s）</string>
+    <string name="e_locked_disc">这张光盘有防拷保护，不支持</string>
+    <string name="e_css">这张 DVD 有加密（CSS），不支持</string>
+    <string name="e_no_video">这不是蓝光或 DVD 影片光盘</string>
+    <string name="play_folder">▶ 把这个文件夹当成光盘播放</string>
+    <string name="comments">导评</string>
 </resources>

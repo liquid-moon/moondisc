@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (C) 2026 Moondisc contributors
-/* Blu-ray audio decoding for the menu app: FFmpeg's decoders behind four JNI calls. */
+/* Blu-ray and DVD audio decoding: FFmpeg's decoders behind four JNI calls. */
 #include <jni.h>
 #include <string.h>
 #include "libavcodec/avcodec.h"
@@ -18,8 +18,8 @@ static void quiet(void *a, int l, const char *f, va_list v) { }
 #define J(r, n) JNIEXPORT r JNICALL Java_io_github_moondisc_AudioDecoder_##n
 J(void, close)(JNIEnv *e, jclass z, jlong h) { D *d = (D *)(intptr_t)h; if (!d) return; av_parser_close(d->p); avcodec_free_context(&d->c); av_frame_free(&d->f); av_packet_free(&d->k); av_free(d); }
 J(jlong, open)(JNIEnv *e, jclass z, jint type, jboolean stereo) {
-    int id = type == 0x80 ? AV_CODEC_ID_PCM_BLURAY : type == 0x81 ? AV_CODEC_ID_AC3 : type == 0x83 ? AV_CODEC_ID_TRUEHD : type == 0x84 ? AV_CODEC_ID_EAC3 : type == 0x82 || type == 0x85 || type == 0x86 ? AV_CODEC_ID_DTS : 0; const AVCodec *x = avcodec_find_decoder(id); D *d;
-    av_log_set_callback(quiet); if (!x || !(d = av_mallocz(sizeof *d))) return 0; d->stereo = stereo; d->c = avcodec_alloc_context3(x); d->f = av_frame_alloc(); d->k = av_packet_alloc(); if (id != AV_CODEC_ID_PCM_BLURAY) d->p = av_parser_init(id);
+    int id = type == 0x80 ? AV_CODEC_ID_PCM_BLURAY : type == 0x81 ? AV_CODEC_ID_AC3 : type == 0x83 ? AV_CODEC_ID_TRUEHD : type == 0x84 ? AV_CODEC_ID_EAC3 : type == 0x82 || type == 0x85 || type == 0x86 ? AV_CODEC_ID_DTS : type == 0xA0 ? AV_CODEC_ID_PCM_DVD : type == 3 ? AV_CODEC_ID_MP2 : 0; const AVCodec *x = avcodec_find_decoder(id); D *d;
+    av_log_set_callback(quiet); if (!x || !(d = av_mallocz(sizeof *d))) return 0; d->stereo = stereo; d->c = avcodec_alloc_context3(x); d->f = av_frame_alloc(); d->k = av_packet_alloc(); if (id != AV_CODEC_ID_PCM_BLURAY && id != AV_CODEC_ID_PCM_DVD) d->p = av_parser_init(id);
     if (!d->c || !d->f || !d->k || avcodec_open2(d->c, x, 0) < 0) { Java_io_github_moondisc_AudioDecoder_close(e, z, (intptr_t)d); return 0; } return (intptr_t)d;
 }
 static inline int sat(float v) { v *= 32768.f; return v > 32767.f ? 32767 : v < -32768.f ? -32768 : (int)v; }

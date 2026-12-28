@@ -8,7 +8,7 @@
     <string name="network">Netzwerk (SMB)</string>
     <string name="network_title">Netzlaufwerke (SMB)</string>
     <string name="no_history">Noch nichts abgespielt</string>
-    <string name="no_history_hint">Wähle ein unverschlüsseltes Blu-ray-ISO auf diesem Gerät oder einem SMB-Netzlaufwerk. Es erscheint dann hier.</string>
+    <string name="no_history_hint">Wähle ein unverschlüsseltes Blu-ray- oder DVD-ISO auf diesem Gerät oder einem SMB-Netzlaufwerk. Es erscheint dann hier.</string>
     <string name="recent">Zuletzt gespielt</string>
     <string name="watched_to">Gesehen bis %1$s</string>
     <string name="not_started">Film nicht begonnen</string>
@@ -174,10 +174,22 @@
     <string name="e_share_cipher">Die Freigabe verlangt Verschlüsselung, die mit dieser Anmeldung nicht geht</string>
     <string name="e_no_list">Der Server listet keine Freigaben auf. Bitte den Namen an die Adresse anhängen.</string>
     <string name="e_data">Daten vom Netzlaufwerk sind beschädigt oder unvollständig</string>
-    <string name="e_not_udf">Kein Blu-ray-ISO (kein UDF-Dateisystem)</string>
+    <string name="e_not_udf">Das ist kein Abbild einer Blu-ray oder DVD</string>
     <string name="e_udf">Die ISO-Datei ist beschädigt (%1$s)</string>
     <string name="e_missing">Das ISO enthält kein %1$s</string>
     <string name="e_cut">Die ISO-Datei ist unvollständig</string>
     <string name="e_disc_closed">Die Disc ist geschlossen</string>
     <string name="e_aacs">Diese Disc ist verschlüsselt (AACS) und wird nicht unterstützt</string>
+    <string name="usb_drive">USB-Laufwerk</string>
+    <string name="usb_gone">Kein USB-Laufwerk gefunden. Bitte Kabel und Stromversorgung prüfen.</string>
+    <string name="usb_refused">Ohne Erlaubnis kann das Laufwerk nicht benutzt werden</string>
+    <string name="usb_not_optical">Dieses USB-Gerät ist kein Disc-Laufwerk</string>
+    <string name="usb_no_disc">Keine lesbare Disc im Laufwerk</string>
+    <string name="usb_broken">Verbindung zum Laufwerk fehlgeschlagen. Vielleicht braucht es mehr Strom.</string>
+    <string name="usb_error">Das Laufwerk kann die Disc nicht lesen (%1$s)</string>
+    <string name="e_locked_disc">Diese Disc ist kopiergeschützt und wird nicht unterstützt</string>
+    <string name="e_css">Diese DVD ist verschlüsselt (CSS) und wird nicht unterstützt</string>
+    <string name="e_no_video">Das ist keine Blu-ray- oder DVD-Video-Disc</string>
+    <string name="play_folder">▶ Diesen Ordner als Disc abspielen</string>
+    <string name="comments">Kommentar</string>
 </resources>

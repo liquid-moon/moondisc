@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package io.github.moondisc;
+
+import java.io.*;
+import java.util.*;
+
+/** Disc images and discs with the older ISO 9660 file system only, as some burnt DVDs have. */
+final class Iso9660 extends Udf {
+    private static final int S = 2048;
+    private static final class File9 extends Node { final long at; File9(String n, boolean d, long at, long size) { super(n, d); this.at = at; this.size = size; } }
+    private final Disk disk; private final File9 top; private final Map<Node, Map<String, Node>> known = new IdentityHashMap<Node, Map<String, Node>>();
+
+    private Iso9660(Disk d, byte[] v) {
+        super(new String(v, 40, 32, java.nio.charset.Charset.forName("US-ASCII")).trim());
+        disk = d;
+        top = new File9("", true, le(v, 156 + 2) * S, le(v, 156 + 10));
+    }
+    /** The file system on a disk, whichever of the two it has. */
+    static Udf open(Disk d) throws IOException {
+        IOException no;
+        try { return new Udf(d); } catch (IOException e) { no = e; }
+        byte[] v = new byte[S];
+        try { d.read(16L * S, v, 0, S); } catch (IOException e) { throw no; }
+        if (v[0] != 1 || v[1] != 'C' || v[2] != 'D' || v[3] != '0' || v[4] != '0' || v[5] != '1') throw no;
+        return new Iso9660(d, v);
+    }
+    private static long le(byte[] b, int o) { return b[o] & 255L | (b[o + 1] & 255L) << 8 | (b[o + 2] & 255L) << 16 | (b[o + 3] & 255L) << 24; }
+
+    @Override Node top() { return top; }
+    @Override synchronized Map<String, Node> list(Node d) throws IOException {
+        Map<String, Node> m = known.get(d);
+        if (m != null) return m;
+        m = new TreeMap<String, Node>();
+        if (d.size > 16 << 20) throw new IOException(L.t("e_udf", d.name));
+        byte[] b = new byte[(int) d.size];
+        read(d, 0, b, 0, b.length);
+        for (int o = 0; o + 34 <= b.length; ) {
+            int n = b[o] & 255;
+            if (n == 0) { o = (o / S + 1) * S; continue; }
+            int k = b[o + 32] & 255;
+            if (o + 33 + k > b.length) break;
+            if (k > 1 || b[o + 33] > 1) {
+                String s = new String(b, o + 33, k, "US-ASCII");
+                int i = s.indexOf(';'); if (i >= 0) s = s.substring(0, i);
+                if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
+                m.put(s.toUpperCase(Locale.ROOT), new File9(s, (b[o + 25] & 2) != 0, le(b, o + 2) * S, le(b, o + 10)));
+            }
+            o += n;
+        }
+        known.put(d, m);
+        return m;
+    }
+    @Override protected void ready(Node n) { }
+    @Override int read(Node f, long at, byte[] b, int o, int n) throws IOException { if (at >= f.size) return -1; n = (int) Math.min(n, f.size - at); disk.read(((File9) f).at + at, b, o, n); return n; }
+    @Override void peek(Node f, long at, byte[] b) throws IOException { if (at + b.length <= f.size) disk.peek(((File9) f).at + at, b); else read(f, at, b, 0, b.length); }
+    @Override public void close() throws IOException { disk.close(); }
+}

@@ -9,4 +9,5 @@ regular=${1:-/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc}; bold=${2:-
 javac -nowarn -Xlint:none -encoding UTF-8 -cp "${ANDROID_JAR:?set ANDROID_JAR}" -d "$out/app" $(find $app/java/io $app/java/bdjrt $app/java/com $app/java/org $app/java/javax -name '*.java')
 javac -nowarn -encoding UTF-8 -cp "$out/app" -d "$out/tests" io/github/moondisc/*.java
 java -cp "$out/tests:$out/app" io.github.moondisc.LinkTest
+java -cp "$out/tests:$out/app" io.github.moondisc.DriveTest
 java -Djava.awt.headless=true -cp "$out/tests:$out/app" io.github.moondisc.UiTest $app/res "$regular" "$bold" ${3:+"$3"}
