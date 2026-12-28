@@ -6,7 +6,7 @@ import com.android.dx.dex.cf.*; import com.android.dx.dex.file.ClassDefItem; imp
 import java.io.*; import java.util.*; import java.util.concurrent.*; import java.util.zip.*;
 import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.videolan.Fence;
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
-final class Converter {
+class Converter {
     /** Raise when output changes, so old caches are rebuilt. */
     static final int VERSION = 6;
     final Map<String, byte[]> classes = new LinkedHashMap<String, byte[]>(), files = new HashMap<String, byte[]>();
@@ -99,20 +99,21 @@ final class Converter {
     }
     /** One piece of work for each class, on all processor cores; the results keep the order of the classes. */
     private interface Work<T> { T of(String name, byte[] code) throws Exception; }
-    private static <T> Map<String, T> each(Map<String, byte[]> in, final Work<T> w) throws IOException {
+    private <T> Map<String, T> each(Map<String, byte[]> in, final float from, final float to, final Work<T> w) throws IOException {
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors()))); Map<String, Future<T>> f = new LinkedHashMap<String, Future<T>>(); Map<String, T> out = new LinkedHashMap<String, T>();
         try {
             for (final Map.Entry<String, byte[]> e : in.entrySet()) f.put(e.getKey(), pool.submit(new Callable<T>() { public T call() throws Exception { return w.of(e.getKey(), e.getValue()); } }));
-            for (Map.Entry<String, Future<T>> e : f.entrySet()) out.put(e.getKey(), e.getValue().get());
+            int n = 0; for (Map.Entry<String, Future<T>> e : f.entrySet()) { out.put(e.getKey(), e.getValue().get()); done(from + (to - from) * ++n / f.size()); }
         } catch (InterruptedException e) { throw new InterruptedIOException(); }
         catch (ExecutionException e) { Throwable t = e.getCause(); if (t instanceof RuntimeException) throw (RuntimeException) t; if (t instanceof Error) throw (Error) t; throw t instanceof IOException ? (IOException) t : new IOException(t); }
         finally { pool.shutdownNow(); }
         return out;
     }
+    /** How much is done, 0 to 1. */ void done(float part) { }
     private Map<String, byte[]> rewritten;
     Map<String, byte[]> rewrite() throws IOException {
         if (rewritten != null) return rewritten; long t = System.nanoTime(); final Remapper names = names();
-        Map<String, byte[]> done = each(classes, new Work<byte[]>() { public byte[] of(String n, byte[] code) {
+        Map<String, byte[]> done = each(classes, 0, .15f, new Work<byte[]>() { public byte[] of(String n, byte[] code) {
             ClassReader r = new ClassReader(code); ClassWriter w = new ClassWriter(0); r.accept(new RemappingClassAdapter(new Homing(w), names), ClassReader.EXPAND_FRAMES); return w.toByteArray(); } });
         Map<String, byte[]> out = new LinkedHashMap<String, byte[]>(); for (Map.Entry<String, byte[]> e : done.entrySet()) out.put(names.map(e.getKey().substring(0, e.getKey().length() - 6)) + ".class", e.getValue());
         rewriteMs = (System.nanoTime() - t) / 1e6; return rewritten = out;
@@ -128,7 +129,7 @@ final class Converter {
     byte[] toDex() throws IOException {
         Map<String, byte[]> in = rewrite(); long t = System.nanoTime();
         final DexOptions o = new DexOptions(); o.minSdkVersion = 23; final DexFile d = new DexFile(o); final CfOptions cf = new CfOptions(); final DxContext c = new DxContext();
-        for (ClassDefItem x : each(in, new Work<ClassDefItem>() { public ClassDefItem of(String n, byte[] code) {
+        for (ClassDefItem x : each(in, .3f, .95f, new Work<ClassDefItem>() { public ClassDefItem of(String n, byte[] code) {
             DirectClassFile f = new DirectClassFile(code, n, true); f.setAttributeFactory(StdAttributeFactory.THE_ONE); f.getMagic(); return CfTranslator.translate(c, f, code, cf, o, d); } }).values()) d.add(x);
         byte[] x = d.toDex(null, false); dexMs = (System.nanoTime() - t) / 1e6; return x;
     }

@@ -43,7 +43,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
         @Override public boolean onGenericMotionEvent(MotionEvent e) { if (e.getActionMasked() != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(e); ui.wheel(-e.getAxisValue(MotionEvent.AXIS_VSCROLL) * 60); return true; }
         @Override public boolean onTouchEvent(MotionEvent e) { float[] at = place(e.getX(), e.getY()); float x = at[0], y = at[1]; switch (e.getActionMasked()) { case MotionEvent.ACTION_DOWN: ui.down(x, y); break; case MotionEvent.ACTION_MOVE: ui.move(x, y); break; case MotionEvent.ACTION_UP: ui.up(x, y); break; } return true; } }
     private void log(String s) { Log.i(TAG, s); synchronized (log) { log.add(String.format(Locale.US, "%7.2f %s", (SystemClock.uptimeMillis() - t0) / 1000.0, s)); if (log.size() > 600) log.removeFirst(); } }
-    private void ui(Runnable r) { runOnUiThread(r); } private void say(final String title, final String s, final float part) { ui(new Runnable() { public void run() { if (ui.mode() == Ui.PLAY) ui.toast(s); else ui.loading(title, s, part); } }); }
+    private void ui(Runnable r) { runOnUiThread(r); } /** Without a message on top of a film when a program is loaded later. */ private void progress(final String title, final String s, final float part) { ui(new Runnable() { public void run() { if (ui.mode() == Ui.LOADING) ui.loading(title, s, part); } }); } private void say(final String title, final String s, final float part) { ui(new Runnable() { public void run() { if (ui.mode() == Ui.PLAY) ui.toast(s); else ui.loading(title, s, part); } }); }
     // ---- opening and closing
     /** The network drive that the disc is on. */ private volatile Disk.Remote.Connector line; private volatile boolean away; private android.net.wifi.WifiManager.WifiLock wifi;
     /** Ends waiting for a drive that does not answer, so that closing never takes long. */
@@ -107,11 +107,11 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     }
     private volatile String pending = ""; /** A menu program is being converted: that can take a minute on a slow device. */ private volatile boolean converting;
     /** Converted code for these JARs, from the cache when possible. */
-    private synchronized ClassLoader convert(String name, List<File> jars) throws Exception {
+    private synchronized ClassLoader convert(final String name, List<File> jars) throws Exception {
         long t = System.nanoTime(); MessageDigest h = MessageDigest.getInstance("SHA-256"); byte[] b = new byte[1 << 16]; for (File f : jars) { InputStream in = new FileInputStream(f); try { for (int n; (n = in.read(b)) > 0; ) h.update(b, 0, n); } finally { in.close(); } } StringBuilder id = new StringBuilder(); for (byte x : h.digest()) id.append(String.format("%02x", x));
         File dir = getCodeCacheDir(), jar = new File(dir, id.substring(0, 20) + "-v" + Converter.VERSION + ".jar");
         if (!jar.exists()) try {
-            converting = true; say(name, L.t("converting"), -1); Converter c = new Converter(); for (File f : jars) { InputStream in = new FileInputStream(f); try { c.add(in); } finally { in.close(); } } Set<String> miss = Linker.missing(c.rewrite(), getClassLoader()); note("menu program: " + c.classes.size() + " classes, not found: " + miss);
+            converting = true; say(name, L.t("converting"), 0); Converter c = new Converter() { private long said; void done(float part) { long now = SystemClock.uptimeMillis(); if (now - said < 200) return; said = now; if (waiting) progress(name, L.t("converting"), part); } }; for (File f : jars) { InputStream in = new FileInputStream(f); try { c.add(in); } finally { in.close(); } } Set<String> miss = Linker.missing(c.rewrite(), getClassLoader()); note("menu program: " + c.classes.size() + " classes, not found: " + miss);
             File tmp = new File(dir, "tmp.jar"); tmp.delete(); FileOutputStream o = new FileOutputStream(tmp); try { c.writeTo(o); } finally { o.close(); } tmp.setReadOnly(); if (!tmp.renameTo(jar)) throw new IOException(L.t("went_wrong", "cache")); say(name, L.t("starting_menu"), -1); // Android 14+ only loads read-only code
         } finally { waitFrom = SystemClock.uptimeMillis(); converting = false; }
         note(String.format(Locale.US, "program loaded in %.0f ms", (System.nanoTime() - t) / 1e6)); return new DexClassLoader(jar.getPath(), dir.getPath(), null, getClassLoader());

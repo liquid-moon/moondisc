@@ -4,11 +4,11 @@ package io.github.moondisc;
 import android.media.*; import android.view.Surface; import java.io.IOException; import java.nio.ByteBuffer; import java.util.*;
 /** What the player needs from a picture decoder: the device's own, or one that runs on the processor. */
 abstract class Decoder {
-    abstract int in(); abstract ByteBuffer buffer(int i); abstract void queue(int i, int n, long us, boolean end); abstract int out(MediaCodec.BufferInfo b, long us); abstract void drop(int i); abstract void show(int i, long ns); abstract void flush(); abstract void close(); abstract String name(); /** The picture is behind the sound. */ void late() { }
+    abstract int in(); abstract ByteBuffer buffer(int i); abstract void queue(int i, int n, long us, boolean end); abstract int out(MediaCodec.BufferInfo b, long us); abstract void drop(int i); abstract void show(int i, long ns); abstract void flush(); abstract void close(); abstract String name(); /** The picture is behind the sound. */ void late() { } /** Parameter sets by themselves. */ void config(int i, int n) { }
 
     static final class Hard extends Decoder {
         private final MediaCodec c; Hard(MediaFormat f, Surface s, String name) throws IOException { c = name != null ? MediaCodec.createByCodecName(name) : MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)); try { c.configure(f, s, null, 0); c.start(); } catch (RuntimeException e) { c.release(); throw e; } }
-        int in() { return c.dequeueInputBuffer(0); } ByteBuffer buffer(int i) { ByteBuffer b = c.getInputBuffer(i); b.clear(); return b; } void queue(int i, int n, long us, boolean end) { c.queueInputBuffer(i, 0, n, us, end ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0); } int out(MediaCodec.BufferInfo b, long us) { return c.dequeueOutputBuffer(b, us); }
+        int in() { return c.dequeueInputBuffer(0); } ByteBuffer buffer(int i) { ByteBuffer b = c.getInputBuffer(i); b.clear(); return b; } void queue(int i, int n, long us, boolean end) { c.queueInputBuffer(i, 0, n, us, end ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0); } void config(int i, int n) { c.queueInputBuffer(i, 0, n, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG); } int out(MediaCodec.BufferInfo b, long us) { return c.dequeueOutputBuffer(b, us); }
         void drop(int i) { c.releaseOutputBuffer(i, false); } void show(int i, long ns) { if (ns == 0) c.releaseOutputBuffer(i, true); else c.releaseOutputBuffer(i, ns); } void flush() { c.flush(); } void close() { try { c.stop(); } catch (RuntimeException ignored) { } c.release(); } String name() { return c.getName(); }
     }
 
