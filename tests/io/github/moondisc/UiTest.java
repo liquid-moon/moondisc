@@ -83,7 +83,7 @@ public class UiTest {
         u.home(); shot(u, h, "0"); u.key(Ui.LEFT); shot(u, h, "1"); u.key(Ui.LEFT); shot(u, h, "2");
         check("left reaches the button for network drives: " + get(u, "focus"), !get(u, "focus").equals("r0"));
         for (int i = 0; i < 3; i++) { Ui.Recent r = new Ui.Recent(); r.name = "f" + i; r.uri = "u" + i; h.r.add(r); } u.home(); shot(u, h, "_");
-        check("a film can be held on the start page", u.holds()); u.key(Ui.MORE); shot(u, h, "_"); check("holding OK asks: " + get(u, "panel"), "forget".equals(get(u, "panel"))); u.key(Ui.OK); shot(u, h, "_");
+        check("a film can be held on the start page", u.holds()); u.key(Ui.MORE); shot(u, h, "_"); check("holding OK asks: " + get(u, "panel"), "forget".equals(get(u, "panel")) && get(u, "focus").equals("p1")); u.key(Ui.UP); u.key(Ui.OK); shot(u, h, "_");
         check("and takes it off the list: " + get(u, "focus"), h.r.size() == 2 && h.r.get(0).name.equals("f1") && get(u, "focus").equals("r0"));
         set(u, "panel", "set"); set(u, "focus", "p5"); shot(u, h, "_"); u.key(Ui.OK); shot(u, h, "_"); check("the length of a jump starts at 10 s: " + get(u, "focus"), get(u, "focus").equals("p1")); u.key(Ui.DOWN); u.key(Ui.DOWN); u.key(Ui.OK); shot(u, h, "_");
         check("a setting can be changed: " + h.log, h.log.toString().contains("set:jump=30") && Settings.JUMP.now() == 30 && get(u, "panel").equals("set") && get(u, "focus").equals("p5")); u.key(Ui.BACK); shot(u, h, "_"); check("back leaves the page", get(u, "panel") == null); Settings.store.put("jump", 10); h.r.clear();
