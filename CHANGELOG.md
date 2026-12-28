@@ -1,5 +1,12 @@
 # Changes
 
+## 0.13.14
+
+- Security: menu programs converted by an older version are not used again once the rules for them have changed; each disc converts its menu once more after this update
+- Security: converted programs are told apart by a full fingerprint
+- Security: a damaged or hostile disc can no longer make the player ask for endless memory through pictures, subtitles or DVD tables
+- Security: two repairs from later versions of FFmpeg, for AC-3 sound and for cutting streams into pictures
+
 ## 0.13.13
 
 - A settings page, on the start page and in the menu while playing: languages of sound, subtitles and disc menus, subtitles at the start, continuing films, length of jumps, skipping of intros, buffering, HDR, 3D, screen rate, sound output, sound delay and more

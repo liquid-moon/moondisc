@@ -1,0 +1,39 @@
+From d76cd9002c695df72fb5e2b25c9378e2cdeee44c
+Subject: avcodec/ac3dec: limit buf_size to what was copied into input_buffer
+
+
+diff --git a/libavcodec/ac3dec.c b/libavcodec/ac3dec.c
+index c2e95896..98b431a0 100644
+--- a/libavcodec/ac3dec.c
++++ b/libavcodec/ac3dec.c
+@@ -1434,7 +1434,7 @@ static int ac3_decode_frame(AVCodecContext *avctx, AVFrame *frame,
+     if (i < 0 || i > 10)
+         return i;
+     buf += i;
+-    buf_size -= i;
++    buf_size = FFMIN(buf_size - i, AC3_FRAME_BUFFER_SIZE);
+ 
+     /* copy input buffer to decoder context to avoid reading past the end
+        of the buffer, which can be caused by a damaged input stream. */
+From caddf107fd1de10db8dbd9846b37d8e9413998a0
+Subject: avcodec/parser: check the size of the buffered data plus the new data in ff_combine_frame()
+
+
+diff --git a/libavcodec/parser.c b/libavcodec/parser.c
+index f64446b6..96ecc633 100644
+--- a/libavcodec/parser.c
++++ b/libavcodec/parser.c
+@@ -231,6 +231,13 @@ int ff_combine_frame(ParseContext *pc, int next,
+     if (!*buf_size && next == END_NOT_FOUND)
+         next = 0;
+ 
++    if ((next == END_NOT_FOUND ? *buf_size : next) >
++        INT_MAX - AV_INPUT_BUFFER_PADDING_SIZE - pc->index) {
++        av_log(NULL, AV_LOG_ERROR, "Parser buffer too large\n");
++        pc->index = 0;
++        return AVERROR(ENOMEM);
++    }
++
+     pc->last_index = pc->index;
+ 
+     /* copy into buffer end return */

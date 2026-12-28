@@ -6,6 +6,7 @@ import android.media.*; import android.os.*; import android.util.Log; import and
 final class CodecPlayer implements DiscCore.Video, DiscCore.Eyes, SurfaceHolder.Callback, Runnable {
     /** The disc itself cannot be read; another player would not help. */ private static final class Lost extends IOException { Lost(IOException e) { super(e.getMessage() == null ? e.toString() : e.getMessage(), e); } }
     /** One coded picture. */
+    /** No picture of a disc is this large; damaged ones could go on forever. */ static final int MOST = 16 << 20;
     static final class Pic { byte[] d = new byte[1 << 16]; int n; long us; boolean end; }
     private static final class Job { DvdClip dvd; String second; boolean right; int id; Udf disc; String stream; long start, first; int audio; }
     private static final long SHIFT = 10000000; // keeps decoder time stamps positive
@@ -201,7 +202,7 @@ final class CodecPlayer implements DiscCore.Video, DiscCore.Eyes, SurfaceHolder.
                             if (p != null) { if (lead && key != Long.MIN_VALUE && p.us < key) p.n = 0; else { if (key == Long.MIN_VALUE) key = p.us; else lead = false; if (eye != null) eye.add(p, raw); if (!give(fit(p))) return; } p = null; }
                             if (q > end - 9 || b[q] != 0 || b[q + 1] != 0 || b[q + 2] != 1) continue; if ((b[q + 7] & 0x80) != 0 && q + 14 <= end) { long t = ((b[q + 9] >> 1 & 7L) << 30 | (b[q + 10] & 255L) << 22 | (b[q + 11] >> 1 & 127L) << 15 | (b[q + 12] & 255L) << 7 | b[q + 13] >> 1 & 127L); raw = t; us = (t - j.first * 2) * 100 / 9; } p = blank(); p.us = us; if (us > top) top = us; q += 9 + (b[q + 8] & 255);
                         }
-                        if (p == null || q >= end) continue; int n = end - q; if (p.n + n > p.d.length) p.d = Arrays.copyOf(p.d, p.d.length * 2); System.arraycopy(b, q, p.d, p.n, n); p.n += n;
+                        if (p == null || q >= end) continue; int n = end - q; if (p.n + n > MOST) { p = null; continue; } if (p.n + n > p.d.length) p.d = Arrays.copyOf(p.d, p.d.length * 2); System.arraycopy(b, q, p.d, p.n, n); p.n += n;
                     }
                     at += got / 192;
                 }

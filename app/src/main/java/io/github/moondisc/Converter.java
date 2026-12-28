@@ -7,8 +7,8 @@ import java.io.*; import java.util.*; import java.util.concurrent.*; import java
 import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.videolan.Fence;
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
 class Converter {
-    /** Raise when output changes, so old caches are rebuilt. */
-    static final int VERSION = 6;
+    /** Raise when the output or the rules in Fence change: programs converted before are kept over updates of the app, and would go on with the old rules. tests/converter.sh reminds of it. */
+    static final int VERSION = 7;
     final Map<String, byte[]> classes = new LinkedHashMap<String, byte[]>(), files = new HashMap<String, byte[]>();
     double rewriteMs, dexMs;
     /** Menus are a few megabytes; a small JAR that unpacks to much more is a trap. */

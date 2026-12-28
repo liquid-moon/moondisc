@@ -33,3 +33,5 @@ BD-J menus are Java programs written for a disc player. The first time a disc is
 
 - No decryption. Discs with an `AACS` folder are refused, and so are DVDs with scrambled sectors. A USB drive is only sent plain reading commands; what it refuses to read stays unread. The classes in `com/aacsla` are empty shells from libbluray: some menus on unencrypted discs look for their names. They hold no keys, and every request for AACS data gets nothing.
 - Programs from a disc get no network. Ordinary sockets are switched off for the whole app; only the SMB client, which uses channels, can connect.
+
+When `Converter.java` or `Fence.java` changes, raise `Converter.VERSION` and run `tests/converter.sh --write`; the tests fail otherwise. Converted programs are kept over updates of the app, so without this the old rules would stay in use.

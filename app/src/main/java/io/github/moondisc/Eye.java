@@ -17,7 +17,7 @@ final class Eye {
         while (!over) {
             if (i >= have) { int got = disc.read(file, at * 192, b, 0, b.length); have = got / 192; i = 0; if (got < 192) { over = true; Unit u = cur; cur = null; return u; } at += have; } int o = i++ * 192 + 4; if (pid(o) != PID) continue; int q = load(o), end = o + 188; Unit done = null;
             if ((b[o + 1] & 0x40) != 0) { done = cur; cur = null; if (q > end - 14 || (b[q + 7] & 0x80) == 0) { if (done != null) return done; continue; } cur = spare.poll(); if (cur == null) cur = new Unit(); cur.n = 0; cur.pts = pts(q); q += 9 + (b[q + 8] & 255); }
-            if (cur != null && q < end) { int n = end - q; if (cur.n + n > cur.d.length) cur.d = Arrays.copyOf(cur.d, cur.d.length * 2); System.arraycopy(b, q, cur.d, cur.n, n); cur.n += n; } if (done != null) return done;
+            if (cur != null && q < end) { int n = end - q; if (cur.n + n > CodecPlayer.MOST) { cur = null; n = 0; } if (cur != null) { if (cur.n + n > cur.d.length) cur.d = Arrays.copyOf(cur.d, cur.d.length * 2); System.arraycopy(b, q, cur.d, cur.n, n); cur.n += n; } } if (done != null) return done;
         } return null;
     }
     /** Appends the second eye's part of the picture with this time stamp; false when the clip has none. */

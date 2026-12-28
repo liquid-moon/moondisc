@@ -97,7 +97,7 @@ final class Hdmv {
     }
     private void segment(Set2 s, byte[] b, boolean hdr) {
         int t = b[0] & 255; if (t == 0x14) Subs.palette(s.palettes, b, hdr); else if (t == 0x15) Subs.object(s.objects, b);
-        else if (t == 0x18) { s.w = u16(b, 3); s.h = u16(b, 5); s.fps = b[7] >> 4 & 15; if ((b[11] & 0x80) != 0) { s.ics = new java.io.ByteArrayOutputStream(); s.palettes.clear(); s.objects.clear(); } if (s.ics != null) s.ics.write(b, 12, b.length - 12); if ((b[11] & 0x40) != 0 && s.ics != null) try { pages(s, s.ics.toByteArray()); } catch (RuntimeException e) { p.log("menu page format: " + e); s.pages = null; } }
+        else if (t == 0x18) { s.w = u16(b, 3); s.h = u16(b, 5); s.fps = b[7] >> 4 & 15; if ((b[11] & 0x80) != 0) { s.ics = new java.io.ByteArrayOutputStream(); s.palettes.clear(); s.objects.clear(); } if (s.ics != null && s.ics.size() < CodecPlayer.MOST) s.ics.write(b, 12, b.length - 12); if ((b[11] & 0x40) != 0 && s.ics != null) try { pages(s, s.ics.toByteArray()); } catch (RuntimeException e) { p.log("menu page format: " + e); s.pages = null; } }
         else if (t == 0x80 && s.pages != null) s.done = true;
     }
     private byte[] d; private int q; private int g8() { return d[q++] & 255; } private int g16() { return g8() << 8 | g8(); } private int g24() { return g8() << 16 | g16(); }

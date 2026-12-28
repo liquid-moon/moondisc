@@ -107,23 +107,26 @@ final class Ifo {
     private void titles() {
         int t = sector(0xC4);
         if (t == 0) return;
-        titles = new Title[u16(t)];
+        titles = new Title[fits(t, 12, u16(t))];
         for (int i = 0; i < titles.length; i++) { int o = t + 8 + i * 12; Title x = titles[i] = new Title(); x.angles = u8(o + 1); x.chapters = u16(o + 2); x.set = u8(o + 6); x.number = u8(o + 7); }
     }
+    private int links, parts;
+    /** A damaged file can name any number of entries: no more than there is room for in it. */
+    private int fits(int at, int size, int n) { return at < 0 ? 0 : Math.max(0, Math.min(n, (f.length - at) / size)); }
     private void chapters() {
         int t = sector(0xC8);
         if (t == 0) return;
-        int n = u16(t), end = i32(t + 4) + 1;
+        int n = fits(t, 4, u16(t)), end = i32(t + 4) + 1;
         chapters = new int[n][][];
         for (int i = 0; i < n; i++) {
             int from = i32(t + 8 + i * 4), to = i + 1 < n ? i32(t + 12 + i * 4) : end;
-            int[][] c = chapters[i] = new int[Math.max(0, (to - from) / 4)][];
+            int[][] c = chapters[i] = new int[fits(t + from, 4, (to - from) / 4)][]; if ((parts += c.length) > 200000) throw new IllegalArgumentException("chapter table");
             for (int k = 0; k < c.length; k++) c[k] = new int[]{u16(t + from + k * 4), u16(t + from + k * 4 + 2)};
         }
     }
     private Entry[] chains(int t) {
         if (t == 0) return new Entry[0];
-        Entry[] e = new Entry[u16(t)];
+        Entry[] e = new Entry[fits(t, 8, u16(t))]; if ((links += e.length) > 20000) throw new IllegalArgumentException("menu table");
         for (int i = 0; i < e.length; i++) { int o = t + 8 + i * 8; e[i] = new Entry(); e[i].id = u8(o); e[i].pgc = pgc(t + i32(o + 4)); }
         return e;
     }
@@ -134,13 +137,13 @@ final class Ifo {
     private void places(Looks l, int o) {
         int t = sector(o);
         if (t == 0) return;
-        l.places = new int[Math.max(0, (i32(t + 4) + 1 - 8) / 12)][];
+        l.places = new int[fits(t, 12, (i32(t + 4) + 1 - 8) / 12)][];
         for (int i = 0; i < l.places.length; i++) { int a = t + 8 + i * 12; l.places[i] = new int[]{u16(a), u8(a + 2), i32(a + 4), i32(a + 8)}; }
     }
     private void units(Looks l, int o) {
         int t = sector(o);
         if (t == 0) return;
-        l.units = new int[Math.max(0, (i32(t) + 1 - 4) / 4)];
+        l.units = new int[fits(t, 4, (i32(t) + 1 - 4) / 4)];
         for (int i = 0; i < l.units.length; i++) l.units[i] = i32(t + 4 + i * 4);
     }
 

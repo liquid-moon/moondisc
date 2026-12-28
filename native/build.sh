@@ -13,6 +13,7 @@ jni=${JAVA_HOME:?set JAVA_HOME to a JDK}/include
 fetch() { [ "$(cat "$1/.ready" 2>/dev/null)" = "$3" ] && return; rm -rf "$1"; mkdir -p "$1"; git -C "$1" init -q; git -C "$1" fetch -q --depth 1 "$2" "$3"; git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD; echo "$3" > "$1/.ready"; }
 fetch ffmpeg https://github.com/FFmpeg/FFmpeg $FFMPEG
 fetch edge264 https://github.com/tvlabs/edge264 $EDGE264
+[ -f ffmpeg/.patched ] || { git -C ffmpeg apply "$here/ffmpeg-fixes.patch"; touch ffmpeg/.patched; }   # repairs of later versions that 7.1.6 lacks
 [ -f edge264/.patched ] || { git -C edge264 apply "$here/edge264-wait.patch"; touch edge264/.patched; }   # no endless waiting on damaged films
 for t in cc ar ranlib; do printf '#!/bin/sh\nexec python3 -m ziglang %s "$@"\n' $t > z$t; chmod +x z$t; done
 : > empty.zig; : > empty.c
