@@ -192,5 +192,5 @@
     <string name="comments">comentarios</string>
     <string name="lost_pictures">%1$d%% de imágenes perdidas</string>
     <string name="e_full">El menú necesita %1$d MB y no hay espacio suficiente</string>
-    <string name="ask_3d">Este disco es 3D. ¿Cómo quieres verlo?</string>
+    <string name="ask_3d">Disco 3D: ¿cómo quieres verlo?</string>
 </resources>

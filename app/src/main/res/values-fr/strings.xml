@@ -192,5 +192,5 @@
     <string name="comments">commentaires</string>
     <string name="lost_pictures">%1$d%% d’images perdues</string>
     <string name="e_full">Le menu demande %1$d Mo, plus que l’espace libre</string>
-    <string name="ask_3d">Ce disque est en 3D. Comment le regarder ?</string>
+    <string name="ask_3d">Disque 3D : comment le regarder ?</string>
 </resources>

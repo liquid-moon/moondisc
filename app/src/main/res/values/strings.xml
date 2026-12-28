@@ -194,5 +194,5 @@
     <string name="comments">commentary</string>
     <string name="lost_pictures">%1$d%% of pictures left out</string>
     <string name="e_full">The menu needs %1$d MB, more than this device has free</string>
-    <string name="ask_3d">This disc is in 3D. How do you want to watch it?</string>
+    <string name="ask_3d">3D disc: how do you want to watch it?</string>
 </resources>

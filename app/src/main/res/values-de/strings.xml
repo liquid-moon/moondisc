@@ -192,5 +192,5 @@
     <string name="comments">Kommentar</string>
     <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
     <string name="e_full">Das Menü braucht %1$d MB, mehr als frei ist</string>
-    <string name="ask_3d">Diese Disc ist in 3D. Wie möchtest du sie sehen?</string>
+    <string name="ask_3d">3D-Disc: Wie möchtest du sie sehen?</string>
 </resources>
