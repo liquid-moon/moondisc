@@ -41,7 +41,7 @@ final class Finger {
 
     /** Two looks a moment apart: what differs between them moves by itself. */
     private static final class Look { final int[] a, b; Look(int[] a, int[] b) { this.a = a; this.b = b; } }
-    private boolean[] busy; private int noise; /** An arrow that moved something last time: lists go up and down, rows sideways. */ private int habit = Ui.RIGHT;
+    private boolean[] busy; private int noise; /** An arrow that moved something last time: lists go up and down, rows sideways. */ private int habit = Ui.RIGHT; private long movedAt;
     /** Tiles that are different now, whichever of the looks are compared. */
     private boolean[] change(Look p, Look q) { boolean[] r = changed(p.a, q.a, busy), t = changed(p.b, q.b, busy), u = changed(p.a, q.b, busy); for (int i = 0; i < r.length; i++) r[i] &= t[i] && u[i]; return r; }
 
@@ -76,7 +76,11 @@ final class Finger {
         }
         boolean there = at.far(x, y) <= (at.line() ? 100 : 40); /* a line can be shorter than its word; nearer stops have been tried by now */ menu.log(String.format(Locale.US, "touch %.0f,%.0f: %d keys, %.1f s, highlight %s%s", x, y, keys, (System.nanoTime() - t0) / 1e9, at, there ? "" : ", not there"));
         if (!there) { last = at; lastLook = now.b; return false; }
-        if (me != turn) return false; menu.key(Ui.OK); return true;
+        for (int go = 0; go < 2; go++) { // menus ignore keys while something still moves, so make sure that this one counted
+            pause(120); if (me != turn) return go > 0; menu.key(Ui.OK); long t = System.nanoTime();
+            while (System.nanoTime() - t < 1000000000L) { pause(60); if (me != turn) return true; int[] c = menu.look(); if (c == null || count(change(now, new Look(c, c))) > (noise == 0 ? 0 : 4)) return true; }
+        }
+        return true;
     }
 
     /** Whether the highlight has come to rest somewhere else. Some menus put it out first and light it at the new place a moment later. */
@@ -84,8 +88,11 @@ final class Finger {
     /** One key, then waits until the picture has changed and rests again. at: where the highlight was, if known. */
     private Look press(int k, Look before, Box at) {
         int me = turn; menu.key(k); long t = System.nanoTime(); int[] now = null; boolean any = false;
-        while (System.nanoTime() - t < 500000000L) { pause(30); if (me != turn) return null; now = menu.look(); if (now == null) return null; if (count(change(before, new Look(now, now))) > (noise == 0 ? 0 : 4)) { any = true; break; } }
+        boolean soon = t - movedAt < 600000000L; // right after a move many menus ignore keys: then nothing happening does not mean that there is nowhere to go
+        for (int go = 0; go < (soon ? 2 : 1) && !any; go++) { if (go > 0) { menu.key(k); t = System.nanoTime(); }
+            while (System.nanoTime() - t < 500000000L) { pause(30); if (me != turn) return null; now = menu.look(); if (now == null) return null; if (count(change(before, new Look(now, now))) > (noise == 0 ? 0 : 4)) { any = true; break; } } }
         int[] old = now; t = System.nanoTime(); while (System.nanoTime() - t < 1200000000L) { pause(50); if (me != turn) return null; int[] c = menu.look(); if (c == null) return null; boolean still = count(changed(now, c, busy)) <= noise * 3 / 2; old = now; now = c; if (still && (!any || System.nanoTime() - t > 700000000L || arrived(change(before, new Look(old, now)), at))) break; }
+        if (any) movedAt = System.nanoTime();
         return new Look(old, now);
     }
     private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
