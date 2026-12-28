@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="skip_hint">OK überspringt Trailer, gedrückt halten für mehr</string>
     <string name="back_again">Zum Schließen der Disc noch einmal Zurück drücken</string>
     <string name="skipped">Übersprungen</string>
     <string name="open_file">Datei öffnen</string>

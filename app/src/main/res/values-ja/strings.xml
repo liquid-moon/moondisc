@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="skip_hint">「決定」で予告編をスキップ、長押しでメニュー</string>
     <string name="back_again">もう一度「戻る」を押すとディスクを閉じます</string>
     <string name="skipped">スキップしました</string>
     <string name="open_file">ディスクファイルを開く</string>

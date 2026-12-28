@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="skip_hint">按“确认”跳过预告，长按有更多功能</string>
     <string name="back_again">再按一次“返回”可以关闭光盘</string>
     <string name="skipped">已跳过</string>
     <string name="open_file">打开光盘文件</string>

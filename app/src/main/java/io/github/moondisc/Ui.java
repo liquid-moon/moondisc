@@ -22,7 +22,7 @@ final class Ui {
     /** A 3D disc is about to start: how should it be shown? */
     void ask3d(String title) { loading(title, L.t("discs_3d"), -1); open("eyes"); }
     void failed(String s) { mode = LOADING; panel = null; error = s; focus = "back"; host.changed(); }
-    void playing(String t) { if (tv && !told) { told = true; toast(L.t("skip_hint")); } mode = PLAY; title = t; error = null; panel = null; controls = false; scrub = -1; host.changed(); }
+    void playing(String t) { mode = PLAY; title = t; error = null; panel = null; controls = false; scrub = -1; host.changed(); }
     /** Offers to continue where the film was left. */
     void offer(Recent r) { resume = r; resumeUntil = host.now() + 12000; panel = "resume"; focus = "p0"; scroll = 0; host.changed(); }
     void toast(String s) { toast = s; toastUntil = host.now() + (s.length() > 16 ? 6000 : 2500); host.changed(); } void info(String s) { status = s; if (info) host.changed(); } boolean onDisc() { return mode == PLAY; } int mode() { return mode; } boolean wantsInfo() { return info; }

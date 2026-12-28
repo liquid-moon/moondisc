@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="skip_hint">按「確認」跳過預告，長按有更多功能</string>
     <string name="back_again">再按一次「返回」可以關閉光碟</string>
     <string name="skipped">已跳過</string>
     <string name="open_file">開啟光碟檔</string>

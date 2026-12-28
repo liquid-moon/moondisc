@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="skip_hint">OK salta los tráileres; mantenlo para ver más</string>
     <string name="back_again">Pulsa Atrás otra vez para cerrar el disco</string>
     <string name="skipped">Saltado</string>
     <string name="open_file">Abrir archivo</string>
