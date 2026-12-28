@@ -5,6 +5,7 @@
 - Menus that open their files with a folder and a name given apart start now; before, some discs stayed black
 - The protection added in 0.11.0 was too strict and kept the menus of some discs from starting: they may read their own JAR files again, and name network permissions and loaders, which do nothing
 - One thing that is refused no longer stops the whole menu
+- Images with the older ISO 9660 file system only: files over 4 GB and names in capitals work
 - Asking for the main menu while it is shown does nothing; before, some menus went blank
 - Each disc converts its menu once more after this update
 
