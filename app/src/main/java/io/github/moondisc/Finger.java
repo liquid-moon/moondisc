@@ -54,9 +54,9 @@ final class Finger {
         pause(120); int[] b = menu.look(); if (b == null) return false; busy = changed(a, b, null); noise = count(busy); if (noise > TW * TH / 3) { menu.log("touch: everything moves"); return false; } grow(busy); Look now = new Look(a, b);
         Box at = last != null && lastLook != null && count(changed(lastLook, b, busy)) <= noise ? last : null; last = null; int keys = 0; Set<Integer> dead = new HashSet<Integer>();
         if (at == null) { // find the highlight: some arrow moves it
-            for (int k : habit == Ui.DOWN || habit == Ui.UP ? new int[]{Ui.DOWN, Ui.UP, Ui.RIGHT, Ui.LEFT} : new int[]{Ui.RIGHT, Ui.LEFT, Ui.DOWN, Ui.UP}) { Look c = press(k, now); keys++; if (me != turn || c == null) return false; boolean[] first = change(now, c); now = c; Box[] m = moved(first, k, null); if (m == null) continue;
+            for (int k : habit == Ui.DOWN || habit == Ui.UP ? new int[]{Ui.DOWN, Ui.UP, Ui.RIGHT, Ui.LEFT} : new int[]{Ui.RIGHT, Ui.LEFT, Ui.DOWN, Ui.UP}) { Look c = press(k, now, null); keys++; if (me != turn || c == null) return false; boolean[] first = change(now, c); now = c; Box[] m = moved(first, k, null); if (m == null) continue;
                 // One move leaves open which of the two places is the new one, as a menu may go round its end. A second one tells.
-                c = press(k, now); keys++; if (me != turn || c == null) return false; boolean[] second = change(now, c); now = c; at = m[1]; if (count(second) == 0) { habit = k; break; }
+                c = press(k, now, null); keys++; if (me != turn || c == null) return false; boolean[] second = change(now, c); now = c; at = m[1]; if (count(second) == 0) { habit = k; break; }
                 List<Box> one = places(first), two = places(second); Box mid = null, left = null; for (Box p : one) if (p.meets(two)) mid = p; else left = p;
                 if (mid != null && left != null) { Box[] n = moved(second, k, mid); at = n[1]; } else if (one.size() == 2 && mid != null) at = strength(now.b, one.get(0)) > strength(now.b, one.get(1)) ? one.get(0) : one.get(1); /* two places only, taking turns */
                 else { at = moved(second, k, null)[1]; if (two.size() == 2 && two.get(0).meets(one) != two.get(1).meets(one)) at = two.get(0).meets(one) ? two.get(1) : two.get(0); }
@@ -67,10 +67,10 @@ final class Finger {
             float gx = at.gapX(x), gy = at.gapY(y), far = at.far(x, y); if (far <= (at.line() && gy == 0 ? 50 : 6)) break;
             int kx = gx == 0 ? 0 : gx < 0 ? Ui.LEFT : Ui.RIGHT, ky = gy == 0 ? 0 : gy < 0 ? Ui.UP : Ui.DOWN; int k = Math.abs(gx) >= Math.abs(gy) ? kx : ky, other = k == kx ? ky : kx;
             if (k == 0 || dead.contains(k)) k = other; if (k == 0 || dead.contains(k)) break;
-            Look c = press(k, now); if (me != turn || c == null) return false; Box[] m = moved(change(now, c), k, at); now = c;
+            Look c = press(k, now, at); if (me != turn || c == null) return false; Box[] m = moved(change(now, c), k, at); now = c;
             if (m == null) { dead.add(k); continue; }
             if (m[1].far(x, y) >= far) { // led away: go back, and do not try this way again
-                int r = k == Ui.LEFT ? Ui.RIGHT : k == Ui.RIGHT ? Ui.LEFT : k == Ui.UP ? Ui.DOWN : Ui.UP; Box was = m[1]; c = press(r, now); keys++; if (me != turn || c == null) return false; m = moved(change(now, c), r, was); now = c; dead.add(k); at = m != null ? m[1] : was; continue;
+                int r = k == Ui.LEFT ? Ui.RIGHT : k == Ui.RIGHT ? Ui.LEFT : k == Ui.UP ? Ui.DOWN : Ui.UP; Box was = m[1]; c = press(r, now, was); keys++; if (me != turn || c == null) return false; m = moved(change(now, c), r, was); now = c; dead.add(k); at = m != null ? m[1] : was; continue;
             }
             at = m[1]; dead.clear();
         }
@@ -79,11 +79,13 @@ final class Finger {
         if (me != turn) return false; menu.key(Ui.OK); return true;
     }
 
-    /** One key, then waits until the picture has changed and rests again. */
-    private Look press(int k, Look before) {
-        int me = turn; menu.key(k); long end = System.nanoTime() + 450000000L; int[] now = null;
-        while (System.nanoTime() < end) { pause(30); if (me != turn) return null; now = menu.look(); if (now == null) return null; if (count(change(before, new Look(now, now))) > (noise == 0 ? 0 : 4)) break; }
-        int[] old = now; end = System.nanoTime() + 700000000L; while (System.nanoTime() < end) { pause(50); if (me != turn) return null; int[] c = menu.look(); if (c == null) return null; boolean still = count(changed(now, c, busy)) <= noise * 3 / 2; old = now; now = c; if (still) break; }
+    /** Whether the highlight has come to rest somewhere else. Some menus put it out first and light it at the new place a moment later. */
+    private static boolean arrived(boolean[] m, Box at) { List<Box> l = places(m); if (at == null) return l.size() > 1; int all = 0; for (Box b : l) { if (!b.meets(at)) return true; all += b.area(); } return all * 2 > at.area() * 3; }
+    /** One key, then waits until the picture has changed and rests again. at: where the highlight was, if known. */
+    private Look press(int k, Look before, Box at) {
+        int me = turn; menu.key(k); long t = System.nanoTime(); int[] now = null; boolean any = false;
+        while (System.nanoTime() - t < 500000000L) { pause(30); if (me != turn) return null; now = menu.look(); if (now == null) return null; if (count(change(before, new Look(now, now))) > (noise == 0 ? 0 : 4)) { any = true; break; } }
+        int[] old = now; t = System.nanoTime(); while (System.nanoTime() - t < 1200000000L) { pause(50); if (me != turn) return null; int[] c = menu.look(); if (c == null) return null; boolean still = count(changed(now, c, busy)) <= noise * 3 / 2; old = now; now = c; if (still && (!any || System.nanoTime() - t > 700000000L || arrived(change(before, new Look(old, now)), at))) break; }
         return new Look(old, now);
     }
     private static void pause(int ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
