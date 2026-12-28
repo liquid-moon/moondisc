@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.2
+
+- Asks the screen for the film's own picture rate (Android 11 and later)
+
 ## 0.10.1
 
 - The log says what the device can decode, how much memory it has, and how many pictures came too late
