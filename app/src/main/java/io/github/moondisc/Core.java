@@ -15,5 +15,5 @@ abstract class Core {
     abstract String about();
     abstract int currentPlaylist();
     /** Whether there is something to choose on the screen; null = go by what is drawn. */ Boolean menu() { return null; }
-    /** A touch on the 1920 x 1080 plane. True when something was there. May take a second. */ boolean point(float x, float y) { return false; }
+    /** A touch on the 1920 x 1080 plane. True when something was there. */ boolean point(float x, float y) { return false; }
 }
