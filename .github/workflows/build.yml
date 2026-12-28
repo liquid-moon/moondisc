@@ -1,0 +1,28 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tests
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy fonts-noto-cjk
+          export ANDROID_JAR=$(ls -d "$ANDROID_HOME"/platforms/android-3?/android.jar | tail -1)
+          bash tests/run.sh
+          python3 tests/kodi_test.py
+      - name: App
+        run: bash gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moondisc-debug
+          path: app/build/outputs/apk/debug/*.apk

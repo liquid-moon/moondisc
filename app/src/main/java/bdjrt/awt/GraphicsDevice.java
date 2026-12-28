@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt; public class GraphicsDevice { static final GraphicsDevice DEFAULT = new GraphicsDevice(); public static final int TYPE_RASTER_SCREEN = 0; public GraphicsConfiguration getDefaultConfiguration() { return GraphicsConfiguration.DEFAULT; } public GraphicsConfiguration[] getConfigurations() { return new GraphicsConfiguration[]{GraphicsConfiguration.DEFAULT}; } public int getType() { return 0; } public String getIDstring() { return "plane"; } public boolean isFullScreenSupported() { return true; } public int getAvailableAcceleratedMemory() { return -1; } }

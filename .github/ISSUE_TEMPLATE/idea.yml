@@ -1,0 +1,7 @@
+name: Idea or translation
+description: Something to add or to word better
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "What would you like?" }
+    validations: { required: true }

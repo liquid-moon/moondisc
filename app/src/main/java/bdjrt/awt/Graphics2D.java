@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt;
+import bdjrt.awt.font.*; import bdjrt.awt.geom.*; import bdjrt.awt.image.*; import bdjrt.awt.image.renderable.*; import java.util.Map;
+public abstract class Graphics2D extends Graphics {
+    protected Graphics2D() { }
+    private static UnsupportedOperationException no(String s) { return new UnsupportedOperationException(s); }
+    public abstract void setComposite(Composite c); public abstract Composite getComposite();
+    public void draw(Shape s) { Rectangle r = s.getBounds(); if (s instanceof Polygon) drawPolygon((Polygon) s); else drawRect(r.x, r.y, r.width, r.height); } public void fill(Shape s) { Rectangle r = s.getBounds(); if (s instanceof Polygon) fillPolygon((Polygon) s); else fillRect(r.x, r.y, r.width, r.height); } public void clip(Shape s) { Rectangle r = s.getBounds(); clipRect(r.x, r.y, r.width, r.height); } public boolean hit(Rectangle r, Shape s, boolean b) { return s.getBounds().intersects(r); }
+    public boolean drawImage(Image i, AffineTransform t, ImageObserver o) { return drawImage(i, (int) t.tx, (int) t.ty, o); } public void drawImage(BufferedImage i, BufferedImageOp op, int x, int y) { drawImage(i, x, y, null); } public void drawRenderedImage(RenderedImage i, AffineTransform t) { throw no("drawRenderedImage"); } public void drawRenderableImage(RenderableImage i, AffineTransform t) { throw no("drawRenderableImage"); } public void drawGlyphVector(GlyphVector g, float x, float y) { throw no("drawGlyphVector"); }
+    public void drawString(String s, float x, float y) { drawString(s, Math.round(x), Math.round(y)); } public void drawString(java.text.AttributedCharacterIterator i, float x, float y) { drawString(i, Math.round(x), Math.round(y)); }
+    public GraphicsConfiguration getDeviceConfiguration() { return GraphicsConfiguration.DEFAULT; } public void setPaint(Paint p) { if (p instanceof Color) setColor((Color) p); } public Paint getPaint() { return getColor(); } public void setStroke(Stroke s) { } public Stroke getStroke() { return null; } public void setBackground(Color c) { } public Color getBackground() { return new Color(0, 0, 0, 0); } public FontRenderContext getFontRenderContext() { return new FontRenderContext(); }
+    public void setRenderingHint(RenderingHints.Key k, Object v) { } public Object getRenderingHint(RenderingHints.Key k) { return null; } public void setRenderingHints(Map<?, ?> m) { } public void addRenderingHints(Map<?, ?> m) { } public RenderingHints getRenderingHints() { return new RenderingHints((Map<?, ?>) null); }
+    public void translate(double x, double y) { translate((int) x, (int) y); } public void rotate(double a) { throw no("rotate"); } public void rotate(double a, double x, double y) { throw no("rotate"); } public void scale(double x, double y) { throw no("scale"); } public void shear(double x, double y) { throw no("shear"); } public void transform(AffineTransform t) { translate(t.tx, t.ty); } public abstract void setTransform(AffineTransform t); public abstract AffineTransform getTransform();
+}

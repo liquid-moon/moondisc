@@ -1,0 +1,25 @@
+name: Something does not work
+description: A disc, a menu, sound, or a network drive
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not upload anything taken from a disc. Encrypted discs are not supported."
+  - type: input
+    id: device
+    attributes: { label: Device and Android version, placeholder: "Phone, TV or box" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Moondisc version }
+    validations: { required: true }
+  - type: dropdown
+    id: place
+    attributes: { label: "Where is the ISO?", options: [On the device, USB drive, SMB network drive, Opened from Kodi] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Log, description: "More, Share log. Read it before you post it: it names the disc.", render: text }

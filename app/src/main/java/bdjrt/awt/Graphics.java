@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt;
+import bdjrt.awt.image.ImageObserver;
+public abstract class Graphics {
+    protected Graphics() { }
+    public abstract Graphics create(); public Graphics create(int x, int y, int w, int h) { Graphics g = create(); g.translate(x, y); g.clipRect(0, 0, w, h); return g; }
+    public abstract void translate(int x, int y); public abstract Color getColor(); public abstract void setColor(Color c); public abstract void setPaintMode(); public abstract void setXORMode(Color c); public abstract Font getFont(); public abstract void setFont(Font f); public FontMetrics getFontMetrics() { return getFontMetrics(getFont()); } public abstract FontMetrics getFontMetrics(Font f);
+    public abstract Rectangle getClipBounds(); public abstract void clipRect(int x, int y, int w, int h); public abstract void setClip(int x, int y, int w, int h); public abstract Shape getClip(); public abstract void setClip(Shape s); public abstract void copyArea(int x, int y, int w, int h, int dx, int dy);
+    public abstract void drawLine(int x1, int y1, int x2, int y2); public abstract void fillRect(int x, int y, int w, int h); public abstract void clearRect(int x, int y, int w, int h);
+    public void drawRect(int x, int y, int w, int h) { if (w < 0 || h < 0) return; if (w == 0 || h == 0) { drawLine(x, y, x + w, y + h); return; } fillRect(x, y, w, 1); fillRect(x + w, y, 1, h); fillRect(x + 1, y + h, w, 1); fillRect(x, y + 1, 1, h); }
+    public void draw3DRect(int x, int y, int w, int h, boolean up) { drawRect(x, y, w, h); } public void fill3DRect(int x, int y, int w, int h, boolean up) { fillRect(x, y, w, h); }
+    public abstract void drawRoundRect(int x, int y, int w, int h, int aw, int ah); public abstract void fillRoundRect(int x, int y, int w, int h, int aw, int ah); public void drawOval(int x, int y, int w, int h) { drawRoundRect(x, y, w, h, w, h); } public void fillOval(int x, int y, int w, int h) { fillRoundRect(x, y, w, h, w, h); }
+    public void drawArc(int x, int y, int w, int h, int s, int a) { } public void fillArc(int x, int y, int w, int h, int s, int a) { }
+    public void drawPolyline(int[] x, int[] y, int n) { for (int i = 1; i < n; i++) drawLine(x[i - 1], y[i - 1], x[i], y[i]); } public void drawPolygon(int[] x, int[] y, int n) { drawPolyline(x, y, n); if (n > 1) drawLine(x[n - 1], y[n - 1], x[0], y[0]); } public void drawPolygon(Polygon p) { drawPolygon(p.xpoints, p.ypoints, p.npoints); } public abstract void fillPolygon(int[] x, int[] y, int n); public void fillPolygon(Polygon p) { fillPolygon(p.xpoints, p.ypoints, p.npoints); }
+    public abstract void drawString(String s, int x, int y); public void drawString(java.text.AttributedCharacterIterator i, int x, int y) { StringBuffer b = new StringBuffer(); for (char c = i.first(); c != java.text.CharacterIterator.DONE; c = i.next()) b.append(c); drawString(b.toString(), x, y); } public void drawChars(char[] c, int o, int n, int x, int y) { drawString(new String(c, o, n), x, y); } public void drawBytes(byte[] b, int o, int n, int x, int y) { drawString(new String(b, 0, o, n), x, y); }
+    public abstract boolean drawImage(Image i, int dx1, int dy1, int dx2, int dy2, int sx1, int sy1, int sx2, int sy2, ImageObserver o);
+    public boolean drawImage(Image i, int x, int y, ImageObserver o) { if (i == null) return true; int w = i.getWidth(null), h = i.getHeight(null); return drawImage(i, x, y, x + w, y + h, 0, 0, w, h, o); }
+    public boolean drawImage(Image i, int x, int y, int w, int h, ImageObserver o) { return i == null || drawImage(i, x, y, x + w, y + h, 0, 0, i.getWidth(null), i.getHeight(null), o); }
+    public boolean drawImage(Image i, int x, int y, Color c, ImageObserver o) { return i == null || drawImage(i, x, y, i.getWidth(null), i.getHeight(null), c, o); }
+    public boolean drawImage(Image i, int x, int y, int w, int h, Color c, ImageObserver o) { if (c != null) { Color k = getColor(); setColor(c); fillRect(x, y, w, h); setColor(k); } return drawImage(i, x, y, w, h, o); }
+    public boolean drawImage(Image i, int dx1, int dy1, int dx2, int dy2, int sx1, int sy1, int sx2, int sy2, Color c, ImageObserver o) { if (c != null) { Color k = getColor(); setColor(c); fillRect(Math.min(dx1, dx2), Math.min(dy1, dy2), Math.abs(dx2 - dx1), Math.abs(dy2 - dy1)); setColor(k); } return drawImage(i, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, o); }
+    public void dispose() { } public Rectangle getClipBounds(Rectangle r) { Rectangle c = getClipBounds(); if (c != null && r != null) { r.setBounds(c); return r; } return r; } public Rectangle getClipRect() { return getClipBounds(); } public boolean hitClip(int x, int y, int w, int h) { Rectangle r = getClipBounds(); return r == null || r.intersects(new Rectangle(x, y, w, h)); }
+}

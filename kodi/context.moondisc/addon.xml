@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="context.moondisc" name="Open in Moondisc" version="0.9.0" provider-name="Moondisc">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="kodi.context.item">
+        <menu id="kodi.core.main">
+            <item library="open.py">
+                <label>32001</label>
+                <visible>System.Platform.Android + [String.EndsWith(ListItem.FileNameAndPath,.iso) | String.Contains(ListItem.FileNameAndPath,.iso%2f) | String.Contains(ListItem.FileNameAndPath,.iso/)]</visible>
+            </item>
+        </menu>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Play Blu-ray ISO files with their original menus</summary>
+        <summary lang="zh_TW">用原始選單播放藍光 ISO</summary>
+        <description lang="en_GB">Adds "Open in Moondisc" to the context menu of Blu-ray ISO files on Android and Android TV. The Moondisc app shows the original HDMV and BD-J menus. The app must be installed separately. Discs can be on the device or on an SMB network drive. Only unencrypted discs are supported.</description>
+        <description lang="zh_TW">在 Android 與 Android TV 的 Kodi 裡，為藍光 ISO 的操作選單加上「用 Moondisc 開啟」，由 Moondisc 顯示光碟原本的 HDMV 與 BD-J 選單。Moondisc 需另外安裝；光碟可以放在裝置或 SMB 網路硬碟，只支援未加密的光碟。</description>
+        <platform>android</platform>
+        <license>GPL-2.0-or-later</license>
+        <assets>
+            <icon>resources/icon.png</icon>
+        </assets>
+    </extension>
+</addon>

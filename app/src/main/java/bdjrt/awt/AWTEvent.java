@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt; public abstract class AWTEvent extends java.util.EventObject { public static final long COMPONENT_EVENT_MASK = 1, CONTAINER_EVENT_MASK = 2, FOCUS_EVENT_MASK = 4, KEY_EVENT_MASK = 8, MOUSE_EVENT_MASK = 16, MOUSE_MOTION_EVENT_MASK = 32, WINDOW_EVENT_MASK = 64, ACTION_EVENT_MASK = 128; public static final int RESERVED_ID_MAX = 1999; protected int id; protected boolean consumed; public AWTEvent(Object s, int id) { super(s); this.id = id; } public int getID() { return id; } protected void consume() { consumed = true; } protected boolean isConsumed() { return consumed; } public void setSource(Object o) { source = o; } }

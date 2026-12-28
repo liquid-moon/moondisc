@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt; public class GraphicsEnvironment { private static final GraphicsEnvironment E = new GraphicsEnvironment(); public static GraphicsEnvironment getLocalGraphicsEnvironment() { return E; } public GraphicsDevice getDefaultScreenDevice() { return GraphicsDevice.DEFAULT; } public GraphicsDevice[] getScreenDevices() { return new GraphicsDevice[]{GraphicsDevice.DEFAULT}; } public Graphics2D createGraphics(bdjrt.awt.image.BufferedImage i) { return i.createGraphics(); } public String[] getAvailableFontFamilyNames() { return new String[]{"Default"}; } public Font[] getAllFonts() { return new Font[]{new Font("Default", 0, 1)}; } }

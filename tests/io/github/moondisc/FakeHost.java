@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package io.github.moondisc;
+
+import java.io.File;
+import java.util.*;
+
+/** Notes what the interface asks for, in place of a real player. */
+final class FakeHost implements Ui.Host {
+    final StringBuilder log = new StringBuilder();
+    long t = 100000;
+    boolean menu;
+    DiscCore.State s = new DiscCore.State();
+    List<Ui.Recent> r = new ArrayList<Ui.Recent>();
+    void l(String x) { log.append(x).append(' '); }
+    public void pick() { l("pick"); }
+    public void openRecent(Ui.Recent x) { l("open:" + x.name); }
+    public void openFile(File f) { l("file"); }
+    public void forget(Ui.Recent x) { r.remove(x); l("forget"); }
+    Net net;
+    public Net net() { return net; }
+    public void addNet(Net.Server o) { l("addnet"); }
+    public void openNet(Net.Server a, String b, String c) { l("net:" + b + ":" + c); }
+    public List<Ui.Recent> recents() { return r; }
+    public String eyesText() { return L.t("eyes_side"); }
+    public void eyesSwitch() { l("eyes"); }
+    public int hdrNow() { return 0; }
+    public String hdrText() { return L.t("auto"); }
+    public void hdrSwitch() { l("hdr"); }
+    public boolean needFiles() { return false; }
+    public void askFiles() { }
+    public File[] roots() { return new File[]{new File("/tmp")}; }
+    public DiscCore.State state() { return s; }
+    public boolean menuShown() { return menu; }
+    public void disc(int k) { l("disc" + k); }
+    public void pause(boolean o) { s.playing = !o; l(o ? "pause" : "play"); }
+    public void seek(long m) { s.pos = m; l("seek" + m); }
+    public void audio(int n) { s.audioNow = n; l("audio" + n); }
+    public void subtitle(int n) { s.subNow = n; l("sub" + n); }
+    public void playMain() { l("main"); }
+    public void closeDisc() { l("close"); }
+    public void quit() { l("quit"); }
+    public void share() { l("share"); }
+    public void bench() { l("bench"); }
+    public void changed() { }
+    public long now() { return t; }
+}

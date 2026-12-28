@@ -1,0 +1,21 @@
+# Kodi Media Center language file
+# Addon Name: Open in Moondisc
+# Addon id: context.moondisc
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_cn\n"
+
+msgctxt "#32001"
+msgid "Open in Moondisc"
+msgstr "用 Moondisc 打开"
+
+msgctxt "#32002"
+msgid "Moondisc can only open ISO files on this device or on an SMB network drive."
+msgstr "Moondisc 只能打开这台设备上或 SMB 网络硬盘里的 ISO 文件。"
+
+msgctxt "#32003"
+msgid "The Moondisc app is not installed on this device."
+msgstr "这台设备还没有安装 Moondisc。"

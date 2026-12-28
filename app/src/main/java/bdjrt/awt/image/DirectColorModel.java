@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package bdjrt.awt.image; public class DirectColorModel extends ColorModel { private final int a, r, g, b; public DirectColorModel(int bits, int r, int g, int b) { this(bits, r, g, b, 0); } public DirectColorModel(int bits, int r, int g, int b, int a) { this.a = a; this.r = r; this.g = g; this.b = b; } private static int c(int p, int m) { if (m == 0) return 255; int s = Integer.numberOfTrailingZeros(m), w = Integer.bitCount(m), v = (p & m) >>> s; return w == 8 ? v : v * 255 / ((1 << w) - 1); } public int getRGB(int p) { return c(p, a) << 24 | c(p, r) << 16 | c(p, g) << 8 | c(p, b); } }

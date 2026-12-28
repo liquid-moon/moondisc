@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by art/draw.py from art/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <group android:scaleX="0.8000" android:scaleY="0.8000" android:translateX="51.20" android:translateY="51.20">
+        <path android:pathData="M92 256A164 164 0 1 1 420 256A164 164 0 1 1 92 256Z" android:strokeColor="#5a6ba6" android:strokeWidth="5" />
+        <path android:pathData="M413.4 302.2A164 164 0 1 1 270.9 92.7A134 134 0 1 0 413.4 302.2Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="92.0" android:startY="92.7" android:endX="413.4" android:endY="420.0">
+                    <item android:offset="0" android:color="#fff6d8" />
+                    <item android:offset="1" android:color="#f0c670" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M260 222A46 46 0 1 1 352 222A46 46 0 1 1 260 222Z" android:strokeColor="#8fa0da" android:strokeWidth="9" />
+        <path android:pathData="M291 222A15 15 0 1 1 321 222A15 15 0 1 1 291 222Z" android:fillColor="#8fa0da" />
+    </group>
+</vector>

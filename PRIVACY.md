@@ -1,0 +1,10 @@
+# Privacy
+
+Moondisc collects nothing and sends nothing. It has no accounts, no advertising and no statistics.
+
+- **Internet permission**: only for reading the SMB network drives you add yourself. Programs on a disc cannot use it.
+- **All files access**: only if you use Browse files, to find ISO files on USB drives and in folders.
+- **On your device**: the list of recently played discs, the menu files of discs you opened (cache), and your network drives. Passwords are encrypted with a key from the device's key store.
+- **Share log** sends a log only to the app you choose, when you press it.
+
+Uninstalling the app removes all of it.

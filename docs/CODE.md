@@ -1,0 +1,32 @@
+# How the code is laid out
+
+There are no library dependencies: everything the app needs is in this repository.
+
+BD-J menus are Java programs written for a disc player. The first time a disc is opened, its JAR files are converted to DEX (`java.awt` and `java.rmi` are renamed on the way) and kept in the cache. They then run on a small AWT that only records drawing commands, which the GPU plays back over the video.
+
+| Where (`app/src/main/java`) | What |
+|---|---|
+| `io/github/moondisc` | The player |
+| · `Udf`, `Extract`, `Disk` | Reading the ISO, from a file or the network |
+| · `BdFiles`, `DiscCore` | index, MovieObject, BDJO, MPLS and CLPI files; titles, timeline, marks, registers |
+| · `Converter`, `Linker` | JAR to DEX; lists what a program asks for and does not find |
+| · `Hdmv` | HDMV menus: navigation commands, button pages, animations |
+| · `GpuBackend`, `CpuBackend`, `MenuRenderer` | Drawing the recorded commands; HDR to SDR |
+| · `CodecPlayer`, `Decoder`, `SoftVideo`, `Painter` | Video: hardware decoders, and FFmpeg for VC-1 |
+| · `Stereo`, `Eye` | 3D discs |
+| · `AudioReader`, `AudioPump`, `AudioDecoder`, `TrackOut` | Sound, and keeping the picture in step with it |
+| · `Subs`, `SoundBank`, `SoundPlayer` | Subtitles and menu sounds |
+| · `Smb`, `Net`, `Vault`, `SignIn` | Network drives, browsing, stored passwords, signing in on a TV |
+| · `Ui`, `Pen` | The interface. It does not touch Android, so tests can draw it on a PC |
+| · `L` | Texts, from `res/values*/strings.xml` |
+| · `Link` | `moondisc://open?src=...` |
+| `org/videolan`, `org/bluray`, `org/blurayx`, `org/havi`, `org/dvb`, `org/davic`, `javax/tv`, `javax/media`, `javax/microedition`, `com/aacsla` | BD-J classes, changed from libbluray |
+| `bdjrt` | The replacement for AWT and RMI |
+| `com/android/dx`, `org/objectweb/asm` | JAR to DEX tools |
+
+`native/` holds the C code between Java and the decoders. `tests/run.sh` checks the interface, every language and the link parser on a PC.
+
+## Limits on purpose
+
+- No decryption. Discs with an `AACS` folder are refused. The classes in `com/aacsla` are empty shells from libbluray: some menus on unencrypted discs look for their names. They hold no keys, and every request for AACS data gets nothing.
+- Programs from a disc get no network. Ordinary sockets are switched off for the whole app; only the SMB client, which uses channels, can connect.

@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+
+# signing keys never belong in git
+*.jks
+*.keystore
+keystore.properties
+
+# discs do not either
+*.iso
+*.m2ts
+__pycache__/

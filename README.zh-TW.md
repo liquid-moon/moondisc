@@ -1,0 +1,57 @@
+<p align="center"><img src="art/icon.svg" width="112" alt=""></p>
+<h1 align="center">Moondisc</h1>
+<p align="center">在 Android 手機與 Android TV 播放藍光和 UHD 藍光 ISO，並顯示光碟原本的選單。</p>
+<p align="center"><a href="README.md">English</a> · 繁體中文</p>
+
+多數 Android 播放器會略過選單，直接播最長的影片。Moondisc 會執行光碟上的選單程式，HDMV 和 BD-J 兩種都支援，用 GPU 繪製，疊在硬體解碼的影片上。
+
+> **只支援未加密的光碟。** Moondisc 沒有任何解密功能，遇到有 AACS 的光碟會拒絕開啟，也不接受這類功能要求。
+
+目前是測試版，[測試過哪些項目](docs/STATUS.md)另有說明（英文）。
+
+## 功能
+
+- 原始選單：HDMV、BD-J、彈出選單、動態選單、選單音效
+- 影片格式：H.264、HEVC、VC-1；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
+- 音訊格式：Dolby Digital、Dolby Digital Plus、TrueHD、DTS、DTS-HD、LPCM，由 App 自己解碼
+- 字幕、章節、續播，一個按鍵跳過預告
+- 3D 光碟：左右並排、上下並排、紅藍眼鏡
+- 手機和電視用同一個 App，可以只用遙控器操作
+- 介面語言：English、繁體中文、简体中文、日本語、한국어、Español、Français、Deutsch
+
+## 網路硬碟使用 SMB 協定
+
+Moondisc 透過 **SMB** 開啟網路硬碟裡的光碟，也就是 Windows「共用資料夾」使用的協定。
+
+| | |
+|---|---|
+| 支援 | SMB 2 和 SMB 3：Windows 檔案分享、macOS、Linux（Samba）、NAS、路由器分享的 USB 硬碟 |
+| 不支援 | FTP、NFS、WebDAV、DLNA、SMB 1 |
+
+如果路由器或 NAS 可以選擇協定，請開啟 **SMB 2 以上**。App 只會讀取，不會更動硬碟裡的檔案。密碼用裝置金鑰庫的金鑰加密保存。設定方法見 [docs/NETWORK.md](docs/NETWORK.md)（英文）。
+
+## 安裝
+
+需要 Android 7.0 以上。從 Releases 頁面下載 APK 後開啟。電視可以用 *Send files to TV* 之類的 App 傳檔，或用 `adb install`。
+
+## Kodi
+
+`kodi/context.moondisc` 是 Android 版 Kodi 的附加元件，會在 ISO 檔的操作選單加上「用 Moondisc 開啟」。其他 App 可以用連結開啟光碟：`moondisc://open?src=<ISO 的位址，百分號編碼>`。
+
+## 不支援
+
+加密光碟、子母畫面、文字型字幕（TextST）、BD-Live。光碟上的程式無法連上網路。
+
+## 編譯
+
+用 Android Studio 開啟這個資料夾，或執行 `./gradlew assembleDebug`。解碼器已經編好放在 `app/src/main/jniLibs`，要從原始碼重編請執行 `native/build.sh`。程式架構見 [docs/CODE.md](docs/CODE.md)（英文）。
+
+## 參與
+
+歡迎回報問題、改進翻譯和程式，請看 [CONTRIBUTING.md](CONTRIBUTING.md)。各語言由機器翻譯，很需要母語使用者幫忙校正。
+
+## 授權
+
+LGPL-2.1-or-later。內含 libbluray、FFmpeg、edge264、dx、ASM 的部分程式，見 [THIRD-PARTY.md](THIRD-PARTY.md)。Kodi 附加元件採用 GPL-2.0-or-later。
+
+Moondisc 與 Blu-ray Disc Association、Dolby、DTS、Kodi 沒有關係，也未獲其背書。這些名稱屬於各自的所有人，這裡只用來說明相容性。

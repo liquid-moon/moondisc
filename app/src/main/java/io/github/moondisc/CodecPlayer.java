@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (C) 2026 Moondisc contributors
+package io.github.moondisc;
+import android.media.*; import android.os.*; import android.util.Log; import android.view.Surface; import android.view.SurfaceHolder; import java.io.IOException; import java.nio.ByteBuffer; import java.util.*;
+/** Plays the disc's clips underneath the menu: reads the picture track itself and hands it to the device's decoder. Jumps land exactly, the same clip can start over without a gap, and nothing waits for Android's own player, which spends two seconds on every clip looking for sound. Falls back to that player (VideoPlayer) when the decoder cannot be used this way. */
+final class CodecPlayer implements DiscCore.Video, DiscCore.Eyes, SurfaceHolder.Callback, Runnable {
+    /** The disc itself cannot be read; another player would not help. */ private static final class Lost extends IOException { Lost(IOException e) { super(e.getMessage() == null ? e.toString() : e.getMessage(), e); } }
+    /** One coded picture. */
+    static final class Pic { byte[] d = new byte[1 << 16]; int n; long us; boolean end; }
+    private static final class Job { String second; boolean right; int id; Udf disc; String stream; long start, first; int audio; }
+    private static final long SHIFT = 10000000; // keeps decoder time stamps positive
+    private final Handler main = new Handler(Looper.getMainLooper()); private final SurfaceHolder holder; private final VideoPlayer.Status status; private final Subs subs; private final Thread thread; private final Object lock = new Object();
+    // set by callers, under lock
+    private volatile Udf disc; private Job next, last; private boolean stop, closeSoon; private long closeAt; private Surface surface; private boolean surfaceGone = true, away, dead; private volatile boolean want; private volatile int serial;
+    // what the disc sees
+    private volatile long posAt = -1, posNs, asked; private volatile boolean moving, ended; private volatile VideoPlayer old;
+    // decoder thread only
+    private Decoder codec; private String mime; private int width, height; private boolean hdr; private Job job; private volatile Reader reader; private AudioPump pump; private int input = -1, held = -1; private final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo(), heldInfo = new MediaCodec.BufferInfo(); private boolean fed, started, stalled; private long shownUs, filling; private int drops; private long opened; private String indexOf; private byte[] index;
+    CodecPlayer(SurfaceHolder h, VideoPlayer.Status s, Subs t) { holder = h; status = s; subs = t; h.addCallback(this); thread = new Thread(this, "disc-video"); thread.setPriority(Thread.MAX_PRIORITY - 1); thread.start(); }
+
+    // ---- calls from the disc and the app
+    private volatile int eyes; private String nextSecond; private boolean nextRight, flat; private Painter painter; private boolean two; /** Both eyes are on screen, in halves: menus must be drawn twice. */ volatile int split;
+    public void second(String s, boolean rightFirst) { nextSecond = s; nextRight = rightFirst; }
+    /** How 3D clips are shown, see Stereo; OFF plays them as normal ones. */
+    void eyes(int m) { synchronized (lock) { if (eyes == m) return; boolean other = eyes == 0 || m == 0; eyes = m; flat = false; Painter p = painter; if (p != null) p.mode = m; if (split != 0 && m != 0) { split = m; status.split(); } if (!other || last == null || last.second == null || old != null) return; keep(); renew = true; if (next == null) next = last; lock.notifyAll(); } }
+    private volatile boolean wide = true; private boolean renew; /** The clip on screen is HDR. */ volatile boolean dynamic;
+    /** Whether HDR pictures go to the screen as they are, or in normal range. */
+    void hdr(boolean on) { synchronized (lock) { if (wide == on) return; wide = on; if (!dynamic || last == null || old != null) return; keep(); renew = true; if (next == null) next = last; lock.notifyAll(); } }
+    /** Seconds collected ahead of the picture, and how fast the disc was read while filling up. */
+    String supply() { Reader r = reader; long p = picture(); if (r == null || p < 0 || old != null) return ""; return "   " + (r.last ? L.t("read_done") : L.t("buffer_s", Math.max(0, r.top / 1e6 - p / 1e3))) + (speed > 0 ? "   " + L.t("read_rate", speed) : ""); } private volatile double speed;
+    void setDisc(final Udf d) { synchronized (lock) { disc = d; ++serial; posAt = -1; moving = ended = false; next = last = null; stop = true; lock.notifyAll(); } dynamic = false; final VideoPlayer v = old; old = null; if (v != null) v.off(null); } /** Kinds of picture the decoder refused. */ private final Set<String> bad = Collections.synchronizedSet(new HashSet<String>()); private String kind = ""; private VideoPlayer spare;
+    public void open(String s, long ms, boolean playing, int audioPid, long firstStamp) {
+        final VideoPlayer v = old; old = null; final Job j = new Job(); j.second = nextSecond; j.right = nextRight; // the system player is only for the clip that needed it
+        synchronized (lock) { j.id = ++serial; j.disc = disc; j.stream = s; j.start = ms; j.first = firstStamp; j.audio = audioPid; posAt = -1; asked = ms; ended = moving = false; want = playing; last = j; next = v == null ? j : null; closeSoon = false; lock.notifyAll(); }
+        if (v != null) v.off(new Runnable() { public void run() { synchronized (lock) { if (j.id == serial) { next = j; lock.notifyAll(); } } } });
+    }
+    public boolean audio(int pid) { if (old != null) return old.audio(pid); if (!AudioDecoder.available()) return false; synchronized (lock) { newAudio = pid; if (last != null) last.audio = pid; lock.notifyAll(); } return true; } private int newAudio = -1;
+    public void pause(boolean on) { if (old != null) { old.pause(on); return; } synchronized (lock) { want = !on; lock.notifyAll(); } }
+    /** Holds the last picture for a moment: menus often start the same clip again right away. */
+    public void close() { if (old != null) { old.close(); return; } synchronized (lock) { ++serial; posAt = -1; moving = ended = false; want = false; next = last = null; closeSoon = true; closeAt = SystemClock.uptimeMillis() + 1500; lock.notifyAll(); } }
+    /** Runs on by itself between clock() calls; step() stops it when pictures stop coming. */
+    private long picture() { synchronized (place) { long p = posAt; return p < 0 || !moving ? p : p + (System.nanoTime() - posNs) / 1000000; } } private final Object place = new Object();
+    public long position() { if (old != null) return old.position(); long p = picture(); return p < 0 ? p : Math.max(p, Math.min(asked, p + 200)); }
+    public boolean finished() { return old != null ? old.finished() : ended; }
+    void pauseAll() { if (old != null) { old.pauseAll(); return; } synchronized (lock) { away = true; keep(); stop = true; lock.notifyAll(); } }
+    void resumeAll() { if (old != null) { old.resumeAll(); return; } synchronized (lock) { if (away) { away = false; if (next == null && last != null) next = last; lock.notifyAll(); } } }
+    void shutdown() { if (old != null) old.shutdown(); synchronized (lock) { ++serial; dead = true; lock.notifyAll(); } }
+    /** Remembers the place, to go on from there. */
+    private void keep() { if (last != null) { long p = picture(); synchronized (place) { moving = false; if (p >= 0) { last.start = p; asked = p; posAt = p; } } } }
+    public void surfaceCreated(SurfaceHolder h) { synchronized (lock) { surface = h.getSurface(); surfaceGone = false; if (next == null && last != null && old == null) next = last; lock.notifyAll(); } }
+    public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) { }
+    public void surfaceDestroyed(SurfaceHolder h) { synchronized (lock) { keep(); surface = null; stop = true; lock.notifyAll(); long end = SystemClock.uptimeMillis() + 2000; while (!surfaceGone && !dead && SystemClock.uptimeMillis() < end) try { lock.wait(100); } catch (InterruptedException e) { return; } } }
+
+    // ---- decoder thread
+    public void run() {
+        while (true) {
+            Job j = null; int track = -1; synchronized (lock) {
+                while (true) {
+                    if (dead) break; if (stop || closeSoon && SystemClock.uptimeMillis() >= closeAt) { stop = closeSoon = false; endAll(); if (surface == null) surfaceGone = true; lock.notifyAll(); }
+                    if (next != null && surface != null && !away && next.disc != null) { j = next; next = null; break; } if (newAudio >= 0) { track = newAudio; newAudio = -1; break; } if (job != null && !closeSoon) break;
+                    if (closeSoon && pump != null) quiet(); try { if (closeSoon) lock.wait(50); else lock.wait(); } catch (InterruptedException e) { }
+                }
+                if (dead) { endAll(); surfaceGone = true; lock.notifyAll(); return; }
+            }
+            try { if (j != null) begin(j); else if (track >= 0 && job != null) { job.audio = track; sound(); } else step(); }
+            catch (Lost t) { Job k = job; endAll(); synchronized (lock) { if (k != null && k.id == serial && next == null) { posAt = -2; moving = false; status.video(L.t("disc_lost", t.getMessage())); } } }
+            catch (Throwable t) { Log.w("Moondisc", "video", t); Job k = job != null ? job : j; boolean eye = two && k != null, own = codec instanceof Decoder.Hard && mime.equals("video/wvc1") && SoftVideo.available(); endAll(); if (eye) { flat = true; status.note("3D failed, playing in 2D: " + t); synchronized (lock) { if (k.id == serial && next == null) { k.start = Math.max(k.start, picture()); next = k; } } continue; } bad.add(kind); if (own && k != null) { status.note("using the built-in decoder: " + t); synchronized (lock) { if (k.id == serial && next == null) { k.start = Math.max(k.start, picture()); next = k; } } continue; } if (k != null) { if (able()) fallback(k, t); else { status.note(kind + ": " + t); synchronized (lock) { if (k.id == serial && next == null) { last = null; posAt = -2; moving = false; status.video(L.t("kind_no", kind)); } } } } }
+        }
+    }
+    private void endAll() { quiet(); if (reader != null) { reader.stop(); reader = null; } job = null; drop(); }
+    private void drop() { input = held = -1; if (codec != null) { codec.close(); codec = null; painter = null; if (split != 0) { split = 0; status.split(); } } }
+    private void quiet() { if (pump != null) { pump.stop(); pump = null; } }
+    private void fallback(final Job j, Throwable t) {
+        status.note("using the system player: " + t); synchronized (lock) { if (j.id != serial) return; }
+        main.post(new Runnable() { public void run() { if (old != null || j.id != serial) return; if (spare == null) spare = new VideoPlayer(holder, status, subs); VideoPlayer v = spare; v.setDisc(disc); synchronized (lock) { v.surfaceNow(surface != null); old = v; next = null; } if (j.id == serial) v.open(j.stream, Math.max(j.start, picture()), want, j.audio, j.first); } });
+    }
+    /** Whether any decoder here claims this kind of picture; if none does, the system player cannot help either. */
+    private boolean able() { try { MediaFormat f = MediaFormat.createVideoFormat(wantMime, wantW, wantH); if (wantHdr && Build.VERSION.SDK_INT >= 24) f.setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10); return new MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(f) != null; } catch (RuntimeException e) { return true; } } private String wantMime = "video/avc"; private int wantW = 1920, wantH = 1080; private boolean wantHdr;
+    private void begin(Job j) throws Exception {
+        opened = System.nanoTime(); quiet(); if (reader != null) { reader.stop(); reader = null; } job = j; TsSource t = new TsSource(j.disc, j.stream, j.audio, null, true); int type = t.videoType(); String m = type == 0x1b ? "video/avc" : type == 0x24 ? "video/hevc" : type == 1 || type == 2 ? "video/mpeg2" : type == 0xea ? "video/wvc1" : null; if (m == null) throw new IOException("no video " + type);
+        if (!j.stream.equals(indexOf)) { index = null; indexOf = j.stream; try { index = j.disc.bytes("BDMV/CLIPINF/" + j.stream.substring(j.stream.lastIndexOf('/') + 1, j.stream.lastIndexOf('.')) + ".clpi"); } catch (IOException e) { status.note("index: " + e); } }
+        int[] v = index == null ? null : BdFiles.video(index, t.videoPid()); int w = v == null ? 1920 : v[0], h = v == null ? 1080 : v[1]; boolean dyn = v != null && v[2] > 0; long[] e = j.start > 40 && index != null ? BdFiles.entry(index, j.first + j.start * 45 + 45) : null;
+        wantMime = m; wantW = w; wantH = h; wantHdr = dyn; kind = (h > 1088 ? "4K " : w + "×" + h + " ") + (m.equals("video/avc") ? "H.264" : m.equals("video/hevc") ? "HEVC" : m.equals("video/mpeg2") ? "MPEG-2" : "VC-1") + (dyn ? " HDR" : ""); if (bad.contains(kind) && !(m.equals("video/wvc1") && SoftVideo.available())) throw new IOException("failed before"); boolean pair = eyes != 0 && !flat && j.second != null && m.equals("video/avc") && Stereo.available(); Eye eye = null; if (pair) try { eye = new Eye(j.disc, j.second, "BDMV/STREAM/SSIF/" + j.stream.substring(j.stream.lastIndexOf('/') + 1, j.stream.lastIndexOf('.')) + ".ssif", e == null ? 0 : e[1] * 2); } catch (IOException no) { pair = false; status.note("no picture for the second eye, playing in 2D: " + no.getMessage()); } subs.clip(j.stream); reader = new Reader(j, t, e == null ? 0 : e[0], eye); Thread r = new Thread(reader, "disc-read"); r.setPriority(Thread.NORM_PRIORITY + 1); r.start(); fed = started = stalled = false; filling = 0; drops = 0; shownUs = 0; input = held = -1;
+        boolean again; synchronized (lock) { again = renew; renew = false; } dynamic = dyn; if (codec != null && !again && pair == two && m.equals(mime) && w == width && h == height && dyn == hdr && !m.equals("video/wvc1")) { codec.flush(); return; }
+        drop(); two = pair; Pic first = reader.waitFirst(); if (first == null) { if (j.id == serial) throw new IOException("no picture data"); return; }
+        MediaFormat f = MediaFormat.createVideoFormat(m, w, h); f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, h > 1088 ? 8 << 20 : 3 << 20); byte[][] c = headers(m, first); if (c != null) for (int i = 0; i < c.length; i++) f.setByteBuffer("csd-" + i, ByteBuffer.wrap(c[i]));
+        if (dyn && Build.VERSION.SDK_INT >= 24) { f.setInteger(MediaFormat.KEY_COLOR_STANDARD, 6); f.setInteger(MediaFormat.KEY_COLOR_TRANSFER, 6); f.setInteger(MediaFormat.KEY_COLOR_RANGE, 2); if (!wide && Build.VERSION.SDK_INT >= 31) f.setInteger("color-transfer-request", 3); }
+        Surface s; synchronized (lock) { s = surface; if (s == null) { job = null; return; } surfaceGone = false; } if (pair) { Painter p = new Painter(s); p.mode = eyes; p.swap = j.right; try { codec = new Decoder.Soft(Decoder.Soft.eyes(), w, h, 2, p); } catch (IOException no) { p.close(); throw no; } painter = p; mime = m; width = w; height = h; hdr = dyn; split = eyes; status.split(); status.note("video 3D " + codec.name() + ", mode " + eyes); return; }
+        boolean soft = m.equals("video/wvc1") && SoftVideo.available(); Decoder x = null; if (!soft || !bad.contains(kind)) try { x = new Decoder.Hard(f, s); } catch (Exception no) { if (!soft) throw no; bad.add(kind); }
+        if (x == null) { Painter p = new Painter(s); try { x = new Decoder.Soft(Decoder.Soft.vc1(c == null ? new byte[0] : c[0], w, h), w, h, 1, p); } catch (IOException no) { p.close(); throw no; } } codec = x; mime = m; width = w; height = h; hdr = dyn; status.note("video " + codec.name() + " " + w + "×" + h + (dyn ? wide ? " HDR" : " HDR to SDR" : ""));
+    }
+    /** Parameter sets from the first picture, the way decoders want them. */
+    private static byte[][] headers(String m, Pic p) {
+        List<int[]> u = new ArrayList<int[]>(); for (int i = 0; i + 3 < p.n && i < 65536; i++) if (p.d[i] == 0 && p.d[i + 1] == 0 && p.d[i + 2] == 1) { if (u.size() > 0) u.get(u.size() - 1)[1] = i > 0 && p.d[i - 1] == 0 ? i - 1 : i; u.add(new int[]{i, p.n}); i += 2; }
+        java.io.ByteArrayOutputStream a = new java.io.ByteArrayOutputStream(), b = new java.io.ByteArrayOutputStream(); for (int[] x : u) { int k = p.d[x[0] + 3] & 255; java.io.ByteArrayOutputStream to = null; if (m.equals("video/avc")) { if ((k & 31) == 7) to = a; else if ((k & 31) == 8) to = b; } else if (m.equals("video/hevc")) { int t = k >> 1 & 63; if (t >= 32 && t <= 34) to = a; } else if (m.equals("video/wvc1") && (k == 0x0F || k == 0x0E)) to = a; if (to != null) { to.write(0); to.write(p.d, x[0], x[1] - x[0]); } }
+        return a.size() == 0 ? null : b.size() == 0 ? new byte[][]{a.toByteArray()} : new byte[][]{a.toByteArray(), b.toByteArray()};
+    }
+    private void sound() {
+        quiet(); Job j = job; if (j == null || !started) return; try { TsSource t = new TsSource(j.disc, j.stream, j.audio, null, true); int type = t.audioType(); status.audio(type, true); if (type == 0 || !AudioDecoder.available()) return; final int id = j.id;
+            pump = new AudioPump(j.disc, j.stream, t.audioPid(), type, j.first, status.stereo(), new AudioPump.Clock() { public long position() { return id == serial ? picture() : -1; } public boolean moving() { return moving; } }, new TrackOut(), new AudioPump.Log() { public void line(String s) { status.note(s); } }); pump.index = index; pump.feed = reader.feed; Thread h = new Thread(pump, "disc-audio"); h.setPriority(Thread.MAX_PRIORITY); h.start(); } catch (Exception e) { status.note("sound: " + e); }
+    }
+    /** Sets the clock. Only for the clip still wanted. */
+    private void clock(long us, boolean run) { synchronized (lock) { if (job == null || job.id != serial || next != null) return; synchronized (place) { posNs = System.nanoTime(); posAt = Math.max(0, us / 1000); fine = us; moving = run; } } } private long fine;
+    private long nowUs() { return fine + (moving ? (System.nanoTime() - posNs) / 1000 : 0); }
+    private void step() throws Exception {
+        if (codec == null) { if (job.id == serial) throw new IOException("no decoder"); Thread.sleep(5); return; } if (reader.problem != null) { IOException e = reader.problem; reader.problem = null; throw new Lost(e); }
+        for (int i = 0; i < 4 && !fed; i++) { if (input < 0) input = codec.in(); if (input < 0) break; Pic p = reader.poll(); if (p == null) break; ByteBuffer b = codec.buffer(input); if (p.end) { codec.queue(input, 0, 0, true); fed = true; } else { int n = Math.min(p.n, b.capacity()); b.put(p.d, 0, n); codec.queue(input, n, p.us + SHIFT, false); } input = -1; reader.free(p); }
+        if (held < 0) { int o = codec.out(info, 4000); if (o >= 0) { held = o; heldInfo.set(info.offset, info.size, info.presentationTimeUs, info.flags); } }
+        boolean run = want; if (started && !stalled && run != moving && !ended) clock(nowUs(), run);
+        if (held < 0) { if (started && moving && !ended && nowUs() - shownUs > 300000) { stalled = true; codec.late(); clock(shownUs, false); if (reader.starving()) { reader.starved = true; filling = System.nanoTime(); status.note(String.format(Locale.US, "reading too slow, waiting at %.1f s", shownUs / 1e6)); } } return; }
+        if ((heldInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) { if (!run && started) { Thread.sleep(8); return; } if (started && moving && nowUs() < shownUs + 40000) { Thread.sleep(5); return; } codec.drop(held); held = -1; synchronized (lock) { if (job.id == serial && next == null) synchronized (place) { moving = false; posAt = started ? shownUs / 1000 : job.start; ended = true; } } synchronized (lock) { if (next == null && !stop) try { lock.wait(20); } catch (InterruptedException ignored) { } } return; }
+        long us = heldInfo.presentationTimeUs - SHIFT; if (!started) {
+            if (us < job.start * 1000 - 1500 && !(reader.last && fed)) { codec.drop(held); held = -1; return; }
+            if (run && !reader.last && reader.top - us < 400000 && System.nanoTime() - opened < 2500000000L) { Thread.sleep(4); return; } // a little in hand first, or the sound starts with a gap
+            codec.show(held, 0); held = -1; started = true; shownUs = us; clock(us, run); status.video(null); status.note(String.format(Locale.US, "picture starts at %.1f s (%.0f ms)", us / 1e6, (System.nanoTime() - opened) / 1e6)); sound(); return; }
+        if (stalled) { if (filling != 0) { if (!reader.ample() && System.nanoTime() - filling < 8000000000L) { Thread.sleep(10); return; } status.note(String.format(Locale.US, "waited %.1f s", (System.nanoTime() - filling) / 1e9)); filling = 0; } stalled = false; clock(us, run); } if (!run) { Thread.sleep(8); return; }
+        long wait = us - nowUs(); if (wait > 25000) { if (wait > 5000000) clock(us, true); else Thread.sleep(Math.min(8, wait / 1000 - 20)); return; }
+        if (wait < -30000) codec.late(); if (wait < -700000) { clock(us, true); wait = 0; } if (wait < -45000 && ++drops % 12 != 0) codec.drop(held); else { codec.show(held, System.nanoTime() + Math.max(0, wait) * 1000); drops = 0; } held = -1; shownUs = us;
+    }
+
+    /** Reads ahead: collects the pictures of the clip and passes subtitle packets on. */
+    private final class Reader implements Runnable {
+        private final Job j; private final Udf.Node file; private final int pid; private final Set<Integer> pg, tones; final Feed feed = new Feed(new Feed.Place() { public long ms() { return picture(); } }); /** When the read under way began, 0 = none. */ private volatile long since; private final long from; private final ArrayDeque<Pic> ready = new ArrayDeque<Pic>(), spare = new ArrayDeque<Pic>(); private long bytes; private boolean alive = true; private long began, taken; volatile boolean starved; volatile boolean last; volatile IOException problem; /** Latest picture collected. */ volatile long top; private final long room = Math.min(40L << 20, Runtime.getRuntime().maxMemory() / 8);
+        private final Eye eye; Reader(Job j, TsSource t, long from, Eye eye) throws IOException { this.eye = eye; this.j = j; this.from = from; pid = t.videoPid(); pg = t.subtitles(); tones = t.sounds(); file = j.disc.find(j.stream); }
+        synchronized void stop() { alive = false; notifyAll(); feed.close(); }
+        /** Out of pictures because the disc is slow, not because the clip has none. */
+        synchronized boolean starving() { long s = since; return !last && ready.isEmpty() && s != 0 && System.nanoTime() - s > 100000000L; }
+        /** Enough collected to go on after starving. */
+        synchronized boolean ample() { return last || ready.size() > 1 && (ready.peekLast().us - ready.peek().us > 2000000 || bytes > room * 3 / 4); } synchronized Pic poll() { Pic p = ready.poll(); if (p != null) { bytes -= p.n; notifyAll(); } return p; } synchronized void free(Pic p) { if (spare.size() < 24 && !p.end) spare.add(p); }
+        synchronized Pic waitFirst() { long end = SystemClock.uptimeMillis() + 5000; while (alive && ready.isEmpty() && problem == null && SystemClock.uptimeMillis() < end) { synchronized (lock) { if (j.id != serial) return null; } try { wait(50); } catch (InterruptedException e) { return null; } } Pic p = ready.peek(); return p == null || p.end ? null : p; }
+        private synchronized Pic blank() { Pic p = spare.poll(); if (p == null) p = new Pic(); p.n = 0; p.end = false; return p; }
+        private synchronized boolean give(Pic p) { boolean full = false; while (alive && ready.size() > 4 && (bytes + p.n + feed.size() > room + (12 << 20) || bytes + p.n > room || !p.end && p.us - ready.peek().us > 6000000 && ready.size() > 40)) { if (!full) { full = true; if (began != 0) { double s = (System.nanoTime() - began) / 1e9; if (taken > 4 << 20) { speed = taken * 8 / 1e6 / Math.max(.001, s); status.note(String.format(Locale.US, "buffer full: %.0f MB in %.1f s, %.0f Mbps", s, taken / 1e6, speed)); } began = 0; } } try { wait(); } catch (InterruptedException e) { return false; } } if (!alive) return false; ready.add(p); bytes += p.n; notifyAll(); return true; }
+        public void run() {
+            try {
+                began = System.nanoTime(); byte[] b = new byte[192 * 512]; long at = from, key = Long.MIN_VALUE; boolean lead = from > 0; Pic p = null; long us = 0, raw = 0;
+                while (true) {
+                    synchronized (this) { if (!alive) return; } if (began == 0 && starved) { starved = false; began = System.nanoTime(); taken = 0; } since = System.nanoTime(); int got = j.disc.read(file, at * 192, b, 0, b.length); since = 0; taken += Math.max(0, got); if (got < 192) break;
+                    for (int i = 0; i < got / 192; i++) {
+                        int o = i * 192 + 4, id = (b[o + 1] & 31) << 8 | b[o + 2] & 255; if (id != pid) { if (tones.contains(id)) feed.add(b, i * 192, top); else if (pg.contains(id)) subs.packet(id, at + i, b, o, load(b, o)); continue; } int q = o + load(b, o), end = o + 188;
+                        if ((b[o + 1] & 0x40) != 0) {
+                            if (p != null) { if (lead && key != Long.MIN_VALUE && p.us < key) { p.n = 0; synchronized (this) { spare.add(p); } } else { if (key == Long.MIN_VALUE) key = p.us; else lead = false; if (eye != null) eye.add(p, raw); if (!give(p)) return; } p = null; }
+                            if (q > end - 9 || b[q] != 0 || b[q + 1] != 0 || b[q + 2] != 1) continue; if ((b[q + 7] & 0x80) != 0 && q + 14 <= end) { long t = ((b[q + 9] >> 1 & 7L) << 30 | (b[q + 10] & 255L) << 22 | (b[q + 11] >> 1 & 127L) << 15 | (b[q + 12] & 255L) << 7 | b[q + 13] >> 1 & 127L); raw = t; us = (t - j.first * 2) * 100 / 9; } p = blank(); p.us = us; if (us > top) top = us; q += 9 + (b[q + 8] & 255);
+                        }
+                        if (p == null || q >= end) continue; int n = end - q; if (p.n + n > p.d.length) p.d = Arrays.copyOf(p.d, p.d.length * 2); System.arraycopy(b, q, p.d, p.n, n); p.n += n;
+                    }
+                    at += got / 192;
+                }
+                since = 0; last = true; feed.end(); if (p != null) { if (eye != null) eye.add(p, raw); if (!give(p)) return; } Pic e = new Pic(); e.end = true; give(e);
+            } catch (IOException e) { problem = e; synchronized (this) { notifyAll(); } } catch (RuntimeException e) { problem = new IOException(e.toString()); synchronized (this) { notifyAll(); } }
+        }
+        private int load(byte[] b, int o) { int c = b[o + 3] >> 4 & 3; return (c & 1) == 0 ? 188 : c == 3 ? 5 + (b[o + 4] & 255) : 4; }
+    }
+}
