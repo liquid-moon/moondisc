@@ -1,6 +1,6 @@
 # Changes
 
-## 0.13.2
+## 0.13.3
 
 - Blu-ray menus can be touched. Menus without Java know where their buttons are. For Java menus, which only know a remote control, the player leads the highlight to the finger and presses OK when it has arrived
 - A touch where there is nothing to press shows or hides the arrow keys

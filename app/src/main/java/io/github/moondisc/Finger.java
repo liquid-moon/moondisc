@@ -54,9 +54,9 @@ final class Finger {
         pause(120); int[] b = menu.look(); if (b == null) return false; busy = changed(a, b, null); noise = count(busy); if (noise > TW * TH / 3) { menu.log("touch: everything moves"); return false; } grow(busy); Look now = new Look(a, b);
         Box at = last != null && lastLook != null && count(changed(lastLook, b, busy)) <= noise ? last : null; last = null; int keys = 0; Set<Integer> dead = new HashSet<Integer>();
         if (at == null) { // find the highlight: some arrow moves it
-            for (int k : habit == Ui.DOWN || habit == Ui.UP ? new int[]{Ui.DOWN, Ui.UP, Ui.RIGHT, Ui.LEFT} : new int[]{Ui.RIGHT, Ui.LEFT, Ui.DOWN, Ui.UP}) { Look c = press(k, now, null); keys++; if (me != turn || c == null) return false; boolean[] first = change(now, c); now = c; Box[] m = moved(first, k, null); if (m == null) continue;
+            for (int k : habit == Ui.DOWN || habit == Ui.UP ? new int[]{Ui.DOWN, Ui.UP, Ui.RIGHT, Ui.LEFT} : new int[]{Ui.RIGHT, Ui.LEFT, Ui.DOWN, Ui.UP}) { Look c = press(k, now, null); keys++; if (me != turn || c == null) return false; int go = slide(me, now, c, k, x, y); if (go != NO) return go == YES; boolean[] first = change(now, c); now = c; Box[] m = moved(first, k, null); if (m == null) continue;
                 // One move leaves open which of the two places is the new one, as a menu may go round its end. A second one tells.
-                c = press(k, now, null); keys++; if (me != turn || c == null) return false; boolean[] second = change(now, c); now = c; at = m[1]; if (count(second) == 0) { habit = k; break; }
+                c = press(k, now, null); keys++; if (me != turn || c == null) return false; go = slide(me, now, c, k, x, y); if (go != NO) return go == YES; boolean[] second = change(now, c); now = c; at = m[1]; if (count(second) == 0) { habit = k; break; }
                 List<Box> one = places(first), two = places(second); Box mid = null, left = null; for (Box p : one) if (p.meets(two)) mid = p; else left = p;
                 if (mid != null && left != null) { Box[] n = moved(second, k, mid); at = n[1]; } else if (one.size() == 2 && mid != null) at = strength(now.b, one.get(0)) > strength(now.b, one.get(1)) ? one.get(0) : one.get(1); /* two places only, taking turns */
                 else { at = moved(second, k, null)[1]; if (two.size() == 2 && two.get(0).meets(one) != two.get(1).meets(one)) at = two.get(0).meets(one) ? two.get(1) : two.get(0); }
@@ -67,7 +67,7 @@ final class Finger {
             float gx = at.gapX(x), gy = at.gapY(y), far = at.far(x, y); if (far <= (at.line() && gy == 0 ? 50 : 6)) break;
             int kx = gx == 0 ? 0 : gx < 0 ? Ui.LEFT : Ui.RIGHT, ky = gy == 0 ? 0 : gy < 0 ? Ui.UP : Ui.DOWN; int k = Math.abs(gx) >= Math.abs(gy) ? kx : ky, other = k == kx ? ky : kx;
             if (k == 0 || dead.contains(k)) k = other; if (k == 0 || dead.contains(k)) break;
-            Look c = press(k, now, at); if (me != turn || c == null) return false; Box[] m = moved(change(now, c), k, at); now = c;
+            Look c = press(k, now, at); if (me != turn || c == null) return false; int go = slide(me, now, c, k, x, y); if (go != NO) return go == YES; Box[] m = moved(change(now, c), k, at); now = c;
             if (m == null) { dead.add(k); continue; }
             if (m[1].far(x, y) >= far) { // led away: go back, and do not try this way again
                 int r = k == Ui.LEFT ? Ui.RIGHT : k == Ui.RIGHT ? Ui.LEFT : k == Ui.UP ? Ui.DOWN : Ui.UP; Box was = m[1]; c = press(r, now, was); keys++; if (me != turn || c == null) return false; m = moved(change(now, c), r, was); now = c; dead.add(k); at = m != null ? m[1] : was; continue;
@@ -76,11 +76,40 @@ final class Finger {
         }
         boolean there = at.far(x, y) <= (at.line() ? 100 : 40); /* a line can be shorter than its word; nearer stops have been tried by now */ menu.log(String.format(Locale.US, "touch %.0f,%.0f: %d keys, %.1f s, highlight %s%s", x, y, keys, (System.nanoTime() - t0) / 1e9, at, there ? "" : ", not there"));
         if (!there) { last = at; lastLook = now.b; return false; }
+        return ok(me, now);
+    }
+    private boolean ok(int me, Look now) {
         for (int go = 0; go < 2; go++) { // menus ignore keys while something still moves, so make sure that this one counted
             pause(120); if (me != turn) return go > 0; menu.key(Ui.OK); long t = System.nanoTime();
             while (System.nanoTime() - t < 1000000000L) { pause(60); if (me != turn) return true; int[] c = menu.look(); if (c == null || count(change(now, new Look(c, c))) > (noise == 0 ? 0 : 4)) return true; }
         }
         return true;
+    }
+
+    // ---- rows and lists that slide while the highlight stays where it is
+    private static final int NO = 0, YES = 1, FAILED = 2, PW = 60, PH = 20;
+    private static int light(int[] p, int x, int y) { if (x < 0 || y < 0 || x >= W || y >= H) return 0; int c = p[y * W + x]; return (c >> 16 & 255) + (c >> 8 & 255) + (c & 255); }
+    private static long unlike(int[] a, int ax, int ay, int[] b, int bx, int by, long stop) { long s = 0; for (int j = -PH; j <= PH && s < stop; j += 2) for (int i = -PW; i <= PW; i += 2) s += Math.abs(light(a, ax + i, ay + j) - light(b, bx + i, by + j)); return s; }
+    /** How far the picture around a place has moved along an axis; 0 = it has not, or cannot be found. */
+    static int shift(int[] a, int[] b, int x, int y, boolean across) {
+        long rich = 0; for (int j = -PH; j <= PH; j += 2) for (int i = -PW; i <= PW; i += 2) rich += Math.abs(light(a, x + i, y + j) - light(a, x + i + 6, y + j)); long points = (PW + 1L) * (PH + 1), here = unlike(a, x, y, b, x, y, Long.MAX_VALUE); if (rich < points * 12 || here < points * 12) return 0;
+        long best = here; int at = 0; for (int d = 4; d <= 760; d += 2) for (int g = -1; g <= 1; g += 2) { long u = unlike(a, x, y, b, across ? x + g * d : x, across ? y : y + g * d, best); if (u < best) { best = u; at = g * d; } } return best * 4 < here ? at : 0;
+    }
+    /** Difference in the close surroundings of a thing that has moved, and whether it stands out more now: above 0 = it is lit now, below = it was before. */
+    private static int lit(int[] a, int ax, int ay, int[] b, int bx, int by) { int n = 0; long more = 0; for (int j = -26; j <= 44; j++) for (int i = -46; i <= 46; i++) { int p = light(a, ax + i, ay + j), q = light(b, bx + i, by + j), ca = colour(a, ax + i, ay + j), cb = colour(b, bx + i, by + j); if (Math.abs(p - q) > 120 || Math.abs(ca - cb) > 70) { n++; more += q - p + 3 * (cb - ca); } } return n < 60 ? 0 : more > 0 ? 1 : -1; }
+    private static int colour(int[] p, int x, int y) { if (x < 0 || y < 0 || x >= W || y >= H) return 0; int c = p[y * W + x], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255; return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)); }
+    /** When an arrow made the things on the screen slide: follows the one under the finger until it is lit, and presses OK. */
+    private int slide(int me, Look before, Look now, int k, float fx, float fy) {
+        boolean across = k == Ui.LEFT || k == Ui.RIGHT; int x = (int) fx, y = (int) fy, d = shift(before.b, now.b, x, y, across); if (d == 0) return NO;
+        int back = k == Ui.LEFT ? Ui.RIGHT : k == Ui.RIGHT ? Ui.LEFT : k == Ui.UP ? Ui.DOWN : Ui.UP, px = across ? x + d : x, py = across ? y : y + d, turned = 0; int[] first = before.b; int go = k;
+        for (int keys = 0; keys < 24; keys++) {
+            int l = lit(first, x, y, now.b, px, py); if (l > 0) { menu.log("touch " + x + "," + y + ": slid to " + px + "," + py + ", " + (keys + 1) + " keys"); return ok(me, now) ? YES : FAILED; }
+            if (l < 0 && keys == 0) { Look c = press(back, now, null); if (me != turn || c == null) return FAILED; menu.log("touch " + x + "," + y + ": was lit already"); return ok(me, c) ? YES : FAILED; }
+            int off = across ? px : py, size = across ? W : H; if (off < 40 || off > size - 40) { if (turned++ > 0) break; go = go == k ? back : k; }
+            else if (keys == 0 && Math.abs(off - size / 2) > Math.abs((across ? x : y) - size / 2)) { go = back; turned++; } // the lit place is mostly in the middle
+            Look c = press(go, now, null); if (me != turn || c == null) return FAILED; int m = shift(now.b, c.b, px, py, across); if (m == 0) { if (count(change(now, c)) == 0 || turned++ > 0) { if (turned > 1) break; turned++; go = go == k ? back : k; } } if (across) px += m; else py += m; now = c;
+        }
+        menu.log("touch " + x + "," + y + ": slides, but was never lit"); return FAILED;
     }
 
     /** Whether the highlight has come to rest somewhere else. Some menus put it out first and light it at the new place a moment later. */

@@ -25,6 +25,14 @@ public class FingerTest {
         float x(int i) { return 100 + i % cols * dx + w * .3f; }
         float y(int i) { return 300 + i / cols * dy + h * .4f; }
     }
+    /** A row of words that slides under a line in the middle. */
+    static final class Wheel implements Finger.Menu {
+        final int n; int at, pressed = -1, keys; Wheel(int n) { this.n = n; }
+        public synchronized int[] look() { int[] p = new int[1920 * 1080]; if (pressed >= 0) return p; for (int i = 0; i < n; i++) { int x = x(i); if (x < 200 || x > 1720) continue; Random r = new Random(i * 77 + 5); for (int k = 0; k < 9; k++) { int h = 8 + r.nextInt(20); Fake.fill(p, x - 54 + k * 12, 850 + 28 - h, 3 + r.nextInt(7), h, 0xFFDDDDDD); } if (i == at) Fake.fill(p, x - 50, 886, 100, 6, 0xFF00DD22); } return p; }
+        int x(int i) { return 960 + (i - at) * 190; }
+        public synchronized void key(int k) { keys++; if (k == Ui.OK) pressed = at; else if (k == Ui.LEFT) at = Math.max(0, at - 1); else if (k == Ui.RIGHT) at = Math.min(n - 1, at + 1); }
+        public void log(String s) { }
+    }
     public static void main(String[] a) {
         int bad = 0;
         Object[][] menus = {{"list", new int[]{1, 6, 400, 60}, false, false, false}, {"list that goes round", new int[]{1, 5, 400, 60}, false, true, false}, {"row of words with a line", new int[]{5, 1, 200, 60}, true, false, false}, {"the same, going round", new int[]{5, 1, 200, 60}, true, true, false}, {"two words, going round", new int[]{2, 1, 250, 60}, true, true, false}, {"two buttons, going round", new int[]{1, 2, 400, 60}, false, true, false}, {"pictures in a grid", new int[]{4, 2, 300, 180}, false, false, false}, {"words, the line fades over", new int[]{5, 1, 200, 60, 300}, true, false, false}, {"the same, deaf while it moves", new int[]{5, 1, 200, 60, 100, 330}, true, false, false}, {"grid over a moving background", new int[]{3, 2, 300, 180}, false, false, true}};
@@ -33,6 +41,8 @@ public class FingerTest {
             for (int from = 0; from < n; from += 1 + n / 5) for (int to = 0; to < n; to += 1 + n / 5) { Fake f = new Fake(s[0], s[1], s[2], s[3], (Boolean) m[2], (Boolean) m[3], (Boolean) m[4]); f.at = from; if (s.length > 4) f.gap = s[4]; if (s.length > 5) f.deaf = s[5]; boolean ok = new Finger(f).tap(f.x(to), f.y(to)); tries++; keys += f.keys; if (!ok || f.pressed != to) wrong++; }
             if (wrong > 0) bad++; System.out.println((wrong > 0 ? "FAIL " : "ok   ") + m[0] + ": " + tries + " touches, " + wrong + " wrong, " + keys / tries + " keys each");
         }
+        int wrong = 0, tries = 0; for (int from : new int[]{0, 3, 7}) for (int to = 0; to < 8; to++) { Wheel w = new Wheel(8); w.at = from; int x = w.x(to); if (x < 250 || x > 1670) continue; boolean ok = new Finger(w).tap(x + 10, 862); tries++; if (!ok || w.pressed != to) { wrong++; System.out.println("     from " + from + " to " + to + ": " + w.pressed + " " + ok); } }
+        if (wrong > 0) bad++; System.out.println((wrong > 0 ? "FAIL " : "ok   ") + "words that slide under a fixed line: " + tries + " touches, " + wrong + " wrong");
         Fake f = new Fake(1, 4, 400, 60, false, false, false); boolean hit = new Finger(f).tap(1500, 900); boolean ok = !hit && f.keys == 0; if (!ok) bad++; System.out.println((ok ? "ok   " : "FAIL ") + "an empty place presses nothing");
         System.out.println("failed: " + bad); System.exit(bad > 0 ? 1 : 0);
     }
