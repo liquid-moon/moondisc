@@ -192,4 +192,5 @@
     <string name="e_no_video">這不是藍光或 DVD 影片光碟</string>
     <string name="play_folder">▶ 把這個資料夾當成光碟播放</string>
     <string name="comments">導評</string>
+    <string name="lost_pictures">%1$d%% 的畫面來不及顯示</string>
 </resources>

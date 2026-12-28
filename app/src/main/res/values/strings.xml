@@ -194,4 +194,5 @@
     <string name="e_no_video">This is not a Blu-ray or DVD video disc</string>
     <string name="play_folder">▶ Play this folder as a disc</string>
     <string name="comments">commentary</string>
+    <string name="lost_pictures">%1$d%% of pictures left out</string>
 </resources>

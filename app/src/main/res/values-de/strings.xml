@@ -192,4 +192,5 @@
     <string name="e_no_video">Das ist keine Blu-ray- oder DVD-Video-Disc</string>
     <string name="play_folder">▶ Diesen Ordner als Disc abspielen</string>
     <string name="comments">Kommentar</string>
+    <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
 </resources>

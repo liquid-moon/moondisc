@@ -192,4 +192,5 @@
     <string name="e_no_video">Ce n’est pas un disque vidéo Blu-ray ou DVD</string>
     <string name="play_folder">▶ Lire ce dossier comme un disque</string>
     <string name="comments">commentaires</string>
+    <string name="lost_pictures">%1$d%% d’images perdues</string>
 </resources>

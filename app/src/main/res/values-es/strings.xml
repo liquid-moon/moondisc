@@ -192,4 +192,5 @@
     <string name="e_no_video">No es un disco de vídeo Blu-ray ni DVD</string>
     <string name="play_folder">▶ Reproducir esta carpeta como disco</string>
     <string name="comments">comentarios</string>
+    <string name="lost_pictures">%1$d%% de imágenes perdidas</string>
 </resources>

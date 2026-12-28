@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.1
+
+- The log says what the device can decode, how much memory it has, and how many pictures came too late
+
 ## 0.10.0
 
 - DVD-Video with its menus: buttons, moving and still menus, chapters, angles, sound tracks and subtitles

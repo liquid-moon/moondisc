@@ -192,4 +192,5 @@
     <string name="e_no_video">Blu-rayやDVDのビデオディスクではありません</string>
     <string name="play_folder">▶ このフォルダーをディスクとして再生</string>
     <string name="comments">音声解説</string>
+    <string name="lost_pictures">%1$d%% のコマを表示できず</string>
 </resources>
