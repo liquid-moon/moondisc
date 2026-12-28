@@ -198,4 +198,6 @@
     <string name="net_lost">Connection lost, trying again…</string>
     <string name="buffering">Buffering…</string>
     <string name="e_changed">The file on the network drive has changed. Open the disc again</string>
+    <string name="key_caps_once">Capital: next</string>
+    <string name="key_caps_lock">Capitals: on</string>
 </resources>

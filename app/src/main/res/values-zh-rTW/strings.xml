@@ -196,4 +196,6 @@
     <string name="net_lost">網路中斷，重新連線中…</string>
     <string name="buffering">緩衝中…</string>
     <string name="e_changed">網路硬碟上的檔案已經改變，請重新開啟光碟</string>
+    <string name="key_caps_once">大寫：下一字</string>
+    <string name="key_caps_lock">大寫：鎖定</string>
 </resources>

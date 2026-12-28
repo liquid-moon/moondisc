@@ -196,4 +196,6 @@
     <string name="net_lost">网络中断，正在重新连接…</string>
     <string name="buffering">缓冲中…</string>
     <string name="e_changed">网络硬盘上的文件已经改变，请重新打开光盘</string>
+    <string name="key_caps_once">大写：下一字</string>
+    <string name="key_caps_lock">大写：锁定</string>
 </resources>

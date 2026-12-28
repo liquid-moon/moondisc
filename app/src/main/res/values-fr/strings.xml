@@ -196,4 +196,6 @@
     <string name="net_lost">Connexion perdue, nouvel essai…</string>
     <string name="buffering">Mise en mémoire tampon…</string>
     <string name="e_changed">Le fichier du disque réseau a changé. Ouvrez-le de nouveau</string>
+    <string name="key_caps_once">Maj. : une</string>
+    <string name="key_caps_lock">Maj. : fixes</string>
 </resources>

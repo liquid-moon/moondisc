@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.5
+
+- TV: capitals can be locked when typing an account or password. Pressing the key once makes one capital, twice keeps them on
+
 ## 0.13.4
 
 - Blu-ray menus without Java (HDMV) can be touched, like DVD menus. Java menus (BD-J) only know a remote control and keep the arrow keys on the screen

@@ -196,4 +196,6 @@
     <string name="net_lost">接続が切れました。再接続中…</string>
     <string name="buffering">バッファ中…</string>
     <string name="e_changed">ネットワークドライブのファイルが変わりました。開き直してください</string>
+    <string name="key_caps_once">大文字：次だけ</string>
+    <string name="key_caps_lock">大文字：固定</string>
 </resources>

@@ -196,4 +196,6 @@
     <string name="net_lost">연결이 끊겨 다시 연결하는 중…</string>
     <string name="buffering">버퍼링 중…</string>
     <string name="e_changed">네트워크 드라이브의 파일이 바뀌었습니다. 다시 여세요</string>
+    <string name="key_caps_once">대문자: 한 글자</string>
+    <string name="key_caps_lock">대문자: 고정</string>
 </resources>
