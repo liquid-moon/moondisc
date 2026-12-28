@@ -17,7 +17,7 @@ final class Ui {
     private long until, scrubAt, lastTap, toastUntil; private float lastTapX; private boolean controls, pad = true, dragged, scrubbing, info; private long scrub = -1; private String toast = ""; private float scroll, scrollMax, downX, downY, lastY; private Hit down; private long downAt; private boolean held; private float bx, by, bw; private File dir; private Recent resume; private long resumeUntil;
     Ui(Host h, boolean tv, boolean touch) { host = h; this.tv = tv; this.touch = touch; }
     // ---- called by the app
-    private boolean told; void home() { mode = HOME; panel = null; controls = false; status = null; resume = null; focus = !tv ? "open" : host.recents().isEmpty() ? "net" : "r0"; scroll = 0; host.changed(); }
+    void home() { mode = HOME; panel = null; controls = false; status = null; resume = null; focus = !tv ? "open" : host.recents().isEmpty() ? "net" : "r0"; scroll = 0; host.changed(); }
     void loading(String title, String what, float part) { mode = LOADING; this.title = title; note = what; progress = part; error = null; panel = null; controls = false; host.changed(); }
     /** A 3D disc is about to start: how should it be shown? */
     void ask3d(String title) { loading(title, L.t("discs_3d"), -1); open("eyes"); }
