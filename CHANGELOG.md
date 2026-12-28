@@ -1,8 +1,10 @@
 # Changes
 
-## 0.13.5
+## 0.13.6
 
 - TV: capitals can be locked when typing an account or password. Pressing the key once makes one capital, twice keeps them on
+- Reading ahead no longer takes several times the memory of the pictures it holds; this could end playback of 4K films on devices with little memory
+- Menu programs are converted on all processor cores, and the message about it stays until that is done
 
 ## 0.13.4
 

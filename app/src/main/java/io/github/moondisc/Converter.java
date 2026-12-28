@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Moondisc contributors
 package io.github.moondisc;
 import com.android.dx.cf.direct.*; import com.android.dx.command.dexer.DxContext; import com.android.dx.dex.DexOptions;
-import com.android.dx.dex.cf.*; import com.android.dx.dex.file.DexFile;
-import java.io.*; import java.util.*; import java.util.zip.*;
+import com.android.dx.dex.cf.*; import com.android.dx.dex.file.ClassDefItem; import com.android.dx.dex.file.DexFile;
+import java.io.*; import java.util.*; import java.util.concurrent.*; import java.util.zip.*;
 import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.videolan.Fence;
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
 final class Converter {
@@ -36,7 +36,7 @@ final class Converter {
     }
     private static final String[] SYSTEM = {"android/", "androidx/", "dalvik/", "java/", "javax/", "sun/", "com/sun/", "libcore/", "com/android/", "org/apache/", "org/json/", "org/xml/", "org/w3c/", "org/xmlpull/", "kotlin/", "io/github/moondisc/", "org/videolan/", "org/objectweb/", "blocked/"};
     private final Map<String, Boolean> known = new HashMap<String, Boolean>();
-    private boolean taken(String n) { for (String s : SYSTEM) if (n.startsWith(s)) return true; Boolean b = known.get(n); if (b == null) { try { Class.forName(n.replace('/', '.'), false, Converter.class.getClassLoader()); b = true; } catch (ClassNotFoundException e) { b = false; } catch (LinkageError e) { b = true; } known.put(n, b); } return b; }
+    private synchronized boolean taken(String n) { for (String s : SYSTEM) if (n.startsWith(s)) return true; Boolean b = known.get(n); if (b == null) { try { Class.forName(n.replace('/', '.'), false, Converter.class.getClassLoader()); b = true; } catch (ClassNotFoundException e) { b = false; } catch (LinkageError e) { b = true; } known.put(n, b); } return b; }
 
     /** Sends calls that open files, find classes or leave the program through Fence. */
     private static final class Homing extends ClassVisitor {
@@ -97,14 +97,25 @@ final class Converter {
             public void visitMaxs(int s, int l) { super.visitMaxs(s + extra + 1, l); }
         }; }
     }
-    Map<String, byte[]> rewrite() {
-        long t = System.nanoTime(); Map<String, byte[]> out = new LinkedHashMap<String, byte[]>(); Remapper names = names();
-        for (Map.Entry<String, byte[]> e : classes.entrySet()) {
-            ClassReader r = new ClassReader(e.getValue()); ClassWriter w = new ClassWriter(0);
-            String n = names.map(e.getKey().substring(0, e.getKey().length() - 6));
-            r.accept(new RemappingClassAdapter(new Homing(w), names), ClassReader.EXPAND_FRAMES); out.put(n + ".class", w.toByteArray());
-        }
-        rewriteMs = (System.nanoTime() - t) / 1e6; return out;
+    /** One piece of work for each class, on all processor cores; the results keep the order of the classes. */
+    private interface Work<T> { T of(String name, byte[] code) throws Exception; }
+    private static <T> Map<String, T> each(Map<String, byte[]> in, final Work<T> w) throws IOException {
+        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors()))); Map<String, Future<T>> f = new LinkedHashMap<String, Future<T>>(); Map<String, T> out = new LinkedHashMap<String, T>();
+        try {
+            for (final Map.Entry<String, byte[]> e : in.entrySet()) f.put(e.getKey(), pool.submit(new Callable<T>() { public T call() throws Exception { return w.of(e.getKey(), e.getValue()); } }));
+            for (Map.Entry<String, Future<T>> e : f.entrySet()) out.put(e.getKey(), e.getValue().get());
+        } catch (InterruptedException e) { throw new InterruptedIOException(); }
+        catch (ExecutionException e) { Throwable t = e.getCause(); if (t instanceof RuntimeException) throw (RuntimeException) t; if (t instanceof Error) throw (Error) t; throw t instanceof IOException ? (IOException) t : new IOException(t); }
+        finally { pool.shutdownNow(); }
+        return out;
+    }
+    private Map<String, byte[]> rewritten;
+    Map<String, byte[]> rewrite() throws IOException {
+        if (rewritten != null) return rewritten; long t = System.nanoTime(); final Remapper names = names();
+        Map<String, byte[]> done = each(classes, new Work<byte[]>() { public byte[] of(String n, byte[] code) {
+            ClassReader r = new ClassReader(code); ClassWriter w = new ClassWriter(0); r.accept(new RemappingClassAdapter(new Homing(w), names), ClassReader.EXPAND_FRAMES); return w.toByteArray(); } });
+        Map<String, byte[]> out = new LinkedHashMap<String, byte[]>(); for (Map.Entry<String, byte[]> e : done.entrySet()) out.put(names.map(e.getKey().substring(0, e.getKey().length() - 6)) + ".class", e.getValue());
+        rewriteMs = (System.nanoTime() - t) / 1e6; return rewritten = out;
     }
     /** Android would run any further .dex file in the JAR as it is, so code of that kind is never passed on. */
     static boolean data(String n) { String l = n.toLowerCase(Locale.ROOT); return !l.startsWith("meta-inf/") && !l.endsWith(".dex") && !l.startsWith("lib/"); }
@@ -116,11 +127,9 @@ final class Converter {
     }
     byte[] toDex() throws IOException {
         Map<String, byte[]> in = rewrite(); long t = System.nanoTime();
-        DexOptions o = new DexOptions(); o.minSdkVersion = 23; DexFile d = new DexFile(o); CfOptions cf = new CfOptions(); DxContext c = new DxContext();
-        for (Map.Entry<String, byte[]> e : in.entrySet()) {
-            DirectClassFile f = new DirectClassFile(e.getValue(), e.getKey(), true); f.setAttributeFactory(StdAttributeFactory.THE_ONE); f.getMagic();
-            d.add(CfTranslator.translate(c, f, e.getValue(), cf, o, d));
-        }
+        final DexOptions o = new DexOptions(); o.minSdkVersion = 23; final DexFile d = new DexFile(o); final CfOptions cf = new CfOptions(); final DxContext c = new DxContext();
+        for (ClassDefItem x : each(in, new Work<ClassDefItem>() { public ClassDefItem of(String n, byte[] code) {
+            DirectClassFile f = new DirectClassFile(code, n, true); f.setAttributeFactory(StdAttributeFactory.THE_ONE); f.getMagic(); return CfTranslator.translate(c, f, code, cf, o, d); } }).values()) d.add(x);
         byte[] x = d.toDex(null, false); dexMs = (System.nanoTime() - t) / 1e6; return x;
     }
 }

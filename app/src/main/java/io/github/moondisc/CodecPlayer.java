@@ -142,9 +142,17 @@ final class CodecPlayer implements DiscCore.Video, DiscCore.Eyes, SurfaceHolder.
         /** Out of pictures because the disc is slow, not because the clip has none. */
         synchronized boolean starving() { long s = since; return !last && ready.isEmpty() && s != 0 && System.nanoTime() - s > 100000000L; }
         /** Enough collected to go on after starving. */
-        synchronized boolean ample() { return last || ready.size() > 1 && (ready.peekLast().us - ready.peek().us > goal || bytes > room * 3 / 4); } synchronized Pic poll() { Pic p = ready.poll(); if (p != null) { bytes -= p.n; notifyAll(); } return p; } synchronized void free(Pic p) { if (spare.size() < 24 && !p.end) spare.add(p); }
+        synchronized boolean ample() { return last || ready.size() > 1 && (ready.peekLast().us - ready.peek().us > goal || bytes > room * 3 / 4); } synchronized Pic poll() { Pic p = ready.poll(); if (p != null) { bytes -= p.n; notifyAll(); } return p; } synchronized void free(Pic p) { if (!p.end) keep(p); }
+        /** Puts a picture's room aside for later ones, but never much of it. */
+        private void keep(Pic p) { spare.add(p); idle += p.d.length; while (spare.size() > 24 || idle > 4 << 20) idle -= spare.poll().d.length; } private long idle;
+        /** Moves a finished picture into room of about its own size: otherwise all of them grow to the size of the largest over time. */
+        private synchronized Pic fit(Pic p) {
+            Pic to = null; for (Pic s : spare) if (s.d.length >= p.n && s.d.length <= p.n * 3L / 2 + 65536 && (to == null || s.d.length < to.d.length)) to = s;
+            if (to != null) { spare.remove(to); idle -= to.d.length; } else { to = new Pic(); to.d = new byte[p.n + 16383 & ~16383]; }
+            System.arraycopy(p.d, 0, to.d, 0, p.n); to.n = p.n; to.us = p.us; to.end = false; p.n = 0; return to;
+        }
         synchronized Pic waitFirst() { dry = System.nanoTime(); long end = SystemClock.uptimeMillis() + 5000; while (alive && ready.isEmpty() && problem == null && SystemClock.uptimeMillis() < end) { if (since != 0 && System.nanoTime() - since > 100000000L) end = SystemClock.uptimeMillis() + 5000; /* a slow disc is no reason to give up, only one without pictures */ synchronized (lock) { if (j.id != serial) { dry = 0; return null; } } try { wait(50); } catch (InterruptedException e) { return null; } } dry = 0; Pic p = ready.peek(); return p == null || p.end ? null : p; }
-        private synchronized Pic blank() { Pic p = spare.poll(); if (p == null) p = new Pic(); p.n = 0; p.end = false; return p; }
+        /** The picture being collected. */ private final Pic open = new Pic(); private Pic blank() { open.n = 0; open.end = false; return open; }
         private synchronized boolean give(Pic p) { boolean full = false; while (alive && ready.size() > 4 && (bytes + p.n + feed.size() > room + (12 << 20) || bytes + p.n > room || !p.end && p.us - ready.peek().us > Math.max(6000000, goal + 2000000) && ready.size() > 40)) { if (!full) { full = true; if (began != 0) { double s = (System.nanoTime() - began) / 1e9; if (taken > 4 << 20) { speed = taken * 8 / 1e6 / Math.max(.001, s); status.note(String.format(Locale.US, "buffer full: %.0f MB in %.1f s, %.0f Mbps", s, taken / 1e6, speed)); } began = 0; } } try { wait(); } catch (InterruptedException e) { return false; } } if (!alive) return false; ready.add(p); bytes += p.n; notifyAll(); return true; }
         public void run() {
             try {
@@ -154,14 +162,14 @@ final class CodecPlayer implements DiscCore.Video, DiscCore.Eyes, SurfaceHolder.
                     for (int i = 0; i < got / 192; i++) {
                         int o = i * 192 + 4, id = (b[o + 1] & 31) << 8 | b[o + 2] & 255; if (id != pid) { if (tones.contains(id)) { feed.add(b, i * 192, top); if (j.dvd != null && id == j.audio) j.dvd.sound(b, o, load(b, o)); } else if (j.dvd != null) { if (id == DvdClip.NAV || id >= DvdClip.SUB && id < DvdClip.SUB + 32) j.dvd.overlay.packet(id, b, o, load(b, o)); } else if (pg.contains(id)) subs.packet(id, at + i, b, o, load(b, o)); continue; } int q = o + load(b, o), end = o + 188;
                         if ((b[o + 1] & 0x40) != 0) {
-                            if (p != null) { if (lead && key != Long.MIN_VALUE && p.us < key) { p.n = 0; synchronized (this) { spare.add(p); } } else { if (key == Long.MIN_VALUE) key = p.us; else lead = false; if (eye != null) eye.add(p, raw); if (!give(p)) return; } p = null; }
+                            if (p != null) { if (lead && key != Long.MIN_VALUE && p.us < key) p.n = 0; else { if (key == Long.MIN_VALUE) key = p.us; else lead = false; if (eye != null) eye.add(p, raw); if (!give(fit(p))) return; } p = null; }
                             if (q > end - 9 || b[q] != 0 || b[q + 1] != 0 || b[q + 2] != 1) continue; if ((b[q + 7] & 0x80) != 0 && q + 14 <= end) { long t = ((b[q + 9] >> 1 & 7L) << 30 | (b[q + 10] & 255L) << 22 | (b[q + 11] >> 1 & 127L) << 15 | (b[q + 12] & 255L) << 7 | b[q + 13] >> 1 & 127L); raw = t; us = (t - j.first * 2) * 100 / 9; } p = blank(); p.us = us; if (us > top) top = us; q += 9 + (b[q + 8] & 255);
                         }
                         if (p == null || q >= end) continue; int n = end - q; if (p.n + n > p.d.length) p.d = Arrays.copyOf(p.d, p.d.length * 2); System.arraycopy(b, q, p.d, p.n, n); p.n += n;
                     }
                     at += got / 192;
                 }
-                since = 0; last = true; feed.end(); if (p != null) { if (eye != null) eye.add(p, raw); if (!give(p)) return; } Pic e = new Pic(); e.end = true; give(e);
+                since = 0; last = true; feed.end(); if (p != null) { if (eye != null) eye.add(p, raw); if (!give(fit(p))) return; } Pic e = new Pic(); e.end = true; give(e);
             } catch (IOException e) { problem = e; synchronized (this) { notifyAll(); } } catch (RuntimeException e) { problem = new IOException(e.toString()); synchronized (this) { notifyAll(); } }
         }
         private int load(byte[] b, int o) { int c = b[o + 3] >> 4 & 3; return (c & 1) == 0 ? 188 : c == 3 ? 5 + (b[o + 4] & 255) : 4; }

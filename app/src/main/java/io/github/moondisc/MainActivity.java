@@ -7,7 +7,7 @@ import android.util.Log; import android.view.*; import android.widget.FrameLayou
 public final class MainActivity extends Activity implements MenuRenderer.Listener, VideoPlayer.Status, Ui.Host {
     private static final String TAG = "Moondisc"; private static final int LONG = 10, PICK = 1; private static final long FILM = 1200000;
     private final Handler main = new Handler(Looper.getMainLooper()); private GLSurfaceView view; private MenuRenderer renderer; private CodecPlayer video; private Subs subs; private final SoundPlayer sounds = new SoundPlayer(); private View face; private Ui ui; private Library library; private Handler work; private HandlerThread thread; private AudioManager audio;
-    private volatile Core core; private Udf disc; private Uri current; private volatile Ui.Recent recent; private volatile boolean waiting; private long waitFrom, saveAt; private int waitFrames, offered = -1; private final DiscCore.State none = new DiscCore.State();
+    private volatile Core core; private Udf disc; private Uri current; private volatile Ui.Recent recent; private volatile boolean waiting; private volatile long waitFrom; private long saveAt; private int waitFrames, offered = -1; private final DiscCore.State none = new DiscCore.State();
     private final LinkedList<String> log = new LinkedList<String>(); private String device, info = "", result, videoProblem; private boolean longDone, tv; private int downKey; private long t0;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); final android.content.res.Resources res = getResources(); final String pack = getPackageName(); L.use(new L.Words() { public String find(String key) { int id = res.getIdentifier(key, "string", pack); return id == 0 ? null : res.getString(id); } });
@@ -105,15 +105,15 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
             protected void log(String s) { note("dvd: " + s); } protected void ended() { MainActivity.this.closeDisc(); } };
         recent = library.add(u.toString(), name); video.setDisc(c.disc()); waitFrames = renderer.drawnFrames; waitFrom = SystemClock.uptimeMillis(); pending = name; core = c; waiting = true; patient(); c.start();
     }
-    private volatile String pending = "";
+    private volatile String pending = ""; /** A menu program is being converted: that can take a minute on a slow device. */ private volatile boolean converting;
     /** Converted code for these JARs, from the cache when possible. */
     private synchronized ClassLoader convert(String name, List<File> jars) throws Exception {
         long t = System.nanoTime(); MessageDigest h = MessageDigest.getInstance("SHA-256"); byte[] b = new byte[1 << 16]; for (File f : jars) { InputStream in = new FileInputStream(f); try { for (int n; (n = in.read(b)) > 0; ) h.update(b, 0, n); } finally { in.close(); } } StringBuilder id = new StringBuilder(); for (byte x : h.digest()) id.append(String.format("%02x", x));
         File dir = getCodeCacheDir(), jar = new File(dir, id.substring(0, 20) + "-v" + Converter.VERSION + ".jar");
-        if (!jar.exists()) {
-            say(name, L.t("converting"), -1); Converter c = new Converter(); for (File f : jars) { InputStream in = new FileInputStream(f); try { c.add(in); } finally { in.close(); } } Set<String> miss = Linker.missing(c.rewrite(), getClassLoader()); note("menu program: " + c.classes.size() + " classes, not found: " + miss);
+        if (!jar.exists()) try {
+            converting = true; say(name, L.t("converting"), -1); Converter c = new Converter(); for (File f : jars) { InputStream in = new FileInputStream(f); try { c.add(in); } finally { in.close(); } } Set<String> miss = Linker.missing(c.rewrite(), getClassLoader()); note("menu program: " + c.classes.size() + " classes, not found: " + miss);
             File tmp = new File(dir, "tmp.jar"); tmp.delete(); FileOutputStream o = new FileOutputStream(tmp); try { c.writeTo(o); } finally { o.close(); } tmp.setReadOnly(); if (!tmp.renameTo(jar)) throw new IOException(L.t("went_wrong", "cache")); say(name, L.t("starting_menu"), -1); // Android 14+ only loads read-only code
-        }
+        } finally { waitFrom = SystemClock.uptimeMillis(); converting = false; }
         note(String.format(Locale.US, "program loaded in %.0f ms", (System.nanoTime() - t) / 1e6)); return new DexClassLoader(jar.getPath(), dir.getPath(), null, getClassLoader());
     }
     public void failed(final Throwable t) { Log.e(TAG, "failed", t); StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w)); note(w.toString()); waiting = false; final String s = t instanceof FileNotFoundException || t instanceof SecurityException ? L.t("no_permission") : t instanceof IOException && t.getMessage() != null ? t.getMessage() : L.t("went_wrong", t); ui(new Runnable() { public void run() { ui.failed(s); } }); }
@@ -123,7 +123,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     // ---- a few times a second
     private final Runnable beat = new Runnable() { int n; boolean lastMenu; long lastDur; public void run() {
         main.postDelayed(this, 200); final Core c = core; if (c != null) { renderer.check(); if (++n % 5 == 0) view.requestRender(); DiscCore.State s = c.state(); watch(c, s);
-            if (waiting && (s.playlist >= 0 || renderer.drawnFrames != waitFrames || SystemClock.uptimeMillis() - waitFrom > 40000)) { waiting = false; ui.playing(pending); focus(); }
+            if (waiting && !converting && (s.playlist >= 0 || renderer.drawnFrames != waitFrames || SystemClock.uptimeMillis() - waitFrom > 40000)) { waiting = false; ui.playing(pending); focus(); }
             Ui.Recent r = recent; if (r != null && s.playlist >= 0 && s.playlist != offered && s.dur >= FILM) { offered = s.playlist; if (s.playlist == r.playlist && r.pos > 60000 && r.pos < s.dur - 120000 && s.pos < 60000) { ui.offer(r); saveAt = SystemClock.uptimeMillis() + 15000; } } if (r != null && SystemClock.uptimeMillis() > saveAt) { saveAt = SystemClock.uptimeMillis() + 5000; remember(false); } }
         boolean m = menuShown(); long d = c == null ? 0 : c.state().dur; if (ui.tick() | m != lastMenu | d != lastDur) { lastMenu = m; lastDur = d; face.invalidate(); } } };
     /** One for the whole life of the app: with a new one per disc, the old one was told of the loss and paused the new disc. */
