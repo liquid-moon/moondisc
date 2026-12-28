@@ -193,4 +193,5 @@
     <string name="play_folder">▶ Lire ce dossier comme un disque</string>
     <string name="comments">commentaires</string>
     <string name="lost_pictures">%1$d%% d’images perdues</string>
+    <string name="e_full">Le menu demande %1$d Mo, plus que l’espace libre</string>
 </resources>

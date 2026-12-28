@@ -319,6 +319,12 @@ class VFSCache {
      */
     protected boolean add(String vpFile, String budaFile) {
 
+        /* both names come from the disc */
+        if (("/" + budaFile + "/").indexOf("/../") >= 0 || ("/" + vpFile + "/").indexOf("/../") >= 0) {
+            logger.error("bad path in update");
+            return false;
+        }
+
         String srcPath = System.getProperty("bluray.bindingunit.root") + File.separator + budaFile;
         String dstPath = cacheRoot + vpFile;
 

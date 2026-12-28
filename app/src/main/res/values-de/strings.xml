@@ -193,4 +193,5 @@
     <string name="play_folder">▶ Diesen Ordner als Disc abspielen</string>
     <string name="comments">Kommentar</string>
     <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
+    <string name="e_full">Das Menü braucht %1$d MB, mehr als frei ist</string>
 </resources>

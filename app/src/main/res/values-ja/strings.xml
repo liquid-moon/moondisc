@@ -193,4 +193,5 @@
     <string name="play_folder">▶ このフォルダーをディスクとして再生</string>
     <string name="comments">音声解説</string>
     <string name="lost_pictures">%1$d%% のコマを表示できず</string>
+    <string name="e_full">メニューに %1$d MB 必要ですが、空き容量が足りません</string>
 </resources>

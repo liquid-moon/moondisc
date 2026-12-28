@@ -102,7 +102,7 @@ public class FontFactory {
         InputStream inStream = null;
 
         try {
-            inStream = u.openStream();
+            inStream = org.videolan.Fence.url(u).openStream();
 
             File fontFile = org.videolan.BDJLoader.addFont(inStream);
             if (fontFile == null) {

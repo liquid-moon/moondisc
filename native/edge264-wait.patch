@@ -1,0 +1,86 @@
+diff --git a/src/edge264_api.c b/src/edge264_api.c
+index 1471ce0..1c7de85 100644
+--- a/src/edge264_api.c
++++ b/src/edge264_api.c
+@@ -553,6 +553,8 @@ int edge264_get_frame(Edge264Decoder *dec, Edge264Frame *out) {
+ 		dec->last_output_poc = lowest_poc > dec->last_output_poc ? lowest_poc : dec->last_output_poc;
+ 		res = 0;
+ 	}
++	if (res == EDGE264_NOFRAME && dec->set.n_threads > 1)
++		start_stuck_task(dec);
+ 	if (dec->set.n_threads > 1)
+ 		pthread_mutex_unlock(&dec->lock);
+ 	return res;
+diff --git a/src/edge264_headers.c b/src/edge264_headers.c
+index 6ff8869..f825f10 100644
+--- a/src/edge264_headers.c
++++ b/src/edge264_headers.c
+@@ -444,6 +444,41 @@ static void recover_frame(Edge264Decoder *dec, int currPic) {
+ 
+ 
+ 
++/**
++ * When slices are missing, tasks and the application may wait for frames that
++ * nobody will finish any more. Called with the lock held; does nothing while a
++ * task runs or can start. Otherwise ends such frames, and if that is not enough
++ * the first task starts anyway.
++ */
++static void start_stuck_task(Edge264Decoder *dec) {
++	if (dec->busy_tasks != dec->pending_tasks || dec->ready_tasks)
++		return;
++	uint64_t ended = dec->to_get_frames | depended_frames(dec);
++	for (int i = 0; i < 2; i++) {
++		if (dec->au.currPic[i] >= 0)
++			ended &= ~(1ull << dec->au.currPic[i]);
++	}
++	for (unsigned p = dec->pending_tasks; p; p &= p - 1)
++		ended &= ~(1ull << dec->taskPics[__builtin_ctz(p)]);
++	for (ended &= ~ready_frames(dec); ended; ended &= ended - 1) {
++		int pic = __builtin_ctzll(ended); // recover_frame could need a parameter set that is gone
++		dec->remaining_mbs[pic] = 0;
++		dec->next_deblock_addr[pic] = INT_MAX;
++		dec->erroneous_frames |= 1ull << pic;
++	}
++	if (!dec->pending_tasks)
++		return;
++	dec->ready_tasks = ready_tasks(dec);
++	if (!dec->ready_tasks)
++		dec->ready_tasks = dec->pending_tasks & -dec->pending_tasks;
++	pthread_cond_broadcast(&dec->task_ready);
++}
++static void wait_task_complete(Edge264Decoder *dec) {
++	start_stuck_task(dec);
++	pthread_cond_wait(&dec->task_complete, &dec->lock);
++}
++
++
+ /**
+  * This function is the entry point for worker threads, where they consume
+  * tasks continuously until stopped by the parent process.
+@@ -784,7 +819,7 @@ static void end_sequence(Edge264Decoder *dec) {
+ 	dec->output_frames |= dec->to_get_frames;
+ 	// FIXME interrupt all threads then wait until they are back to wait
+ 	while (dec->busy_tasks)
+-		pthread_cond_wait(&dec->task_complete, &dec->lock);
++		wait_task_complete(dec);
+ 	memset((void *)dec + offsetof(Edge264Decoder, hH), 0, sizeof(*dec) - offsetof(Edge264Decoder, hH));
+ 	dec->poc_msb++;
+ 	dec->au.currPic[0] = dec->au.currPic[1] = dec->au.spare_frame = -1;
+@@ -1295,7 +1330,7 @@ int ADD_VARIANT(edge264_parse_slice_layer_without_partitioning)(Edge264Decoder *
+ 	
+ 	// find and reserve an empty task to fill
+ 	while (dec->busy_tasks == 0xffff)
+-		pthread_cond_wait(&dec->task_complete, &dec->lock);
++		wait_task_complete(dec);
+ 	Edge264Task *t = dec->tasks + __builtin_ctz(~dec->busy_tasks);
+ 	t->RefPicList_v[0] = t->RefPicList_v[1] = t->RefPicList_v[2] = t->RefPicList_v[3] =
+ 		(i8x16){-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+@@ -1402,7 +1437,7 @@ int ADD_VARIANT(edge264_parse_slice_layer_without_partitioning)(Edge264Decoder *
+ 		if ((avail & side) == 0 || (other && (avail & other) == 0))
+ 			return EDGE264_FULL; // exit here if we must wait for get_frame to consume and return a frame slot
+ 		while (avail = ~unavail_frames(dec) & ~depended_frames(dec), (avail & side) == 0 || (other && (avail & other) == 0))
+-			pthread_cond_wait(&dec->task_complete, &dec->lock);
++			wait_task_complete(dec);
+ 		pic = __builtin_ctzll(avail & side);
+ 		au.spare_frame = avail & other ? __builtin_ctzll(avail & other) : -1;
+ 	}

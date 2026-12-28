@@ -101,6 +101,12 @@ public class MountManager {
                     JarEntry entry = (JarEntry)entries.nextElement();
                     File out = new File(mountPoint.getMountPoint() + File.separator + entry.getName());
 
+                    /* names in the archive must not lead out of the folder */
+                    if (("/" + entry.getName().replace('\\', '/') + "/").indexOf("/../") >= 0) {
+                        logger.error("skipping bad path " + entry.getName());
+                        continue;
+                    }
+
                     if (entry.isDirectory()) {
                         if (!out.isDirectory() && !out.mkdirs()) {
                             logger.error("Error creating directory " + out.getPath());

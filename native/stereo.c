@@ -27,9 +27,10 @@ static int feed(S *s) {
 J(jint, send)(JNIEnv *e, jclass z, jlong h, jobject buf, jint len, jlong pts) {
     S *s = (S *)(intptr_t)h; if (len == 0) { edge264_end_stream(s->d); s->ended = 1; return 0; } if (len > 0) { if (s->cap < (size_t)len + 64) { free(s->b); s->cap = len * 3 / 2 + 64; if (!(s->b = malloc(s->cap))) { s->cap = 0; return -8; } } memcpy(s->b, (*e)->GetDirectBufferAddress(e, buf), len); memset(s->b + len, 0, 64); s->n = len; s->turn++; s->pts[s->turn % 256] = pts; size_t p = edge264_find_start_code(s->b, len, 0); s->at = p + 3; } return feed(s);
 }
-static uint8_t *plane(uint8_t *o, const uint8_t *s, int stride, int w, int h) { for (int y = 0; y < h; y++, s += stride, o += w) memcpy(o, s, w); return o; }
+/* A damaged film can leave one eye without a picture: that one stays black. */
+static uint8_t *plane(uint8_t *o, const uint8_t *s, int stride, int w, int h, int none) { if (!s) { memset(o, none, (size_t)w * h); return o + (size_t)w * h; } for (int y = 0; y < h; y++, s += stride, o += w) memcpy(o, s, w); return o; }
 /* 1 = a picture was put in out: Y, U, V of the first eye, then of the second; 0 = more input needed; -1 = the end. info: time stamp, width, height, 1 when both eyes are there */
 J(jint, take)(JNIEnv *e, jclass z, jlong h, jobject out, jlongArray inf) {
     S *s = (S *)(intptr_t)h; Edge264Frame f; int r = edge264_get_frame(s->d, &f); if (r) return s->ended && r == EDGE264_NOFRAME ? -1 : 0; int w = f.fmt.width & ~1, q = f.fmt.height & ~1, two = f.fmt.is_mvc && f.samples_mvc[0]; if ((*e)->GetDirectBufferCapacity(e, out) < (jlong)w * q * 3) return 0;
-    uint8_t *o = (*e)->GetDirectBufferAddress(e, out); for (int v = 0; v <= two; v++) { const uint8_t **p = v ? f.samples_mvc : f.samples; o = plane(o, p[0], f.fmt.stride_luma, w, q); o = plane(o, p[1], f.fmt.stride_chroma, w / 2, q / 2); o = plane(o, p[2], f.fmt.stride_chroma, w / 2, q / 2); } uintptr_t i = (uintptr_t)f.frame_ref; jlong x[4] = {i ? s->pts[i - 1] : -1, w, q, two}; (*e)->SetLongArrayRegion(e, inf, 0, 4, x); return 1;
+    uint8_t *o = (*e)->GetDirectBufferAddress(e, out); for (int v = 0; v <= two; v++) { const uint8_t **p = v ? f.samples_mvc : f.samples; o = plane(o, p[0], f.fmt.stride_luma, w, q, 16); o = plane(o, p[1], f.fmt.stride_chroma, w / 2, q / 2, 128); o = plane(o, p[2], f.fmt.stride_chroma, w / 2, q / 2, 128); } uintptr_t i = (uintptr_t)f.frame_ref; jlong x[4] = {i ? s->pts[i - 1] : -1, w, q, two}; (*e)->SetLongArrayRegion(e, inf, 0, 4, x); return 1;
 }

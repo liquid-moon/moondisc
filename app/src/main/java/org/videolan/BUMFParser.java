@@ -51,7 +51,7 @@ public class BUMFParser extends DefaultHandler {
 
         FileInputStream stream = null;
         try {
-            stream = new FileInputStream(manifestFile);
+            stream = new FileInputStream(Fence.open(manifestFile));
             SAXParser parser = SAXParserFactory.newInstance().newSAXParser();
             parser.parse(stream, this);
         } catch (Exception e) {
@@ -72,6 +72,11 @@ public class BUMFParser extends DefaultHandler {
     /*
      *
      */
+
+    /* never load anything that the file points to */
+    public org.xml.sax.InputSource resolveEntity(String publicId, String systemId) {
+        return new org.xml.sax.InputSource(new java.io.StringReader(""));
+    }
 
     public void startElement (String uri, String localName, String qName, Attributes attributes)
         throws SAXException {

@@ -1,5 +1,14 @@
 # Changes
 
+## 0.11.0
+
+Security. Earlier versions should only be used with discs you made or know.
+
+- Menu programs (BD-J) from a disc can no longer reach files outside the disc's own folders, the player itself, other programs, native code, name servers or the network. Before, a hostile image could do everything the app may do
+- Network drives: answers without a valid signature or encryption are refused once you have signed in, and a server that lets you in as a guest although you gave a password is refused
+- Damaged or hostile images can no longer write outside their folder, fill the storage or keep the player busy forever
+- FFmpeg 7.1.6; the 3D decoder no longer hangs on damaged films
+
 ## 0.10.2
 
 - Asks the screen for the film's own picture rate (Android 11 and later)

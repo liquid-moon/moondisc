@@ -14,10 +14,10 @@ class Udf implements Closeable {
         disk = d;
         byte[] a = raw(256L * S, S); if (u16(a, 0) != 2) throw new IOException(L.t("e_not_udf"));
         int len = i32(a, 16) / S, at = i32(a, 20); byte[] lvd = null;
-        for (int i = 0; i < len; i++) { byte[] b = raw((at + (long) i) * S, S); int t = u16(b, 0); if (t == 5) partStart = i32(b, 188) & 0xFFFFFFFFL; else if (t == 6) lvd = b; else if (t == 8) break; }
+        for (int i = 0; i < Math.min(len, 1024); i++) { byte[] b = raw((at + (long) i) * S, S); int t = u16(b, 0); if (t == 5) partStart = i32(b, 188) & 0xFFFFFFFFL; else if (t == 6) lvd = b; else if (t == 8) break; }
         if (lvd == null) throw new IOException(L.t("e_udf", "no volume")); label = dstring(lvd, 84, 128);
         int maps = i32(lvd, 268), p = 440, metaFile = -1;
-        for (int i = 0; i < maps; i++) { if (lvd[p] == 2 && new String(lvd, p + 5, 23, "US-ASCII").startsWith("*UDF Metadata")) { metaMap = i; metaFile = i32(lvd, p + 40); } p += lvd[p + 1] & 255; }
+        for (int i = 0; i < maps && p + 44 <= S && lvd[p + 1] != 0; i++) { if (lvd[p] == 2 && new String(lvd, p + 5, 23, "US-ASCII").startsWith("*UDF Metadata")) { metaMap = i; metaFile = i32(lvd, p + 40); } p += lvd[p + 1] & 255; }
         if (metaFile >= 0) { int m = metaMap; metaMap = -1; meta = new Node("metadata", false); meta.icbBlock = metaFile; load(meta); metaMap = m; }
         byte[] fsd = block(i32(lvd, 252), u16(lvd, 256)); if (u16(fsd, 0) != 256) throw new IOException(L.t("e_udf", "folders"));
         root = new Node("", true); root.icbBlock = i32(fsd, 404); root.icbPart = u16(fsd, 408); load(root);
@@ -38,10 +38,10 @@ class Udf implements Closeable {
         byte[] b = block(n.icbBlock, n.icbPart); int tag = u16(b, 0); if (tag != 261 && tag != 266) throw new IOException(L.t("e_udf", n.name));
         n.size = i64(b, 56); int type = u16(b, 34) & 7, head = tag == 261 ? 176 : 216, ea = i32(b, head - 8), ad = i32(b, head - 4), o = head + ea;
         if (type == 3) { n.inline = Arrays.copyOfRange(b, o, o + (int) n.size); n.pos = n.len = new long[0]; return; }
-        List<long[]> x = new ArrayList<long[]>(); int step = type == 1 ? 16 : 8, end = o + ad;
+        List<long[]> x = new ArrayList<long[]>(); int step = type == 1 ? 16 : 8, end = o + ad, more = 0;
         while (o + step <= end) {
             int l = i32(b, o), kind = l >>> 30; l &= 0x3FFFFFFF; if (l == 0) break; int lb = i32(b, o + 4), part = type == 1 ? u16(b, o + 8) : n.icbPart; o += step;
-            if (kind == 3) { b = block(lb, part); o = 24; end = 24 + i32(b, 20); } else x.add(new long[]{kind == 0 ? where(lb, part) : -1, l});
+            if (kind == 3) { if (++more > 10000) throw new IOException(L.t("e_udf", n.name)); b = block(lb, part); o = 24; end = 24 + i32(b, 20); } else x.add(new long[]{kind == 0 ? where(lb, part) : -1, l});
         }
         n.pos = new long[x.size()]; n.len = new long[x.size()]; for (int i = 0; i < x.size(); i++) { n.pos[i] = x.get(i)[0]; n.len[i] = x.get(i)[1]; }
     }
@@ -54,7 +54,7 @@ class Udf implements Closeable {
     /** A few bytes, without reading ahead of them. */
     void peek(Node f, long at, byte[] b) throws IOException { long p = at; for (int i = 0; i < f.pos.length; i++) { if (p >= f.len[i]) { p -= f.len[i]; continue; } if (f.pos[i] >= 0 && p + b.length <= f.len[i]) { disk.peek(f.pos[i] + p, b); return; } break; } read(f, at, b, 0, b.length); }
     synchronized Map<String, Node> list(Node d) throws IOException {
-        if (d.kids != null) return d.kids; if (d.pos == null) load(d); byte[] b = new byte[(int) d.size]; if (read(d, 0, b, 0, b.length) != b.length) throw new EOFException(d.name); Map<String, Node> m = new TreeMap<String, Node>();
+        if (d.kids != null) return d.kids; if (d.pos == null) load(d); if (d.size < 0 || d.size > 16 << 20) throw new IOException(L.t("e_udf", d.name)); byte[] b = new byte[(int) d.size]; if (read(d, 0, b, 0, b.length) != b.length) throw new EOFException(d.name); Map<String, Node> m = new TreeMap<String, Node>();
         for (int o = 0; o + 38 <= b.length && u16(b, o) == 257; ) { int flags = b[o + 18], nl = b[o + 19] & 255, iu = u16(b, o + 36); if ((flags & 12) == 0) { Node k = new Node(text(b, o + 38 + iu, nl), (flags & 2) != 0); k.icbBlock = i32(b, o + 24); k.icbPart = u16(b, o + 28); m.put(k.name.toUpperCase(Locale.ROOT), k); } o += 38 + iu + nl + 3 & ~3; }
         return d.kids = m;
     }
@@ -66,6 +66,6 @@ class Udf implements Closeable {
     /** The usual name for a short one. */
     static String full(String n) { String u = n.toUpperCase(Locale.ROOT); if (u.equals("INDEX.BDM")) return "index.bdmv"; if (u.equals("MOVIEOBJ.BDM")) return "MovieObject.bdmv"; if (u.equals("SOUND.BDM")) return "sound.bdmv"; if (u.endsWith(".MPL")) return n.substring(0, n.length() - 4) + ".mpls"; if (u.endsWith(".CPI")) return n.substring(0, n.length() - 4) + ".clpi"; return n; }
     private synchronized Node look(String path) throws IOException { Node n = top(); for (String s : path.split("/")) if (s.length() > 0) { if (!n.dir) return null; n = list(n).get(s.toUpperCase(Locale.ROOT)); if (n == null) return null; } ready(n); return n; }
-    byte[] bytes(String path) throws IOException { Node n = find(path); if (n == null) throw new FileNotFoundException(L.t("e_missing", path)); byte[] b = new byte[(int) n.size]; if (b.length > 0 && read(n, 0, b, 0, b.length) != b.length) throw new EOFException(path); return b; }
+    byte[] bytes(String path) throws IOException { Node n = find(path); if (n == null) throw new FileNotFoundException(L.t("e_missing", path)); if (n.size < 0 || n.size > 1 << 28) throw new IOException(L.t("e_udf", path)); byte[] b = new byte[(int) n.size]; if (b.length > 0 && read(n, 0, b, 0, b.length) != b.length) throw new EOFException(path); return b; }
     public void close() throws IOException { disk.close(); }
 }

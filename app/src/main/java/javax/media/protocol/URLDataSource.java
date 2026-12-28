@@ -42,7 +42,7 @@ public class URLDataSource extends PullDataSource {
     }
 
     public void connect() throws IOException {
-        conn = getLocator().getURL().openConnection();
+        conn = org.videolan.Fence.url(getLocator().getURL()).openConnection();
         conn.connect();
         connected = true;
         String str = conn.getContentType();

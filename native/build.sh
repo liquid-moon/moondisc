@@ -7,12 +7,13 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); work=${1:-$here/build}; shift || true; list=${*:-arm64 arm32 x86_64 x86}
 mkdir -p "$work"; work=$(cd "$work" && pwd); cd "$work"
-FFMPEG=b08d7969c550a804a59511c7b83f2dd8cc0499b8     # tag n7.1
+FFMPEG=bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee     # tag n7.1.6
 EDGE264=9a9c72eabdd942f5a58df7f5230c3e4b89f21644
 jni=${JAVA_HOME:?set JAVA_HOME to a JDK}/include
-fetch() { [ -f "$1/.ready" ] && return; mkdir -p "$1"; git -C "$1" init -q; git -C "$1" fetch -q --depth 1 "$2" "$3"; git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD; touch "$1/.ready"; }
+fetch() { [ "$(cat "$1/.ready" 2>/dev/null)" = "$3" ] && return; rm -rf "$1"; mkdir -p "$1"; git -C "$1" init -q; git -C "$1" fetch -q --depth 1 "$2" "$3"; git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD; echo "$3" > "$1/.ready"; }
 fetch ffmpeg https://github.com/FFmpeg/FFmpeg $FFMPEG
 fetch edge264 https://github.com/tvlabs/edge264 $EDGE264
+[ -f edge264/.patched ] || { git -C edge264 apply "$here/edge264-wait.patch"; touch edge264/.patched; }   # no endless waiting on damaged films
 for t in cc ar ranlib; do printf '#!/bin/sh\nexec python3 -m ziglang %s "$@"\n' $t > z$t; chmod +x z$t; done
 : > empty.zig; : > empty.c
 
