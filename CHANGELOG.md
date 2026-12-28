@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.16
+
+- Menus that open their files with a folder and a name given apart start now; before, some discs stayed black. Each disc converts its menu once more after this update
+
 ## 0.13.15
 
 - One button to open a disc on this device instead of two that looked alike. On phones, folders with `BDMV` or `VIDEO_TS` are opened from the settings page

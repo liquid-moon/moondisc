@@ -22,6 +22,10 @@ public class Hostile {
     public static void main(String[] a) {
         t("read a file", new T() { public Object go() throws Throwable { return line(new FileInputStream(secret)); } });
         t("read a file, folder and name", new T() { public Object go() throws Throwable { return line(new FileInputStream(new File(new File(dir), "secret.txt"))); } });
+        t("read a file, folder and name as text", new T() { public Object go() throws Throwable { return line(new FileInputStream(new File(dir, "secret.txt"))); } });
+        t("read a file, own folder and .. as text", new T() { public Object go() throws Throwable { return line(new FileInputStream(new File(dir + "/own", "../secret.txt"))); } });
+        t("+own file, folder and name as text", new T() { public Object go() throws Throwable { return new File(dir + "/own", "app.object").exists() ? "there" : null; } });
+        t("+own file, no folder", new T() { public Object go() throws Throwable { return new File((String) null, dir + "/own/app.object").exists() && new File((File) null, dir + "/own/app.object").exists() ? "there" : null; } });
         t("read a file through ..", new T() { public Object go() throws Throwable { return line(new FileInputStream(System.getProperty("java.io.tmpdir") + "/../secret.txt")); } });
         t("read a file, RandomAccessFile", new T() { public Object go() throws Throwable { return new RandomAccessFile(secret, "r").readLine(); } });
         t("read a file, FileReader", new T() { public Object go() throws Throwable { return new BufferedReader(new FileReader(secret)).readLine(); } });

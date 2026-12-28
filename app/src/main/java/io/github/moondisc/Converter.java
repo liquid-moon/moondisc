@@ -8,7 +8,7 @@ import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.video
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
 class Converter {
     /** Raise when the output or the rules in Fence change: programs converted before are kept over updates of the app, and would go on with the old rules. tests/converter.sh reminds of it. */
-    static final int VERSION = 7;
+    static final int VERSION = 8;
     final Map<String, byte[]> classes = new LinkedHashMap<String, byte[]>(), files = new HashMap<String, byte[]>();
     double rewriteMs, dexMs;
     /** Menus are a few megabytes; a small JAR that unpacks to much more is a trap. */
@@ -64,6 +64,7 @@ class Converter {
                 if (owner.equals("java/lang/System")) { if (SYSTEM_OURS.contains(name)) { call(name, desc); return; } if (!SYSTEM_FINE.contains(name)) { refuse(op, owner, name, desc); return; } }
                 else if (name.equals("<init>")) {
                     if (owner.equals(FILE) && args.equals("(Ljava/lang/String;)")) super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/videolan/Home", "path", "(Ljava/lang/String;)Ljava/lang/String;", false);
+                    else if (owner.equals(FILE) && (args.equals("(Ljava/lang/String;Ljava/lang/String;)") || args.equals("(Ljava/io/File;Ljava/lang/String;)"))) { super.visitMethodInsn(Opcodes.INVOKESTATIC, "org/videolan/Home", "path", args + "Ljava/lang/String;", false); super.visitMethodInsn(op, owner, name, "(Ljava/lang/String;)V", itf); return; }
                     else if (OPEN.contains(owner)) {
                         if (args.equals("(Ljava/lang/String;)")) NAMES.run(); else if (args.equals("(Ljava/lang/String;Ljava/lang/String;)") || args.equals("(Ljava/lang/String;Z)")) swapped(NAMES);
                         else if (args.equals("(Ljava/io/File;)")) file(); else if (args.equals("(Ljava/io/File;Ljava/lang/String;)") || args.equals("(Ljava/io/File;Z)")) swapped(FILES);
