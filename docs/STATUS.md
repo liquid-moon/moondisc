@@ -1,6 +1,6 @@
 # What has been tested
 
-As of version 0.13. Everything was tested with unencrypted disc images; "PC" means automatic tests without a device.
+As of version 0.14. Everything was tested with unencrypted disc images; "PC" means automatic tests without a device.
 
 | | Result |
 |---|---|
@@ -11,11 +11,11 @@ As of version 0.13. Everything was tested with unencrypted disc images; "PC" mea
 | MPEG-2 on Blu-ray with the built-in decoder | PC only, 0.13.26: clips of 11 discs, 480i, 1080i and 1080p, decoded with the right number of pictures and in order. 480i seen on the GV50; 1080 not yet seen on a device without a decoder of its own. |
 | Bad networks | Cuts, long silence, very slow and very late answers: PC only |
 | Hostile discs and network drives | PC only, see SECURITY.md |
-| DVD | A home-made one, PC only |
+| DVD | A home-made one on the PC, an unencrypted NTSC disc in a USB drive on the GV50. Its menu with a remote control: not yet |
 | Sound | Decoders checked on a PC. Surround sound over HDMI has not been tried. |
 | A whole film from beginning to end on a TV | Not yet |
 | 4K on a TV or box | Not yet |
-| USB disc drives | Only a simulated one |
+| USB disc drives | One DVD drive on the GV50. Blu-ray drives: not yet |
 | Camera discs (AVCHD) | Not yet |
 | 3D glasses and headsets | Not yet; only the pictures were checked |
 | Kodi add-on | Installs, shows its menu entry and builds the right link on Kodi 20 for Linux. Not tried on Kodi for Android. |
