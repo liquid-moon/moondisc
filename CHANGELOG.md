@@ -1,5 +1,13 @@
 # Changes
 
+## 0.13.21
+
+- 3D: the last picture of a clip no longer has a grey second eye; seen on still notices in front of the film
+
+## 0.13.20
+
+- The log shows band, signal and speed of the Wi-Fi when a disc is opened and when the connection fails
+
 ## 0.13.19
 
 - A menu that repeats one short clip no longer counts as a film: staying in it overwrote where you were in the film

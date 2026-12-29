@@ -20,9 +20,11 @@ final class Eye {
             if (cur != null && q < end) { int n = end - q; if (cur.n + n > CodecPlayer.MOST) { cur = null; n = 0; } if (cur != null) { if (cur.n + n > cur.d.length) cur.d = Arrays.copyOf(cur.d, cur.d.length * 2); System.arraycopy(b, q, cur.d, cur.n, n); cur.n += n; } } if (done != null) return done;
         } return null;
     }
+    /** The length without a closing "end of sequence" or "end of stream": before the second eye's part it would close the picture too early, and an extra one without a second eye followed. */
+    static int open(byte[] d, int n) { for (int i = n - 1; i >= 3 && i > n - 16; i--) { int t = d[i] & 31; if (d[i - 1] == 1 && d[i - 2] == 0 && d[i - 3] == 0 && (t == 10 || t == 11)) { n = i - 3; while (n > 0 && d[n - 1] == 0) n--; i = n; } } return n; }
     /** Appends the second eye's part of the picture with this time stamp; false when the clip has none. */
     boolean add(CodecPlayer.Pic p, long pts) throws IOException {
-        int far = found ? 24 : 1500; for (int k = 0; k < far; k++) { Unit hit = null; for (Unit u : next) if (u.pts == pts) { hit = u; break; } if (hit != null) { while (next.peek() != hit) spare.add(next.poll()); next.poll(); if (p.n + hit.n > p.d.length) p.d = Arrays.copyOf(p.d, (p.n + hit.n) * 3 / 2); System.arraycopy(hit.d, 0, p.d, p.n, hit.n); p.n += hit.n; spare.add(hit); found = true; return true; } if (!found && next.size() > 16) spare.add(next.poll()); Unit u = read(); if (u == null) break; next.add(u); }
+        int far = found ? 24 : 1500; for (int k = 0; k < far; k++) { Unit hit = null; for (Unit u : next) if (u.pts == pts) { hit = u; break; } if (hit != null) { while (next.peek() != hit) spare.add(next.poll()); next.poll(); p.n = open(p.d, p.n); if (p.n + hit.n > p.d.length) p.d = Arrays.copyOf(p.d, (p.n + hit.n) * 3 / 2); System.arraycopy(hit.d, 0, p.d, p.n, hit.n); p.n += hit.n; spare.add(hit); found = true; return true; } if (!found && next.size() > 16) spare.add(next.poll()); Unit u = read(); if (u == null) break; next.add(u); }
         while (found && next.size() > 24) spare.add(next.poll()); missing++; return false;
     }
 }
