@@ -222,7 +222,7 @@
     <string name="help_lang">Wird verwendet, wenn die Disc diese Sprache enthält. Gilt ab der nächsten Disc.</string>
     <string name="help_subs">Manche Discs entscheiden das selbst. Gilt ab der nächsten Disc.</string>
     <string name="help_skip">Am TV: Bei kurzen Clips vor dem Menü springen OK und Rechts weiter. Ausgeschaltet geht das nur mit der Kapiteltaste.</string>
-    <string name="help_buffer">Liest bis zu 25 statt 6 Sekunden voraus und braucht mehr Speicher. Gilt ab dem nächsten Clip.</string>
+    <string name="help_buffer">Liest bis zu 25 statt 6 bis 12 Sekunden voraus und braucht mehr Speicher. Gilt ab dem nächsten Clip.</string>
     <string name="help_hdr">Automatisch zeigt HDR, wenn der Bildschirm es kann. Die andere Wahl hilft, wenn HDR-Filme zu dunkel sind.</string>
     <string name="help_three">3D braucht einen schnellen Prozessor. Ist das Gerät zu langsam, wird 2D verwendet.</string>
     <string name="help_rate">Flüssigere Bewegung auf Bildschirmen mit wechselbarer Rate. Ausschalten, wenn das Bild kurz schwarz wird.</string>

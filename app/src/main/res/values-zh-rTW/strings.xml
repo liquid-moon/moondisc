@@ -222,7 +222,7 @@
     <string name="help_lang">光碟有這個語言時就會使用。下次開片生效。</string>
     <string name="help_subs">有些光碟會自己決定要不要顯示。下次開片生效。</string>
     <string name="help_skip">電視上播放選單前的短片時，按「確認」或「右」會跳到下一段。關閉後只有「下一章」鍵會跳。</string>
-    <string name="help_buffer">預先讀取最多 25 秒（標準是 6 秒），會多用一些記憶體。下一段影片生效。</string>
+    <string name="help_buffer">預先讀取最多 25 秒（標準是 6 到 12 秒），會多用一些記憶體。下一段影片生效。</string>
     <string name="help_hdr">自動：螢幕支援就用 HDR 顯示。HDR 片看起來太暗時，可以改成轉一般畫面。</string>
     <string name="help_three">3D 很吃處理器，裝置跑不動時會自動改用 2D。</string>
     <string name="help_rate">螢幕能切換更新率時，動作會更順。如果切換時會黑一下，可以關閉。下一段影片生效。</string>

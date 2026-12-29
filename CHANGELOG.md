@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.19
+
+- A menu that repeats one short clip no longer counts as a film: staying in it overwrote where you were in the film
+- Devices with enough memory read 12 seconds ahead, not 6
+
 ## 0.13.18
 
 - A network connection that gets stuck is replaced after 3 seconds, not 12; a sleeping drive still gets its time

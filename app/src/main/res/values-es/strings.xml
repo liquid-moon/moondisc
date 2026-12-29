@@ -222,7 +222,7 @@
     <string name="help_lang">Se usa si el disco incluye este idioma. Se aplica desde el próximo disco.</string>
     <string name="help_subs">Algunos discos lo deciden por sí mismos. Se aplica desde el próximo disco.</string>
     <string name="help_skip">En la TV: durante los clips previos al menú, OK y derecha pasan al siguiente. Si está desactivado, solo la tecla de capítulo siguiente.</string>
-    <string name="help_buffer">Lee hasta 25 segundos por adelantado en lugar de 6 y usa más memoria. Se aplica desde el próximo clip.</string>
+    <string name="help_buffer">Lee hasta 25 segundos por adelantado en lugar de 6 a 12 y usa más memoria. Se aplica desde el próximo clip.</string>
     <string name="help_hdr">Automático muestra HDR si la pantalla puede. Elija la otra opción si las películas HDR se ven oscuras.</string>
     <string name="help_three">El 3D necesita un procesador rápido. Si el dispositivo es lento, se usa 2D.</string>
     <string name="help_rate">Movimiento más fluido en pantallas que cambian de frecuencia. Desactívelo si la pantalla se queda en negro un momento.</string>

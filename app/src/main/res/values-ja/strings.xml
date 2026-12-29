@@ -222,7 +222,7 @@
     <string name="help_lang">ディスクにこの言語がある場合に使います。次に開くディスクから有効です。</string>
     <string name="help_subs">ディスク側で決める場合もあります。次に開くディスクから有効です。</string>
     <string name="help_skip">テレビ：メニュー前の短い映像で「OK」か「右」を押すと次へ進みます。オフにすると「次のチャプター」だけが有効です。</string>
-    <string name="help_buffer">6 秒ではなく最大 25 秒先まで読み込み、メモリを多く使います。次の映像から有効です。</string>
+    <string name="help_buffer">6～12 秒ではなく最大 25 秒先まで読み込み、メモリを多く使います。次の映像から有効です。</string>
     <string name="help_hdr">自動：対応画面では HDR で表示します。HDR 映像が暗すぎるときは、もう一方を選んでください。</string>
     <string name="help_three">3D には高速なプロセッサーが必要です。間に合わないときは 2D になります。</string>
     <string name="help_rate">レートを変えられる画面では動きが滑らかになります。切り替え時に一瞬黒くなる場合はオフにしてください。</string>

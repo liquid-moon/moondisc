@@ -222,7 +222,7 @@
     <string name="help_lang">디스크에 이 언어가 있으면 사용합니다. 다음 디스크부터 적용됩니다.</string>
     <string name="help_subs">디스크가 스스로 정하는 경우도 있습니다. 다음 디스크부터 적용됩니다.</string>
     <string name="help_skip">TV: 메뉴 전 짧은 영상에서 확인이나 오른쪽을 누르면 다음으로 넘어갑니다. 끄면 다음 챕터 키만 작동합니다.</string>
-    <string name="help_buffer">6초 대신 최대 25초를 미리 읽으며 메모리를 더 사용합니다. 다음 영상부터 적용됩니다.</string>
+    <string name="help_buffer">6~12초 대신 최대 25초를 미리 읽으며 메모리를 더 사용합니다. 다음 영상부터 적용됩니다.</string>
     <string name="help_hdr">자동: 화면이 지원하면 HDR로 표시합니다. HDR 영상이 너무 어두우면 다른 쪽을 선택하세요.</string>
     <string name="help_three">3D에는 빠른 프로세서가 필요합니다. 너무 느리면 2D로 바뀝니다.</string>
     <string name="help_rate">주사율을 바꿀 수 있는 화면에서 더 부드럽습니다. 전환할 때 잠깐 검게 되면 끄세요.</string>

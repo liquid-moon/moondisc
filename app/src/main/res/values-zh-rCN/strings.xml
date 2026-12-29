@@ -222,7 +222,7 @@
     <string name="help_lang">光盘有该语言时就会使用。下次开片生效。</string>
     <string name="help_subs">有些光盘会自行决定是否显示。下次开片生效。</string>
     <string name="help_skip">电视上播放菜单前的短片时，按「确认」或「右」会跳到下一段。关闭后只有「下一章」键会跳。</string>
-    <string name="help_buffer">预先读取最多 25 秒（标准是 6 秒），会多占用一些内存。下一段影片生效。</string>
+    <string name="help_buffer">预先读取最多 25 秒（标准是 6 到 12 秒），会多占用一些内存。下一段影片生效。</string>
     <string name="help_hdr">自动：屏幕支持就用 HDR 显示。HDR 片看起来太暗时，可以改为转普通画面。</string>
     <string name="help_three">3D 很吃处理器，设备跑不动时会自动改用 2D。</string>
     <string name="help_rate">屏幕能切换刷新率时，动作会更流畅。如果切换时会黑屏一下，可以关闭。下一段影片生效。</string>

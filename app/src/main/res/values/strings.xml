@@ -224,7 +224,7 @@
     <string name="help_lang">Used when the disc has this language. Applies from the next disc.</string>
     <string name="help_subs">Some discs decide this themselves. Applies from the next disc.</string>
     <string name="help_skip">On TV: during short clips before the menu, OK and right jump to the next one. When off, only the next chapter key does.</string>
-    <string name="help_buffer">Reads up to 25 seconds ahead instead of 6 and uses more memory. Applies from the next clip.</string>
+    <string name="help_buffer">Reads up to 25 seconds ahead instead of 6 to 12 and uses more memory. Applies from the next clip.</string>
     <string name="help_hdr">Automatic shows HDR when the screen can. Choose the other if HDR films look too dark.</string>
     <string name="help_three">3D needs a fast processor. If the device is too slow, 2D is used.</string>
     <string name="help_rate">Smoother motion on screens that can change their rate. Switch off if the screen goes black for a moment.</string>

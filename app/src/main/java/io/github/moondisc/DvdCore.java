@@ -339,7 +339,7 @@ class DvdCore extends Core {
     DiscCore.State state() { return seen; }
     private DiscCore.State look() {
         DiscCore.State s = new DiscCore.State(); if (idle || chain == null || clip == null) return s;
-        s.title = vm.s[4]; s.playlist = domain == FILM ? vm.s[4] : 1000 + chainNo; s.pos = pos; s.dur = starts[chain.cells.length]; s.playing = playing && !holding;
+        s.title = vm.s[4]; s.playlist = domain == FILM ? vm.s[4] : 1000 + chainNo; s.pos = pos; s.dur = starts[chain.cells.length]; s.once = domain == FILM ? s.dur : 0; s.playing = playing && !holding;
         if (domain != FILM) return s;
         s.chapters = new long[chain.programs.length]; for (int i = 0; i < s.chapters.length; i++) { int c = chain.programs[i]; s.chapters[i] = c >= 1 && c <= chain.cells.length ? starts[c - 1] : 0; }
         Ifo.Looks k = looks(); List<String> a = new ArrayList<String>(), t = new ArrayList<String>();

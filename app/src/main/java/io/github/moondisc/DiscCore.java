@@ -31,9 +31,9 @@ abstract class DiscCore extends Core implements Libbluray.Host {
     private int byLanguage(StreamInfo[] s, int code) { for (int i = 0; i < s.length; i++) if (s[i] != null && s[i].getLang() != null && s[i].getLang().length() == 3 && code(s[i].getLang()) == code) return i + 1; return 1; }
     private void defaults() { StreamInfo[][] s = list.items[item].streams; if (autoAudio && s[1].length > 0) psr[1] = byLanguage(s[1], psr[16]); if (autoSub && s[2].length > 0) psr[2] = psr[2] & ~0xfff | byLanguage(s[2], psr[17]); }
     /** What the player's own controls show. Times in ms. */
-    static final class State { int playlist = -1, title, audioNow, subNow; long pos, dur; boolean playing; long[] chapters = new long[0]; String[] audio = new String[0], subs = new String[0]; }
+    static final class State { int playlist = -1, title, audioNow, subNow; long pos, dur; /** Length without repeats: a menu can be one short clip, listed hundreds of times. */ long once; boolean playing; long[] chapters = new long[0]; String[] audio = new String[0], subs = new String[0]; }
     synchronized State state() {
-        State s = new State(); s.title = psr[4]; if (list == null) return s; s.playlist = list.id; s.pos = pos / 45; s.dur = list.duration / 45; s.playing = playing; s.chapters = new long[list.chapters.size()]; for (int i = 0; i < s.chapters.length; i++) s.chapters[i] = list.mark[list.chapters.get(i)] / 45;
+        State s = new State(); s.title = psr[4]; if (list == null) return s; s.playlist = list.id; s.pos = pos / 45; s.dur = list.duration / 45; s.once = list.once() / 45; s.playing = playing; s.chapters = new long[list.chapters.size()]; for (int i = 0; i < s.chapters.length; i++) s.chapters[i] = list.mark[list.chapters.get(i)] / 45;
         StreamInfo[][] t = list.items[item].streams; s.audio = new String[t[1].length]; for (int i = 0; i < s.audio.length; i++) s.audio[i] = language(t[1][i].getLang()) + "   " + audioName(t[1][i].getCodingTypeValue()) + channels(t[1][i].getFormat()); s.subs = new String[t[2].length]; for (int i = 0; i < s.subs.length; i++) s.subs[i] = language(t[2][i].getLang());
         s.audioNow = s.audio.length == 0 ? 0 : psr[1] >= 1 && psr[1] <= s.audio.length ? psr[1] : 1; int n = psr[2] & 0xfff; s.subNow = psr[2] < 0 && n <= s.subs.length ? n : 0; return s;
     }
