@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.26
+
+- Blu-ray films, extras and menu backgrounds in MPEG-2 play on devices without a decoder for it, as most phones; interlaced pictures are put together and 4:3 is shown as 4:3
+- Slide shows with more than five seconds between the pictures no longer rush through
+
 ## 0.13.25
 
 - VC-1 on Samsung phones: the built-in decoder is used, because the one of the phone left blocks standing where films fade
