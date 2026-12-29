@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.24
+
+- After a 3D disc the home page is whole at once, not split for a moment
+
 ## 0.13.23
 
 - Network drives with the old SMB 2.0, as in many routers: up to 3.6 times faster on Wi-Fi, because far more is asked for at once
