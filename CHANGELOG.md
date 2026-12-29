@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.23
+
+- Network drives with the old SMB 2.0, as in many routers: up to 3.6 times faster on Wi-Fi, because far more is asked for at once
+- Closing a disc no longer says that it cannot be read
+
 ## 0.13.22
 
 - 3D discs from a network drive: parts fetched ahead were thrown away before use and fetched again, up to 1.5 times the data on phones and far more on devices with little memory. Each part is fetched once now

@@ -23,6 +23,7 @@ final class Smb implements Closeable {
         boolean ok = false; try { start(user, pass); ok = true; } catch (GeneralSecurityException e) { throw new IOException(e); } catch (RuntimeException e) { throw new IOException(L.t("e_data"), e); /* nonsense from the other side */ } finally { if (!ok) close(); }
     }
     private static void thread(String n, Runnable r) { Thread t = new Thread(r, n); t.setDaemon(true); t.setPriority(Thread.NORM_PRIORITY + 1); t.start(); }
+    /** Whether the drive allows more requests now without waiting. */ boolean spare() { synchronized (open) { return credits > (big ? 8 : 1); } }
     boolean alive() { return !dead; } int readSize() { return Math.min(maxRead, big ? 1 << 20 : 65536); } String about() { return "SMB " + (dialect >> 8) + "." + (dialect >> 4 & 15) + ((dialect & 15) != 0 ? "." + (dialect & 15) : "") + (encrypt ? " encrypted" : sign ? " signed" : ""); }
     public void close() { fail(new IOException(L.t("e_closed"))); }
     private void fail(IOException e) { List<Call> l; synchronized (open) { if (dead) return; dead = true; why = e; l = new ArrayList<Call>(open.values()); open.clear(); open.notifyAll(); } out.add(new byte[0]); try { channel.close(); } catch (IOException ignored) { } for (Call c : l) { c.bad = new IOException(L.t("e_dropped"), e); c.done.countDown(); } }

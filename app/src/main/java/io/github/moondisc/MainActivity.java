@@ -49,7 +49,8 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     /** Ends waiting for a drive that does not answer, so that closing never takes long. */
     /** While a film runs it is worth waiting for a router that starts again. */
     private void patient() { Disk.Remote.Connector l = line; if (l != null) l.patience = 600000; }
-    private void hangUp() { final Disk.Remote.Connector l = line; line = null; away = false; if (l != null) new Thread(new Runnable() { public void run() { l.shut(); } }, "hang-up").start(); }
+    /** The disc is being closed on purpose: that reading fails now is nothing to report. */ private volatile boolean leaving;
+    private void hangUp() { leaving = true; final Disk.Remote.Connector l = line; line = null; away = false; if (l != null) new Thread(new Runnable() { public void run() { l.shut(); } }, "hang-up").start(); }
     /** Keeps the Wi-Fi from saving power while a film comes over it. */
     /** Band, signal and speed of the Wi-Fi now, without its name; empty when there is none. */
     @SuppressWarnings("deprecation") private String signal() { try { android.net.wifi.WifiInfo i = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).getConnectionInfo(); if (i == null || i.getFrequency() <= 0) return ""; return String.format(Locale.US, " (Wi-Fi %.1f GHz, %d dBm, %d Mbps%s)", i.getFrequency() / 1000.0, i.getRssi(), i.getLinkSpeed(), Build.VERSION.SDK_INT >= 29 ? ", down " + i.getRxLinkSpeedMbps() : ""); } catch (RuntimeException e) { return ""; } }
@@ -57,7 +58,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     /** What to say when the picture stands still for a reason outside. */
     public String trouble() { return away ? L.t("net_lost") : core != null && video.hungry() ? L.t("buffering") : null; }
     private void openDisc(final Uri u) { hangUp(); ui.loading("", L.t("reading_disc"), -1); work.post(new Runnable() { public void run() { try {
-        closeCore(); synchronized (log) { log.clear(); } t0 = SystemClock.uptimeMillis(); current = u; Udf fs;
+        closeCore(); leaving = false; synchronized (log) { log.clear(); } t0 = SystemClock.uptimeMillis(); current = u; Udf fs;
         if ("smb".equals(u.getScheme())) {
             final Net.Server s = net.find(u.getAuthority()); if (s == null) throw new IOException(L.t("drive_gone", u.getAuthority())); List<String> p = u.getPathSegments(); StringBuilder path = new StringBuilder(); for (int i = 1; i < p.size(); i++) path.append(i > 1 ? "\\" : "").append(p.get(i));
             Disk.Remote.Connector to = new Disk.Remote.Connector() { Smb connect() throws IOException { return Net.connect(s); } void lost(boolean now) { away = now; note(now ? "network lost, trying again" : "network is back"); changed(); } void note(String t) { MainActivity.this.note(t + signal()); } }; line = to; wifi(true);
@@ -211,7 +212,7 @@ public final class MainActivity extends Activity implements MenuRenderer.Listene
     public void live(final double menu) { ui(new Runnable() { public void run() {
         Core c = core; if (c == null || !ui.wantsInfo()) return; List<String[]> a = video.about(); String g = glow().trim(); if (g.length() > 0 && !a.isEmpty() && a.get(0)[0].equals(L.t("st_video"))) a.get(0)[1] += "   " + g; if (menu >= 1 && menuShown()) a.add(new String[]{L.t("st_menu"), CodecPlayer.rate(Math.rint(menu)) + " fps"});
         int p = load.cpu(), q = load.gpu(); if (p >= 0) a.add(new String[]{"CPU", p + "%", p > 85 ? "!" : null}); if (q >= 0) a.add(new String[]{"GPU", q + "%", q > 90 ? "!" : null}); if (videoProblem != null) a.add(new String[]{L.t("st_video"), videoProblem, "!"}); ui.info(a); } }); }
-    public void video(String p) { videoProblem = p; if (p != null) { note(p); ui.toast(p); blank(); } } public void note(String s) { log(s); } public boolean stereo() { int n = Settings.OUTPUT.now(); return n == 0 ? !TrackOut.surround(this) : n == 1; }
+    public void video(String p) { if (p != null && leaving) { note(p); return; } videoProblem = p; if (p != null) { note(p); ui.toast(p); blank(); } } public void note(String s) { log(s); } public boolean stereo() { int n = Settings.OUTPUT.now(); return n == 0 ? !TrackOut.surround(this) : n == 1; }
     public void audio(int t, boolean own) { note("sound format " + (t == 0 ? "none" : DiscCore.audioName(t)) + (own ? ", own decoder" : ", system decoder (" + AudioDecoder.problem + ")")); if (own) return; String m = t == 0x82 || t == 0x85 || t == 0x86 ? "audio/vnd.dts" : t == 0x84 ? "audio/eac3" : t == 0x81 || t == 0x83 ? "audio/ac3" : null; if (t != 0 && (m == null || !SoundPlayer.canDecode(m))) ui.toast(L.t("sound_no", DiscCore.audioName(t))); }
     @SuppressWarnings("deprecation") private void hideBars() { getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
