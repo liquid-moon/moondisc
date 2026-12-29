@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.27
+
+- Menus without Java: touching a picture that stands for a choice made with the arrow keys moves the selection towards it
+
 ## 0.13.26
 
 - Blu-ray films, extras and menu backgrounds in MPEG-2 play on devices without a decoder for it, as most phones; interlaced pictures are put together and 4:3 is shown as 4:3
