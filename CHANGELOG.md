@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.25
+
+- VC-1 on Samsung phones: the built-in decoder is used, because the one of the phone left blocks standing where films fade
+- Menus without Java: touching a picture that only decorates the menu no longer blocks the arrow keys
+
 ## 0.13.24
 
 - After a 3D disc the home page is whole at once, not split for a moment
