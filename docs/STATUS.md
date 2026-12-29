@@ -8,6 +8,7 @@ As of version 0.13. Everything was tested with unencrypted disc images; "PC" mea
 | Samsung Galaxy S24 Ultra | Menus, scene selection, 4K HDR films, resuming, a network drive, the question on 3D discs. Last checked with 0.13.3. |
 | Android TV emulator | HDMV and BD-J menus, pop-up menus, VC-1, 3D output, opening from a link; with a version before 0.9 |
 | Menus of 90 disc images | PC only, 0.13.16: started, main menu reached, buttons moved and pressed, by an automatic test without pictures or sound. All started; one bonus disc plays straight through and has no main menu. |
+- Phone (Galaxy S24 Ultra, Android 17), 0.13.17 and 0.13.18: a 4K HDR disc and two in 1080p from a network drive: menus, going in and out, film without late pictures, resume, closing. A stuck connection now costs about 5 s, before up to 28. Still to try on the phone with 0.13.19: VC-1, 3D, HDMV menus, DVD, the larger buffer, and that menus leave the resume point alone
 | Bad networks | Cuts, long silence, very slow and very late answers: PC only |
 | Hostile discs and network drives | PC only, see SECURITY.md |
 | DVD | A home-made one, PC only |
