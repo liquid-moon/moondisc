@@ -1,5 +1,9 @@
 # Changes
 
+## 0.14.0
+
+First public beta. The same as 0.13.28; below is what changed on the way there.
+
 ## 0.13.28
 
 - Extras in standard definition and 4:3, in MPEG-2 or VC-1, are shown as 4:3 on every device; decoders of TVs and projectors stretched them
