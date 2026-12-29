@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.moondisc"
         minSdk = 24
         targetSdk = 34
-        versionCode = 36
-        versionName = "0.13.27"
+        versionCode = 37
+        versionName = "0.13.28"
     }
     if (signing.containsKey("storeFile")) signingConfigs.create("release") {
         storeFile = rootProject.file(signing.getProperty("storeFile"))

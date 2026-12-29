@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.28
+
+- Extras in standard definition and 4:3, in MPEG-2 or VC-1, are shown as 4:3 on every device; decoders of TVs and projectors stretched them
+
 ## 0.13.27
 
 - Menus without Java: touching a picture that stands for a choice made with the arrow keys moves the selection towards it
