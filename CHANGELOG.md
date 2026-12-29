@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.17
+
+- Going in and out of menus many times no longer spoils the picture: the decoder starts anew when the next clip is made differently, and one failed start no longer switches the player to the system's own for good
+
 ## 0.13.16
 
 - Menus that open their files with a folder and a name given apart start now; before, some discs stayed black
