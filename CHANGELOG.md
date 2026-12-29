@@ -1,5 +1,10 @@
 # Changes
 
+## 0.13.18
+
+- A network connection that gets stuck is replaced after 3 seconds, not 12; a sleeping drive still gets its time
+- The log says when a connection was silent and how long the new one took
+
 ## 0.13.17
 
 - Going in and out of menus many times no longer spoils the picture: the decoder starts anew when the next clip is made differently, and one failed start no longer switches the player to the system's own for good
