@@ -1,5 +1,9 @@
 # Changes
 
+## 0.13.22
+
+- 3D discs from a network drive: parts fetched ahead were thrown away before use and fetched again, up to 1.5 times the data on phones and far more on devices with little memory. Each part is fetched once now
+
 ## 0.13.21
 
 - 3D: the last picture of a clip no longer has a grey second eye; seen on still notices in front of the film
