@@ -17,6 +17,10 @@ final class Hdmv {
     private static int[] commands(byte[] f, int o, int n) { int[] c = new int[n * 3]; for (int i = 0; i < c.length; i++) c[i] = i32(f, o + i * 4); return c; }
     // ---- called by the player
     synchronized boolean start(int id) { active = true; clearPage(); if (id < 0 || id >= objects.length) return false; events.clear(); playing = null; ig = false; object = objects[id]; pc = 0; run(); return true; }
+    /** The command that plays the film: number of the object and of the line in it. Null while a menu runs. */
+    synchronized int[] place() { if (!active || playing == null || object != null) return null; for (int i = 0; i < objects.length; i++) if (objects[i] == playing) return new int[]{i, playingPc}; return null; }
+    /** Takes that place again, with the registers as they were. */
+    synchronized boolean back(int id, int line, int list, int item, long time) { if (id < 0 || id >= objects.length || line < 0 || line * 3 >= objects[id].c.length) return false; active = true; clearPage(); events.clear(); suspended = null; object = null; ig = false; if (!p.restore(list, item, time)) { active = false; return false; } playing = objects[id]; playingPc = line; load(); restoring = true; return true; }
     synchronized void leave() { active = false; object = playing = suspended = null; ig = false; events.clear(); clearPage(); } boolean active() { return active; }
     /** The playlist came to its end. */
     synchronized void ended() { if (!active) return; clearPage(); if (playing != null) { resumeFromPlay(); run(); } }

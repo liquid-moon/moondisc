@@ -319,7 +319,7 @@ public final class ExecutionStack extends MutabilityControl {
             return "<invalid>";
         }
 
-        return type.toString();
+        return ((Object) type).toString();
     }
 
     /**

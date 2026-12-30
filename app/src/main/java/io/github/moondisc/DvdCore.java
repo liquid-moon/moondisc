@@ -73,13 +73,21 @@ class DvdCore extends Core {
     /** The disc has nothing more to play. */ protected void ended() { }
 
     Udf disc() { return disc; }
-    synchronized void start() { clock.start(); if ((main.regions >> region - 1 & 1) != 0) log("the disc is meant for other regions"); go(new DvdVm.Go(DvdVm.FIRST, 0, 0, 0)); }
+    @Override synchronized String saved() {
+        if (plain || idle || domain != FILM || chain == null || clip == null || chainNo < 1) return null; StringBuilder s = new StringBuilder("dvd," + set + "," + chainNo + "," + cell + "," + pos); for (int i = 0; i < 16; i++) s.append(',').append(vm.g[i]); for (int i = 1; i < 12; i++) s.append(',').append(vm.s[i]); return s.toString();
+    }
+    private DvdVm.Go back(String place) {
+        if (place == null || !place.startsWith("dvd,")) return null; String[] s = place.split(","); if (s.length != 32) return null; int[] v = new int[s.length]; try { for (int i = 1; i < v.length; i++) v[i] = Integer.parseInt(s[i]); } catch (NumberFormatException e) { return null; }
+        if (v[1] < 1 || v[1] >= sets.length || sets[v[1]] == null || v[2] < 1 || v[2] > sets[v[1]].chains.length) return null; System.arraycopy(v, 5, vm.g, 0, 16); System.arraycopy(v, 21, vm.s, 1, 11);
+        kept = new int[]{v[1], v[2], v[3], vm.s[4], vm.s[5], vm.s[6], vm.s[7], vm.s[8]}; keptMs = v[4]; return new DvdVm.Go(DvdVm.RESUME, 0, 0, 0);
+    }
+    void start() { start(null); } /** place = where to go on, or null. */ synchronized void start(String place) { clock.start(); if ((main.regions >> region - 1 & 1) != 0) log("the disc is meant for other regions"); DvdVm.Go g = back(place); go(g != null ? g : new DvdVm.Go(DvdVm.FIRST, 0, 0, 0)); }
     void stop() { alive = false; clock.interrupt(); synchronized (this) { video.close(); overlay.clear(); } }
 
     // ---- going somewhere
     /** Follows commands until something plays. */
     private void go(DvdVm.Go g) {
-        for (int guard = 0; g != null; guard++) { if (guard > 500) { log("commands without end"); halt(); return; } try { g = follow(g); } catch (IOException e) { log("error " + e); halt(); return; } }
+        for (int guard = 0; g != null; guard++) { if (guard > 500) { log("commands without end"); halt(); return; } try { g = follow(g); } catch (IOException e) { log("error " + e); halt(); return; } catch (RuntimeException e) { log("error " + e + " at " + (e.getStackTrace().length > 0 ? e.getStackTrace()[0] : "")); halt(); return; } }
     }
     private void halt() { idle = true; clip = null; holding = false; video.close(); overlay.clear(); buttons = null; ended(); }
     private Ifo.Looks looks() { return domain == DISC || domain == START ? main.menu : domain == MENUS ? sets[set].menu : sets[set].film; }
@@ -177,10 +185,11 @@ class DvdCore extends Core {
     private int angled(int n) { if (chain.cells[n - 1].block != 1) return n; int last = n; while (last < chain.cells.length && chain.cells[last - 1].block != 3) last++; angle = Math.max(1, Math.min(vm.s[3], last - n + 1)); return n + angle - 1; }
     /** The cell that follows, leaving out other angles. */
     private int after(int n) { if (chain.cells[n - 1].block == 0) return n + 1; while (n < chain.cells.length && chain.cells[n - 1].block != 3) n++; return n + 1; }
-    private DvdVm.Go play(int n) throws IOException { if (n < 1 || n > chain.cells.length) return tail(); cell = angled(n); open(starts[cell - 1], true); return null; }
+    private DvdVm.Go play(int n) throws IOException { if (n < 1 || n > chain.cells.length) return tail(); if (measured != chain) measure(); /* the commands before a chain may lead right to a cell of it */ cell = angled(n); open(starts[cell - 1], true); return null; }
 
     /** Finds out exactly when each cell begins, from the first and last unit of each. */
-    private void measure() throws IOException {
+    private Ifo.Pgc measured; private void measure() throws IOException {
+        measured = chain;
         int n = chain.cells.length; starts = new long[n + 1]; stamps = new long[n];
         DvdClip.Vob v = vob(domain == START ? DISC : domain, set); byte[] b = new byte[128];
         for (int i = 0; i < n; i++) {

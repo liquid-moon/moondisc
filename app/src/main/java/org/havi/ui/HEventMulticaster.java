@@ -78,7 +78,7 @@ public class HEventMulticaster implements HBackgroundImageListener,
 
     protected static EventListener removeInternal(EventListener listener,
             EventListener oldListener) {
-        if (listener == null || listener.equals(oldListener))
+        if (listener == null || ((Object) listener).equals(oldListener))
             return null;
         else if (listener instanceof HEventMulticaster)
             return ((HEventMulticaster) listener).remove(oldListener);

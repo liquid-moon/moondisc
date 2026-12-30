@@ -67,7 +67,7 @@ public class IxcRegistryImpl {
         ClassLoader cl = ((BDJXletContext)toContext).getClassLoader();
 
         ArrayList list = new ArrayList();
-        getAllInterfaces(remoteObj.object.getClass(), list);
+        getAllInterfaces(((Object) remoteObj.object).getClass(), list);
 
         ArrayList FilteredList = new ArrayList();
         for (int i = 0; i < list.size(); i++) {

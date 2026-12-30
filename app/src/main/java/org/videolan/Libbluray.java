@@ -387,6 +387,7 @@ public class Libbluray {
         if (nativePointer == 0) {
             return;
         }
+        BDJLoader.closing = true;
         try {
             stopTitle(true);
             BDJLoader.shutdown();
@@ -397,6 +398,7 @@ public class Libbluray {
 
             MountManager.unmountAll();
             GUIManager.shutdown();
+            org.havi.ui.HScreen.renew();
             BDToolkit.shutdownDisc();
             BDFontMetrics.shutdown();
             SIManagerImpl.shutdown();
@@ -414,6 +416,7 @@ public class Libbluray {
         } catch (Throwable e) {
             System.err.println("cleanup failed: " + e + "\n" + Logger.dumpStack(e));
         }
+        BDJLoader.closing = false;
         nativePointer = 0;
         titleInfos = null;
         synchronized (bdjoFilesLock) {

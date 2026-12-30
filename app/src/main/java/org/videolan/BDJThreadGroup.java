@@ -79,6 +79,7 @@ class BDJThreadGroup extends ThreadGroup {
 
     protected void stopAll(int timeout) {
 
+        ended = true;
         interrupt();
         waitForShutdown(timeout, 0);
 
@@ -119,6 +120,7 @@ class BDJThreadGroup extends ThreadGroup {
         }
     }
 
+    /** The program is over, but a thread of it may go on in a loop. */ volatile boolean ended = false; int kills;
     private boolean destroyed = false;
     private final BDJXletContext context;
     private static final Logger logger = Logger.getLogger(BDJThreadGroup.class.getName());

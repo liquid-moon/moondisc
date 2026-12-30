@@ -1,5 +1,49 @@
 # Changes
 
+## 0.15.0
+
+Older TVs
+- Android 7: discs with Java menus start and network drives connect; with 0.14.0 neither may have worked there
+- 4K on slower processors: discs are read in larger pieces and taken apart faster. When a disc is a little too slow, the player stops once to collect instead of leaving pictures out
+- Sound also starts when hardly anything has been read ahead
+
+Opening discs
+- "Open ISO or disc folder": phones can choose a folder with `BDMV` or `VIDEO_TS`, not only ISO files
+- ISO files and folders on USB sticks and disks are listed
+- Only disc drives are called one: sticks are left out, and a device that cannot be told apart is asked about first
+- When a network drive cannot be reached, the system's reason is shown
+
+Going on with a film
+- DVDs and discs without Java: before the disc is opened, the app asks whether to go on or start over, and goes on with menus, sound and subtitles as they were. Settings can answer this for good
+- Discs with a Java menu start from the beginning, unless the disc itself remembers the place
+
+Remote control and touch
+- During a film the arrow keys go to a Java disc first; OK brings up the player's buttons, holding OK opens the disc's pop-up menu
+- Back offers the disc's main menu before closing
+- Phones: menus are worked by swiping and tapping, a swipe is one step; swiping sideways over a film seeks
+- The same buttons and entries in the same places on phones and TVs
+
+Sound
+- Passthrough: Dolby and DTS tracks can go to a receiver or sound bar undecoded
+- Surround sound is handed to the system when it can make spatial audio from it
+- 6.1 is played as surround sound, no longer mixed to stereo
+- Music that menus keep in a file of its own is played
+
+3D
+- A phone on an HDMI cable: side by side and top and bottom fill the whole TV with nothing but the picture, and the phone keeps the buttons. The TV's own 3D mode has to be switched on by hand
+- Screens that take both eyes whole (1920x2205 or 3840x1080) get them, if the phone offers that size
+- Devices that are too slow for 3D are offered 2D first
+
+Repairs
+- DVDs whose film begins at a certain part no longer stop when it is started from the menu
+- Menus that measure the player with thousands of pictures no longer end the app on small graphics chips
+- Menus that test the speed of drawing keep their movements
+- Discs whose programs wait for each other close in about 3 seconds, not 11
+- Closed discs give their memory back
+- Rows of silent warning pages can be skipped at once
+
+"Play the film without its menu" is gone: with Java discs it could leave the screen black.
+
 ## 0.14.0
 
 First public beta. The same as 0.13.28; below is what changed on the way there.

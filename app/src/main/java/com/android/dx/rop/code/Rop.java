@@ -209,8 +209,8 @@ public final class Rop {
         return (opcode == rop.opcode) &&
             (branchingness == rop.branchingness) &&
             (result == rop.result) &&
-            sources.equals(rop.sources) &&
-            exceptions.equals(rop.exceptions);
+            ((Object) sources).equals(rop.sources) &&
+            ((Object) exceptions).equals(rop.exceptions);
     }
 
     /** {@inheritDoc} */
@@ -218,8 +218,8 @@ public final class Rop {
     public int hashCode() {
         int h = (opcode * 31) + branchingness;
         h = (h * 31) + result.hashCode();
-        h = (h * 31) + sources.hashCode();
-        h = (h * 31) + exceptions.hashCode();
+        h = (h * 31) + ((Object) sources).hashCode();
+        h = (h * 31) + ((Object) exceptions).hashCode();
 
         return h;
     }

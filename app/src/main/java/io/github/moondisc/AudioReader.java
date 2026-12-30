@@ -5,6 +5,7 @@ import java.io.IOException;
 /** Reads one audio track straight from the disc clip. Time stamps are 90 kHz. */
 final class AudioReader {
     private static final int N = 512; private final Udf fs; private final Udf.Node file; private final int pid, type; private final long packets; private byte[] buf = new byte[192 * N]; private Feed feed; private long first; private long at, have = -1; private int count;
+    /** Of a TrueHD track, take the Dolby Digital copy inside it instead. */ boolean copy;
     private byte[] pes = new byte[1 << 16]; private int len; private boolean open; /** The packet just returned by next(). */ byte[] data; int from, size; long pts;
     AudioReader(Udf fs, String path, int pid, int type) throws IOException { this.fs = fs; file = fs.find(path); if (file == null) throw new IOException(path); this.pid = pid; this.type = type; packets = file.size / 192; }
     /** Takes the packets from what the picture's reader collects. first = 90 kHz time stamp of the clip's start. */
@@ -28,7 +29,7 @@ final class AudioReader {
         }
     }
     private boolean finish() {
-        if (len < 14 || pes[0] != 0 || pes[1] != 0 || pes[2] != 1) return false; int h = 9 + (pes[8] & 255); if (h + 2 >= len) return false; if (type == 0x83 && pes[h] == 0x0B && pes[h + 1] == 0x77) return false; // the AC-3 copy inside a TrueHD track
+        if (len < 14 || pes[0] != 0 || pes[1] != 0 || pes[2] != 1) return false; int h = 9 + (pes[8] & 255); if (h + 2 >= len) return false; if (type == 0x83 && (pes[h] == 0x0B && pes[h + 1] == 0x77) != copy) return false;
         pts = stamp(pes, 0); data = pes; from = h; size = len - h; return true;
     }
 }

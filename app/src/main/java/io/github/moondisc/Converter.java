@@ -8,7 +8,7 @@ import org.objectweb.asm.*; import org.objectweb.asm.commons.*; import org.video
 /** Turns a BD-J JAR into Android DEX. The disc's own files are only read. */
 class Converter {
     /** Raise when the output or the rules in Fence change: programs converted before are kept over updates of the app, and would go on with the old rules. tests/converter.sh reminds of it. */
-    static final int VERSION = 9;
+    static final int VERSION = 10;
     final Map<String, byte[]> classes = new LinkedHashMap<String, byte[]>(), files = new HashMap<String, byte[]>();
     double rewriteMs, dexMs;
     /** Menus are a few megabytes; a small JAR that unpacks to much more is a trap. */
@@ -91,6 +91,7 @@ class Converter {
                 else if (owner.equals("java/net/URL") && (name.equals("openStream") || name.equals("openConnection") || name.equals("getContent"))) { if (!args.equals("()")) { refuse(op, owner, name, desc); return; } call("url", "(Ljava/net/URL;)Ljava/net/URL;"); }
                 else if (owner.equals("java/security/Security")) { if (name.endsWith("Provider") && !name.startsWith("get") || name.equals("insertProviderAt")) { call(name, desc); return; } if (!name.startsWith("get")) { refuse(op, owner, name, desc); return; } }
                 else if (owner.startsWith("java/net/Inet")) { if (name.equals("getByName") || name.equals("getAllByName") || name.equals("getLocalHost")) { call(name, desc); return; } if (name.contains("HostName") && args.equals("()") || name.equals("isReachable") && args.equals("(I)")) { call(name, "(Ljava/net/InetAddress;" + desc.substring(1)); return; } if (name.contains("HostName") || name.equals("isReachable")) { refuse(op, owner, name, desc); return; } }
+                if (args.equals("(J)") || args.equals("(JI)") || args.equals("()")) if (name.equals("wait") && op != Opcodes.INVOKESTATIC && desc.endsWith("V") || op == Opcodes.INVOKESTATIC && (name.equals("sleep") || name.equals("yield")) && owner.startsWith("java/lang/Thread")) call("alive", "()V");
                 super.visitMethodInsn(op, owner, name, desc, itf);
             }
             private void any(String owner) { call("any", "(Ljava/lang/Object;)Ljava/lang/Object;"); super.visitTypeInsn(Opcodes.CHECKCAST, owner); }

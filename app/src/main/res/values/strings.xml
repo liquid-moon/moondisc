@@ -4,12 +4,14 @@
     <string name="app_name" translatable="false">Moondisc</string>
     <string name="back_again">Press Back again to close the disc</string>
     <string name="skipped">Skipped</string>
-    <string name="open_file">Open disc file</string>
+    <string name="open_file">Open ISO or disc folder</string>
+    <string name="pick_iso">ISO file</string>
+    <string name="pick_folder">Folder with BDMV or VIDEO_TS</string>
     <string name="open_folder">Open disc folder</string>
     <string name="network">Network (SMB)</string>
     <string name="network_title">Network drives (SMB)</string>
     <string name="no_history">Nothing played yet</string>
-    <string name="no_history_hint">Choose an unencrypted Blu-ray or DVD ISO, on this device or on an SMB network drive. It will be listed here.</string>
+    <string name="no_history_hint">Choose an unencrypted Blu-ray or DVD ISO or disc folder, on this device or on an SMB network drive. It will be listed here.</string>
     <string name="recent">Recent</string>
     <string name="watched_to">Watched to %1$s</string>
     <string name="not_started">Film not started</string>
@@ -33,7 +35,6 @@
     <string name="disc_popup">Disc pop-up menu</string>
     <string name="controls">Playback controls</string>
     <string name="to_top_menu">Go to the disc’s main menu</string>
-    <string name="play_film">Skip the menu, play the film</string>
     <string name="touch_pad">On-screen arrow keys</string>
     <string name="shown">Shown</string>
     <string name="hidden">Hidden</string>
@@ -62,7 +63,7 @@
     <string name="choose_place">Choose a location</string>
     <string name="last_at">Last watched to %1$s</string>
     <string name="ask_close">Close this disc?</string>
-    <string name="no_iso">No ISO files here</string>
+    <string name="no_iso">No ISO files or folders here</string>
     <string name="no_choice">Nothing to choose from in this clip</string>
     <string name="page">"◀ ▶ page   %1$d / %2$d"</string>
     <string name="page_up">Previous</string>
@@ -125,7 +126,6 @@
     <string name="went_wrong">Something went wrong: %1$s</string>
     <string name="allow_files">Allow access to all files to browse USB drives and folders</string>
     <string name="no_file_setting">This device has no setting for file access. Use %1$s.</string>
-    <string name="no_film">No film found on this disc</string>
     <string name="sound_no">This device cannot play %1$s sound. Choose another audio track.</string>
     <string name="video_no">This device cannot play this video. The menu still works.</string>
     <string name="kind_no">This device cannot decode this kind of video (%1$s). The menu still works.</string>
@@ -167,6 +167,7 @@
     <string name="e_disc_closed">The disc is closed</string>
     <string name="e_aacs">This disc is encrypted (AACS) and is not supported</string>
     <string name="usb_drive">USB disc drive</string>
+    <string name="usb_maybe">%1$s – is this a disc drive? Check</string>
     <string name="usb_gone">No USB disc drive found. Check the cable and its power supply.</string>
     <string name="usb_refused">Without permission the drive cannot be used</string>
     <string name="usb_not_optical">This USB device is not a disc drive</string>
@@ -187,10 +188,12 @@
     <string name="key_caps_once">Capital: next</string>
     <string name="key_caps_lock">Capitals: on</string>
     <string name="no_4k">The chip of this device cannot decode 4K video. 1080p discs work; the menu still works.</string>
+    <string name="weak_3d">3D may be too slow here, 2D is safer</string>
+    <string name="on_tv">The picture is on the TV. Swipe to choose, tap for OK</string>
     <string name="slow_3d">This device is too slow for 3D, playing in 2D</string>
     <string name="st_video">Video</string>
-    <string name="st_decode">Decoding</string>
-    <string name="st_sound">Sound</string>
+    <string name="st_decode">Video decoding</string>
+    <string name="st_sound">Audio decoding</string>
     <string name="st_read">Reading</string>
     <string name="st_menu">Menu</string>
     <string name="by_chip">Hardware (video chip)</string>
@@ -208,8 +211,8 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D discs</string>
     <string name="set_rate">Match screen to film rate</string>
-    <string name="set_output">Sound output</string>
-    <string name="set_later">Sound delay</string>
+    <string name="set_output">Audio output</string>
+    <string name="set_later">Audio delay</string>
     <string name="set_info">Playback information</string>
     <string name="as_system">Same as system</string>
     <string name="seconds">%1$d seconds</string>
@@ -228,7 +231,18 @@
     <string name="help_hdr">Automatic shows HDR when the screen can. Choose the other if HDR films look too dark.</string>
     <string name="help_three">3D needs a fast processor. If the device is too slow, 2D is used.</string>
     <string name="help_rate">Smoother motion on screens that can change their rate. Switch off if the screen goes black for a moment.</string>
-    <string name="help_output">Automatic uses surround sound when an HDMI output takes it. Applies from the next clip.</string>
+    <string name="help_output">Automatic uses surround sound when an HDMI output takes it or the system makes spatial audio from it. Applies from the next clip. Passthrough sends Dolby and DTS as they are to a receiver or sound bar.</string>
+    <string name="spatial">Spatial audio</string>
+    <string name="disc_remote">Disc remote</string>
+    <string name="hide">Hide</string>
+    <string name="hold_popup">hold OK</string>
+    <string name="back_to_last">Go to where you left off</string>
+    <string name="gestures">Swipe to move, tap for OK, hold for more</string>
+    <string name="st_memory">Memory</string>
+    <string name="device_memory">device %1$d%%</string>
+    <string name="direct">Passthrough</string>
+    <string name="direct_can">This output takes: %1$s.</string>
+    <string name="direct_none">This output takes no such format now.</string>
     <string name="help_later">For wireless speakers and sound systems. Voices too early: choose plus. Too late: choose minus.</string>
     <string name="hold_ok">Hold OK to remove a film</string>
     <string name="hold_touch">Hold a film to remove it</string>

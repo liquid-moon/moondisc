@@ -127,5 +127,14 @@ public final class Fence {
     public static Properties getProperties() { Properties p = new Properties(); for (Enumeration e = System.getProperties().propertyNames(); e.hasMoreElements(); ) { String k = (String) e.nextElement(), v = getProperty(k); if (v != null) p.setProperty(k, v); } return p; }
     /** Settings of the whole app are not the disc's to change. */
     public static String setProperty(String k, String v) { return System.getProperty(k); }
+    /**
+     * Before a program from a disc waits or sleeps. Android cannot stop threads, and some programs wait in a loop for
+     * something that never comes once the disc is closed: here they end. One that catches even this is slowed down.
+     */
+    public static void alive() {
+        for (ThreadGroup g = Thread.currentThread().getThreadGroup(); g != null; g = g.getParent()) if (g instanceof BDJThreadGroup && ((BDJThreadGroup) g).ended) {
+            int n = ((BDJThreadGroup) g).kills++; if (n > 20) try { Thread.sleep(Math.min(60000, n * 10L)); } catch (InterruptedException e) { } throw new ThreadDeath();
+        }
+    }
     public static void exit(int n) { throw new SecurityException("exit"); }
 }

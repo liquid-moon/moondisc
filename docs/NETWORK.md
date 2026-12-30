@@ -19,7 +19,7 @@ Moondisc reads network drives over SMB, versions 2.0 to 3.0.2, with signing and 
 
 | Message | What to check |
 |---|---|
-| Cannot connect | Both devices on the same network? File sharing on? A firewall may block port 445. Some guest Wi-Fi networks keep devices apart. |
+| Cannot connect (the reason of the system follows in brackets) | Both devices on the same network? File sharing on? A firewall may block port 445. Some guest Wi-Fi networks keep devices apart. |
 | Only speaks the old SMB 1 | Turn on SMB 2 or newer in the settings of the router or NAS. |
 | Wrong account or password | On Windows use the account's password, not the PIN. |
 | No list of shared folders | Add the folder's name after the address. |

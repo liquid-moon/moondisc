@@ -8,7 +8,9 @@ cd "$(dirname "$0")"; app=../app/src/main; out=$(mktemp -d); mkdir "$out/app" "$
 regular=${1:-/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc}; bold=${2:-/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc}
 javac -nowarn -Xlint:none -encoding UTF-8 -cp "${ANDROID_JAR:?set ANDROID_JAR}" -d "$out/app" $(find $app/java/io $app/java/bdjrt $app/java/com $app/java/org $app/java/javax -name '*.java')
 javac -nowarn -encoding UTF-8 -cp "$out/app" -d "$out/tests" io/github/moondisc/*.java
+java -cp "$out/tests:$out/app" io.github.moondisc.OldTest "$out/app"
 java -cp "$out/tests:$out/app" io.github.moondisc.LinkTest
+java -cp "$out/tests:$out/app" io.github.moondisc.RawTest
 java -cp "$out/tests:$out/app" io.github.moondisc.DriveTest
 mkdir "$out/disc"; javac -nowarn -Xlint:none -source 8 -target 8 -encoding UTF-8 -d "$out/disc" disc/*.java
 java -cp "$out/tests:$out/app" io.github.moondisc.FenceTest "$out/disc"

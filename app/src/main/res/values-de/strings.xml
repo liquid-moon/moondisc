@@ -2,12 +2,14 @@
 <resources>
     <string name="back_again">Zum Schließen der Disc noch einmal Zurück drücken</string>
     <string name="skipped">Übersprungen</string>
-    <string name="open_file">Datei öffnen</string>
+    <string name="open_file">ISO oder Ordner öffnen</string>
+    <string name="pick_iso">ISO-Datei</string>
+    <string name="pick_folder">Ordner mit BDMV oder VIDEO_TS</string>
     <string name="open_folder">Disc-Ordner öffnen</string>
     <string name="network">Netzwerk (SMB)</string>
     <string name="network_title">Netzlaufwerke (SMB)</string>
     <string name="no_history">Noch nichts abgespielt</string>
-    <string name="no_history_hint">Wähle ein unverschlüsseltes Blu-ray- oder DVD-ISO auf diesem Gerät oder einem SMB-Netzlaufwerk. Es erscheint dann hier.</string>
+    <string name="no_history_hint">Wähle ein unverschlüsseltes Blu-ray- oder DVD-ISO oder einen Disc-Ordner auf diesem Gerät oder einem SMB-Netzlaufwerk. Es erscheint dann hier.</string>
     <string name="recent">Zuletzt gespielt</string>
     <string name="watched_to">Gesehen bis %1$s</string>
     <string name="not_started">Film nicht begonnen</string>
@@ -31,7 +33,6 @@
     <string name="disc_popup">Pop-up-Menü der Disc</string>
     <string name="controls">Wiedergabesteuerung</string>
     <string name="to_top_menu">Zum Hauptmenü der Disc</string>
-    <string name="play_film">Menü überspringen, Film abspielen</string>
     <string name="touch_pad">Pfeiltasten am Bildschirm</string>
     <string name="shown">Sichtbar</string>
     <string name="hidden">Verborgen</string>
@@ -60,7 +61,7 @@
     <string name="choose_place">Speicherort wählen</string>
     <string name="last_at">Zuletzt bis %1$s gesehen</string>
     <string name="ask_close">Diese Disc schließen?</string>
-    <string name="no_iso">Keine ISO-Dateien</string>
+    <string name="no_iso">Keine ISO-Dateien oder Ordner</string>
     <string name="no_choice">Hier gibt es keine Auswahl</string>
     <string name="page">"◀ ▶ blättern   %1$d / %2$d"</string>
     <string name="page_up">Zurück</string>
@@ -123,7 +124,6 @@
     <string name="went_wrong">Ein Fehler ist aufgetreten: %1$s</string>
     <string name="allow_files">Zugriff auf alle Dateien erlauben, um USB-Laufwerke und Ordner zu sehen</string>
     <string name="no_file_setting">Keine Einstellung für Dateizugriff. Bitte %1$s verwenden.</string>
-    <string name="no_film">Kein Film auf dieser Disc gefunden</string>
     <string name="sound_no">%1$s wird hier nicht unterstützt. Bitte andere Tonspur wählen.</string>
     <string name="video_no">Dieses Video läuft hier nicht. Das Menü funktioniert weiter.</string>
     <string name="kind_no">Dieses Videoformat (%1$s) wird hier nicht unterstützt. Das Menü funktioniert weiter.</string>
@@ -165,6 +165,7 @@
     <string name="e_disc_closed">Die Disc ist geschlossen</string>
     <string name="e_aacs">Diese Disc ist verschlüsselt (AACS) und wird nicht unterstützt</string>
     <string name="usb_drive">USB-Laufwerk</string>
+    <string name="usb_maybe">%1$s – ist das ein Disc-Laufwerk? Prüfen</string>
     <string name="usb_gone">Kein USB-Laufwerk gefunden. Bitte Kabel und Stromversorgung prüfen.</string>
     <string name="usb_refused">Ohne Erlaubnis kann das Laufwerk nicht benutzt werden</string>
     <string name="usb_not_optical">Dieses USB-Gerät ist kein Disc-Laufwerk</string>
@@ -185,10 +186,12 @@
     <string name="key_caps_once">Groß: einmal</string>
     <string name="key_caps_lock">Groß: fest</string>
     <string name="no_4k">Der Chip dieses Geräts kann kein 4K-Video dekodieren. 1080p-Discs funktionieren; das Menü bleibt bedienbar.</string>
+    <string name="weak_3d">3D ist hier evtl. zu langsam, besser 2D</string>
+    <string name="on_tv">Das Bild ist auf dem Fernseher. Wischen zum Wählen, Tippen für OK</string>
     <string name="slow_3d">Dieses Gerät ist zu langsam für 3D, Wiedergabe in 2D</string>
     <string name="st_video">Video</string>
-    <string name="st_decode">Dekodierung</string>
-    <string name="st_sound">Ton</string>
+    <string name="st_decode">Videodekodierung</string>
+    <string name="st_sound">Audiodekodierung</string>
     <string name="st_read">Lesen</string>
     <string name="st_menu">Menü</string>
     <string name="by_chip">Hardware (Videochip)</string>
@@ -206,8 +209,8 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D-Discs</string>
     <string name="set_rate">Bildrate anpassen</string>
-    <string name="set_output">Tonausgabe</string>
-    <string name="set_later">Tonverzögerung</string>
+    <string name="set_output">Audioausgabe</string>
+    <string name="set_later">Audioverzögerung</string>
     <string name="set_info">Wiedergabe-Infos</string>
     <string name="as_system">Wie das System</string>
     <string name="seconds">%1$d Sekunden</string>
@@ -226,7 +229,18 @@
     <string name="help_hdr">Automatisch zeigt HDR, wenn der Bildschirm es kann. Die andere Wahl hilft, wenn HDR-Filme zu dunkel sind.</string>
     <string name="help_three">3D braucht einen schnellen Prozessor. Ist das Gerät zu langsam, wird 2D verwendet.</string>
     <string name="help_rate">Flüssigere Bewegung auf Bildschirmen mit wechselbarer Rate. Ausschalten, wenn das Bild kurz schwarz wird.</string>
-    <string name="help_output">Automatisch nutzt Surround, wenn der HDMI-Ausgang es kann. Gilt ab dem nächsten Clip.</string>
+    <string name="help_output">Automatisch nutzt Surround, wenn der HDMI-Ausgang es kann oder das System daraus 3D-Audio macht. Gilt ab dem nächsten Clip. Passthrough gibt Dolby und DTS unverändert an Receiver oder Soundbar.</string>
+    <string name="spatial">3D-Audio</string>
+    <string name="disc_remote">Disc-Fernbedienung</string>
+    <string name="hide">Ausblenden</string>
+    <string name="hold_popup">OK halten</string>
+    <string name="back_to_last">Zur letzten Stelle</string>
+    <string name="gestures">Wischen: bewegen · Tippen: OK · Halten: mehr</string>
+    <string name="st_memory">Speicher</string>
+    <string name="device_memory">Gerät %1$d%%</string>
+    <string name="direct">Passthrough</string>
+    <string name="direct_can">Dieser Ausgang nimmt: %1$s.</string>
+    <string name="direct_none">Dieser Ausgang nimmt derzeit kein solches Format.</string>
     <string name="help_later">Für Funklautsprecher und Anlagen. Stimmen zu früh: plus. Zu spät: minus.</string>
     <string name="hold_ok">OK halten zum Entfernen</string>
     <string name="hold_touch">Gedrückt halten zum Entfernen</string>

@@ -311,6 +311,38 @@ public class BDJLoader {
         }
     }
 
+    /** The whole disc is being closed. */
+    static volatile boolean closing = false;
+
+    /**
+     * Gives the programs of a disc that is being closed time to finish, all together: some save their place in the
+     * film now. Some wait for each other for ever, so it ends when nobody has done anything for a while.
+     */
+    private static void waitStopped(AppsDatabase db) {
+        long now = System.currentTimeMillis(), end = now + 5000, idle = now;
+        while (now < end && now - idle < 2000) {
+            boolean all = true;
+            Enumeration ids = db.getAppIDs(new CurrentServiceFilter());
+            while (ids.hasMoreElements()) {
+                BDJAppProxy proxy = (BDJAppProxy)db.getAppProxy((AppID)ids.nextElement());
+                if (proxy == null)
+                    continue;
+                if (!proxy.stopped())
+                    all = false;
+                if (proxy.working())
+                    idle = now;
+            }
+            if (all)
+                return;
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                return;
+            }
+            now = System.currentTimeMillis();
+        }
+    }
+
     private static boolean unloadN() {
         try {
             try {
@@ -329,6 +361,8 @@ public class BDJLoader {
                     proxy.stop(true);
                 }
             }
+            if (closing)
+                waitStopped(db);
 
             ids = db.getAppIDs(new CurrentServiceFilter());
             while (ids.hasMoreElements()) {

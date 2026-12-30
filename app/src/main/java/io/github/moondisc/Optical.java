@@ -16,6 +16,9 @@ final class Optical implements Disk {
     /** An answer from the drive that is not a success. */
     static final class Refused extends IOException { final int key, code, more; Refused(int k, int c, int m, String s) { super(s); key = k; code = c; more = m; } }
 
+    /** It answers, but does not read discs. */
+    static final class Other extends IOException { Other() { super(L.t("usb_not_optical")); } }
+
     private static final int S = 2048, BLOCK = 32, KEEP = 384;
     private final Pipe pipe; private int tag; private final long sectors; final String name; private volatile boolean closed;
     private final LinkedHashMap<Long, byte[]> cache = new LinkedHashMap<Long, byte[]>(16, .75f, true);
@@ -24,7 +27,7 @@ final class Optical implements Disk {
         pipe = p;
         byte[] q = new byte[36];
         command(new byte[]{0x12, 0, 0, 0, 36, 0}, q, 36, 5000);
-        if ((q[0] & 31) != 5) throw new IOException(L.t("usb_not_optical"));
+        if ((q[0] & 31) != 5) throw new Other();
         name = (new String(q, 8, 8, "US-ASCII").trim() + " " + new String(q, 16, 16, "US-ASCII").trim()).trim();
         ready();
         byte[] c = new byte[8];

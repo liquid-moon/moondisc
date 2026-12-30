@@ -4,7 +4,7 @@ package io.github.moondisc;
 import android.media.*; import android.os.*; import android.util.Log; import android.view.SurfaceHolder;
 /** Plays the disc's clips underneath the menu. MediaPlayer is only touched on the main thread; the disc clock reads the position from its own thread. */
 final class VideoPlayer implements DiscCore.Video, SurfaceHolder.Callback {
-    interface Status { /** 3D was given up because the device is too slow. */ void slow(); /** The way two eyes share the screen has changed. */ void split(); void video(String problem); /** Type of the audio track now playing, as written on the disc. */ void audio(int type, boolean own); void note(String s); boolean stereo(); }
+    interface Status { /** 3D was given up because the device is too slow. */ void slow(); /** The way two eyes share the screen has changed. */ void split(); void video(String problem); /** Type of the audio track now playing, as written on the disc. */ void audio(int type, boolean own); void note(String s); boolean stereo(); /** Where to send the sound undecoded, null = decode it here. */ AudioPump.Raw raw(); }
     private final Handler main = new Handler(Looper.getMainLooper()); private final SurfaceHolder holder; private final Status status; private volatile Udf disc;
     private MediaPlayer mp; private boolean surface, away, want, ready; private String stream; private long start; private int audio, audioType; private long first; private volatile AudioPump pump; private final boolean own = AudioDecoder.available(); private final Subs subs;
     private volatile int serial; private volatile long posAt = -1, posNs; private volatile boolean moving, ended;
@@ -18,7 +18,7 @@ final class VideoPlayer implements DiscCore.Video, SurfaceHolder.Callback {
     /** Starts the app's own decoder for the chosen track. */
     private void sound() {
         if (pump != null) { pump.stop(); pump = null; } if (!own || stream == null || disc == null) return; try { TsSource t = new TsSource(disc, stream, audio, null, true); audioType = t.audioType(); status.audio(audioType, true); if (audioType == 0) return;
-            pump = new AudioPump(disc, stream, t.audioPid(), audioType, first, status.stereo(), new AudioPump.Clock() { public long position() { return picture(); } public boolean moving() { return moving; } }, new TrackOut(), new AudioPump.Log() { public void line(String s) { status.note(s); } }); Thread h = new Thread(pump, "disc-audio"); h.setPriority(Thread.MAX_PRIORITY); h.start(); } catch (Exception e) { status.note("sound: " + e); }
+            pump = new AudioPump(disc, stream, t.audioPid(), audioType, first, new AudioPump.Mix() { public boolean stereo() { return status.stereo(); } }, new AudioPump.Clock() { public long position() { return picture(); } public boolean moving() { return moving; } }, new TrackOut(), new AudioPump.Log() { public void line(String s) { status.note(s); } }); pump.raw = status.raw(); Thread h = new Thread(pump, "disc-audio"); h.setPriority(Thread.MAX_PRIORITY); h.start(); } catch (Exception e) { status.note("sound: " + e); }
     }
     public void pause(final boolean on) { final int id = serial; main.post(new Runnable() { public void run() { if (id != serial) return; want = !on; if (mp != null && ready && !away) { sample(); if (want) mp.start(); else if (mp.isPlaying()) mp.pause(); sample(); } } }); }
     /** Holds the last picture for a moment: menus often start the same clip again right away. */

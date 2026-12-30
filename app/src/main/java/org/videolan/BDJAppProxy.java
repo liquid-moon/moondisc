@@ -97,6 +97,7 @@ class BDJAppProxy implements DVBJProxy, Runnable {
             cmds.addLast(cmd);
             cmds.notifyAll();
         }
+        last = cmd;
         if (timeout > 0) {
             if (!cmd.waitDone(timeout)) {
                 logger.error("stop() timeout: Xlet " + context.getThreadGroup().getName());
@@ -140,6 +141,21 @@ class BDJAppProxy implements DVBJProxy, Runnable {
         }
     }
 
+    /** The last stop() has been carried out. */
+    boolean stopped() {
+        AppCommand c = last;
+        return c == null || c.isDone();
+    }
+
+    /** One of its threads is doing something, not waiting. */
+    boolean working() {
+        Thread[] t = new Thread[64];
+        for (int i = context.getThreadGroup().enumerate(t, true) - 1; i >= 0; i--)
+            if (t[i].getState() == Thread.State.RUNNABLE)
+                return true;
+        return false;
+    }
+
     protected void release() {
         AppCommand cmd = new AppCommand(AppCommand.CMD_STOP, Boolean.valueOf(true));
         synchronized (cmds) {
@@ -148,7 +164,7 @@ class BDJAppProxy implements DVBJProxy, Runnable {
             cmds.notifyAll();
         }
 
-        if (!cmd.waitDone(5000)) {
+        if (!cmd.waitDone(BDJLoader.closing ? 100 : 5000)) {
             logger.error("release(): STOP timeout, killing Xlet " + context.getThreadGroup().getName());
         }
 
@@ -402,6 +418,7 @@ class BDJAppProxy implements DVBJProxy, Runnable {
     private LinkedList listeners = new LinkedList();
     private LinkedList cmds = new LinkedList();
     private Thread thread;
+    private volatile AppCommand last;
     private static final Logger logger = Logger.getLogger(BDJAppProxy.class.getName());
 
     private static Map cleanupMap = new HashMap();
@@ -444,6 +461,12 @@ class BDJAppProxy implements DVBJProxy, Runnable {
                     } catch (InterruptedException e) {
                     }
                 }
+                return done;
+            }
+        }
+
+        public boolean isDone() {
+            synchronized (this) {
                 return done;
             }
         }

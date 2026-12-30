@@ -122,6 +122,14 @@ public class Logger {
         log(true, name, "ERROR: " + msg);
     }
 
+    /** Some programs ask for the same missing thing many times a second: once is enough for the log. */
+    private static boolean first(String location) {
+        synchronized (told) {
+            return told.size() < 500 && told.add(location);
+        }
+    }
+    private static final java.util.HashSet<String> told = new java.util.HashSet<String>();
+
     public void unimplemented() {
         unimplemented(null);
     }
@@ -159,7 +167,8 @@ public class Logger {
             location = location + "." + func + "()";
         }
 
-        log(true, "UNIMPLEMENTED: " + location + "\n" + dumpStack());
+        if (first(location))
+            log(true, "UNIMPLEMENTED: " + location + "\n" + dumpStack());
 
         if (use_throw) {
             throw new Error("Not implemented: " + location);
@@ -177,7 +186,8 @@ public class Logger {
 
         String location = cls + func;
 
-        log(true, "UNIMPLEMENTED: " + location + "\n" + dumpStack());
+        if (first(location))
+            log(true, "UNIMPLEMENTED: " + location + "\n" + dumpStack());
 
         if (use_throw) {
             throw new Error("Not implemented: " + location);

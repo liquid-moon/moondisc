@@ -127,7 +127,13 @@ public class HScreen {
         return true;
     }
 
-    private static final HScreen DEFAULT_HSCREEN = new HScreen();
+    private static volatile HScreen DEFAULT_HSCREEN = new HScreen();
+
+    /** Programs register themselves with the devices of the screen: the next disc gets new ones. */
+    public static void renew() {
+        DEFAULT_HSCREEN = new HScreen();
+    }
+
     private HVideoDevice hVideoDevice;
     private HGraphicsDevice hGraphicsDevice;
     private HBackgroundDevice hBackgroundDevice;

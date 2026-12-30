@@ -225,7 +225,7 @@ public final class RegisterSpec
      */
     private boolean equals(int reg, TypeBearer type, LocalItem local) {
         return (this.reg == reg)
-            && this.type.equals(type)
+            && ((Object) this.type).equals(type)
             && ((this.local == local)
                     || ((this.local != null) && this.local.equals(local)));
     }
@@ -278,7 +278,7 @@ public final class RegisterSpec
     private static int hashCodeOf(int reg, TypeBearer type, LocalItem local) {
         int hash = (local != null) ? local.hashCode() : 0;
 
-        hash = (hash * 31 + type.hashCode()) * 31 + reg;
+        hash = (hash * 31 + ((Object) type).hashCode()) * 31 + reg;
         return hash;
     }
 
@@ -455,7 +455,7 @@ public final class RegisterSpec
         }
 
         TypeBearer resultTypeBearer =
-            type.equals(other.getTypeBearer()) ? type : thisType;
+            ((Object) type).equals(other.getTypeBearer()) ? type : thisType;
 
         if ((resultTypeBearer == type) && sameName) {
             // It turns out that the intersection is "this" after all.

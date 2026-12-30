@@ -2,6 +2,11 @@
 // Copyright (C) 2026 Moondisc contributors
 package io.github.moondisc;
 
+import android.content.ContentResolver;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 import java.io.*;
 import java.lang.ref.SoftReference;
 import java.util.*;
@@ -61,6 +66,30 @@ abstract class Folder extends Udf {
         List<Entry> entries(String p) throws IOException { File[] f = new File(dir, p).listFiles(); if (f == null) throw new FileNotFoundException(p); List<Entry> l = new ArrayList<Entry>(); for (File x : f) l.add(new Entry(x.getName(), x.isDirectory(), x.length())); return l; }
         Disk file(String p) throws IOException { FileInputStream i = new FileInputStream(new File(dir, p)); return new Disk.Local(i.getChannel(), 0, i); }
         byte[] whole(String p, int size) throws IOException { byte[] b = new byte[size]; DataInputStream i = new DataInputStream(new FileInputStream(new File(dir, p))); try { i.readFully(b); } finally { i.close(); } return b; }
+    }
+
+    /** A folder chosen in the system's own window. Its files have no paths, only names given by whoever keeps them. */
+    static final class Tree extends Folder {
+        private final ContentResolver at; private final Uri tree; private final Map<String, String> ids = new HashMap<String, String>();
+        Tree(ContentResolver at, Uri tree) { super(name(at, tree)); this.at = at; this.tree = tree; }
+        private static String name(ContentResolver at, Uri tree) {
+            try { Cursor c = at.query(DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null);
+                if (c != null) try { if (c.moveToFirst() && c.getString(0) != null) return c.getString(0); } finally { c.close(); } } catch (RuntimeException ignored) { }
+            return "";
+        }
+        private synchronized String id(String p) throws IOException { if (p.length() == 0) return DocumentsContract.getTreeDocumentId(tree); String s = ids.get(p); if (s == null) throw new FileNotFoundException(p); return s; }
+        synchronized List<Entry> entries(String p) throws IOException {
+            List<Entry> l = new ArrayList<Entry>(); Cursor c; boolean bluray = false, dvd = false; Map<String, String> found = new HashMap<String, String>();
+            try { c = at.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id(p)), new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE}, null, null, null); } catch (RuntimeException e) { throw new IOException(L.t("cannot_open"), e); }
+            if (c == null) throw new IOException(L.t("cannot_open"));
+            try { while (c.moveToNext()) { String n = c.getString(1); if (n == null) continue; l.add(new Entry(n, DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)), c.getLong(3))); found.put(n, c.getString(0)); bluray |= n.equalsIgnoreCase("index.bdmv"); dvd |= n.equalsIgnoreCase("VIDEO_TS.IFO"); } } finally { c.close(); }
+            if (p.length() == 0 && (bluray || dvd)) { /* the folder inside was chosen, not the one around it */ String n = bluray ? "BDMV" : "VIDEO_TS"; ids.put(n, id("")); return Collections.singletonList(new Entry(n, true, 0)); }
+            for (Map.Entry<String, String> e : found.entrySet()) ids.put(p.length() == 0 ? e.getKey() : p + "/" + e.getKey(), e.getValue());
+            return l;
+        }
+        private ParcelFileDescriptor get(String p) throws IOException { try { ParcelFileDescriptor f = at.openFileDescriptor(DocumentsContract.buildDocumentUriUsingTree(tree, id(p)), "r"); if (f != null) return f; } catch (RuntimeException e) { throw new IOException(L.t("cannot_open"), e); } throw new IOException(L.t("cannot_open")); }
+        Disk file(String p) throws IOException { ParcelFileDescriptor f = get(p); return new Disk.Local(new FileInputStream(f.getFileDescriptor()).getChannel(), 0, f); }
+        byte[] whole(String p, int size) throws IOException { byte[] b = new byte[size]; DataInputStream i = new DataInputStream(new ParcelFileDescriptor.AutoCloseInputStream(get(p))); try { i.readFully(b); } finally { i.close(); } return b; }
     }
 
     /** One connection for the lists and small files, and one for each large file in use. */

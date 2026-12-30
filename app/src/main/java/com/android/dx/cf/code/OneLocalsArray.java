@@ -60,7 +60,7 @@ public class OneLocalsArray extends LocalsArray {
 	public void annotate(ExceptionWithContext ex) {
         for (int i = 0; i < locals.length; i++) {
             TypeBearer type = locals[i];
-            String s = (type == null) ? "<invalid>" : type.toString();
+            String s = (type == null) ? "<invalid>" : ((Object) type).toString();
             ex.addContext("locals[" + Hex.u2(i) + "]: " + s);
         }
     }
@@ -72,7 +72,7 @@ public class OneLocalsArray extends LocalsArray {
 
         for (int i = 0; i < locals.length; i++) {
             TypeBearer type = locals[i];
-            String s = (type == null) ? "<invalid>" : type.toString();
+            String s = (type == null) ? "<invalid>" : ((Object) type).toString();
             sb.append("locals[" + Hex.u2(i) + "]: " + s + "\n");
         }
 

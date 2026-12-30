@@ -86,7 +86,7 @@ public class TitleContextImpl implements TitleContext {
             throw new IllegalStateException();
         }
 
-        if (!restart && (this.title == null || !title.equals(this.title))) {
+        if (!restart && (this.title == null || !((Object) title).equals(this.title))) {
             /* force restarting of service bound Xlets when title changes */
             logger.info("start(): title changed,  force restart");
             restart = true;

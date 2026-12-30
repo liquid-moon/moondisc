@@ -2,12 +2,14 @@
 <resources>
     <string name="back_again">再按一次“返回”可以关闭光盘</string>
     <string name="skipped">已跳过</string>
-    <string name="open_file">打开光盘文件</string>
+    <string name="open_file">打开 ISO 或光盘文件夹</string>
+    <string name="pick_iso">ISO 文件</string>
+    <string name="pick_folder">光盘文件夹（里面有 BDMV 或 VIDEO_TS）</string>
     <string name="open_folder">打开光盘文件夹</string>
     <string name="network">网络硬盘（SMB）</string>
     <string name="network_title">网络硬盘（SMB）</string>
     <string name="no_history">还没有播放记录</string>
-    <string name="no_history_hint">选一个未加密的蓝光或 DVD 的 ISO（设备里或 SMB 网络硬盘），之后会列在这里</string>
+    <string name="no_history_hint">选一个未加密的蓝光或 DVD 的 ISO 或光盘文件夹（设备里或 SMB 网络硬盘），之后会列在这里</string>
     <string name="recent">最近播放</string>
     <string name="watched_to">看到 %1$s</string>
     <string name="not_started">尚未开始正片</string>
@@ -31,7 +33,6 @@
     <string name="disc_popup">光盘弹出菜单</string>
     <string name="controls">播放控制栏</string>
     <string name="to_top_menu">回光盘主菜单</string>
-    <string name="play_film">跳过菜单，直接播正片</string>
     <string name="touch_pad">触控方向键</string>
     <string name="shown">显示</string>
     <string name="hidden">隐藏</string>
@@ -60,7 +61,7 @@
     <string name="choose_place">选择位置</string>
     <string name="last_at">上次看到 %1$s</string>
     <string name="ask_close">要关闭这张光盘吗？</string>
-    <string name="no_iso">这里没有 ISO 文件</string>
+    <string name="no_iso">这里没有 ISO 文件或文件夹</string>
     <string name="no_choice">这段影片没有可选项目</string>
     <string name="page">◀ ▶ 翻页　%1$d／%2$d</string>
     <string name="page_up">上一页</string>
@@ -123,7 +124,6 @@
     <string name="went_wrong">发生错误：%1$s</string>
     <string name="allow_files">请允许“所有文件访问权限”，才能浏览 U 盘和文件夹</string>
     <string name="no_file_setting">这台设备不提供文件权限设置，请用“%1$s”</string>
-    <string name="no_film">找不到正片</string>
     <string name="sound_no">这台设备不支持 %1$s 音轨，请换一条</string>
     <string name="video_no">这台设备播不了这段影像，菜单仍可操作</string>
     <string name="kind_no">这台设备解不开这种影像（%1$s），菜单仍可操作</string>
@@ -165,6 +165,7 @@
     <string name="e_disc_closed">光盘已关闭</string>
     <string name="e_aacs">这张有加密（AACS），不支持</string>
     <string name="usb_drive">USB 光驱</string>
+    <string name="usb_maybe">%1$s　是光驱吗？按这里检查</string>
     <string name="usb_gone">找不到 USB 光驱，请检查接线和供电</string>
     <string name="usb_refused">没有允许访问，无法使用光驱</string>
     <string name="usb_not_optical">这个 USB 设备不是光驱</string>
@@ -185,14 +186,16 @@
     <string name="key_caps_once">大写：下一字</string>
     <string name="key_caps_lock">大写：锁定</string>
     <string name="no_4k">此设备的芯片不支持 4K 视频，请改播 1080p 版。菜单仍可操作</string>
-    <string name="slow_3d">此设备的处理器跑不动 3D，已改用 2D 播放</string>
+    <string name="weak_3d">可能跑不动 3D，建议选 2D</string>
+    <string name="on_tv">画面在电视上。滑动选择，点一下确定</string>
+    <string name="slow_3d">此设备的 CPU 跑不动 3D，已改用 2D 播放</string>
     <string name="st_video">视频</string>
-    <string name="st_decode">解码</string>
-    <string name="st_sound">声音</string>
+    <string name="st_decode">视频解码</string>
+    <string name="st_sound">音频解码</string>
     <string name="st_read">读取</string>
     <string name="st_menu">菜单</string>
-    <string name="by_chip">硬件解码（视频芯片）</string>
-    <string name="by_cpu">软件解码（CPU）</string>
+    <string name="by_chip">硬件（视频芯片）</string>
+    <string name="by_cpu">软件（CPU）</string>
     <string name="by_system">系统播放器</string>
     <string name="settings">设置</string>
     <string name="set_sound_lang">音轨语言</string>
@@ -206,8 +209,8 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D 光盘</string>
     <string name="set_rate">屏幕匹配影片刷新率</string>
-    <string name="set_output">声音输出</string>
-    <string name="set_later">声音延迟</string>
+    <string name="set_output">音频输出</string>
+    <string name="set_later">音频延迟</string>
     <string name="set_info">播放信息</string>
     <string name="as_system">跟随系统</string>
     <string name="seconds">%1$d 秒</string>
@@ -224,10 +227,21 @@
     <string name="help_skip">电视上播放菜单前的短片时，按「确认」或「右」会跳到下一段。关闭后只有「下一章」键会跳。</string>
     <string name="help_buffer">预先读取最多 25 秒（标准是 6 到 12 秒），会多占用一些内存。下一段影片生效。</string>
     <string name="help_hdr">自动：屏幕支持就用 HDR 显示。HDR 片看起来太暗时，可以改为转普通画面。</string>
-    <string name="help_three">3D 很吃处理器，设备跑不动时会自动改用 2D。</string>
+    <string name="help_three">3D 很吃 CPU，设备跑不动时会自动改用 2D。</string>
     <string name="help_rate">屏幕能切换刷新率时，动作会更流畅。如果切换时会黑屏一下，可以关闭。下一段影片生效。</string>
-    <string name="help_output">自动：HDMI 设备支持环绕声才输出环绕，否则混成立体声。下一段影片生效。</string>
-    <string name="help_later">用蓝牙音箱或功放对不上口型时调整。声音太早选「＋」，太晚选「－」，立即生效。</string>
+    <string name="help_output">自动：HDMI 设备支持环绕声，或系统能做空间音频时，才输出环绕，否则混成立体声。下一段影片生效。Passthrough：把 Dolby、DTS 原样送到功放或回音壁。</string>
+    <string name="spatial">空间音频</string>
+    <string name="disc_remote">光盘遥控器</string>
+    <string name="hide">收起</string>
+    <string name="hold_popup">长按确认</string>
+    <string name="back_to_last">回到上次的位置</string>
+    <string name="gestures">滑动＝移动　点一下＝确认　长按＝更多</string>
+    <string name="st_memory">内存</string>
+    <string name="device_memory">设备 %1$d%%</string>
+    <string name="direct">Passthrough</string>
+    <string name="direct_can">目前的输出支持：%1$s。</string>
+    <string name="direct_none">目前的输出不支持任何 Passthrough 格式。</string>
+    <string name="help_later">用蓝牙音箱或功放对不上口型时调整。音频太早选「＋」，太晚选「－」，立即生效。</string>
     <string name="hold_ok">长按「确认」可以移除</string>
     <string name="hold_touch">长按可以移除</string>
 </resources>

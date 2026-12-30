@@ -5,7 +5,7 @@ import android.opengl.GLES20; import bdjrt.awt.*; import java.lang.ref.*; import
 /** Runs the recorded drawing calls on the GPU. Surfaces are textures the GPU draws into. */
 final class GpuBackend {
     private static final int F = 8, MAX = 600; private final float[] v = new float[MAX * 6 * F]; private final FloatBuffer vb = ByteBuffer.allocateDirect(v.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-    private final int context, program, white, aPos, aUv, aCol, uBgra, uHdr; private int n, tex, stream; private boolean replace, swizzle; private float sdr; private IntBuffer pixels;
+    private int context; private final int program, white, aPos, aUv, aCol, uBgra, uHdr; private int n, tex, stream; private boolean replace, swizzle; private float sdr; private IntBuffer pixels;
     GpuBackend(int context) {
         this.context = context; program = GLES20.glCreateProgram();
         shader(GLES20.GL_VERTEX_SHADER, "attribute vec2 p;attribute vec2 t;attribute vec4 c;varying vec2 u;varying vec4 k;void main(){gl_Position=vec4(p,0.,1.);u=t;k=c;}");
@@ -30,6 +30,8 @@ final class GpuBackend {
     private static final class Held extends PhantomReference<Image> { final int texture; int framebuffer; Held(Image m, int t) { super(m, GONE); texture = t; } }
     private static final ReferenceQueue<Image> GONE = new ReferenceQueue<Image>(); private final Set<Held> HELD = new HashSet<Held>();
     private void release() { for (Reference<?> r; (r = GONE.poll()) != null; ) { Held h = (Held) r; if (!HELD.remove(h)) continue; if (h.framebuffer != 0) GLES20.glDeleteFramebuffers(1, new int[]{h.framebuffer}, 0); GLES20.glDeleteTextures(1, new int[]{h.texture}, 0); } }
+    /** Deletes every picture at once, when a disc is closed. Waiting for the garbage collector left those of the old disc beside those of the next, too much for a projector with 2 GB. What is still needed is uploaded again. */
+    void empty() { flush(); GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); for (Held h : HELD) { if (h.framebuffer != 0) GLES20.glDeleteFramebuffers(1, new int[]{h.framebuffer}, 0); GLES20.glDeleteTextures(1, new int[]{h.texture}, 0); } HELD.clear(); context += 1 << 16; tex = 0; }
     /** Moves all surfaces to main memory, for the CPU backend. */
     void toCpu() { for (Image m : Image.surfaces()) if (m.context == context) m.pix = read(m); }
     /** Lets the GPU pick up what the CPU backend drew. */
@@ -42,10 +44,11 @@ final class GpuBackend {
         int[] f = new int[1]; GLES20.glGenFramebuffers(1, f, 0); m.framebuffer = held.framebuffer = f[0]; GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, m.framebuffer); GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, m.texture, 0);
         int s = GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER); if (s != GLES20.GL_FRAMEBUFFER_COMPLETE) throw new IllegalStateException("framebuffer 0x" + Integer.toHexString(s)); GLES20.glViewport(0, 0, m.w, m.h); if (b != null) return; GLES20.glClearColor(0, 0, 0, 0); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
     }
+    /** Pixels, four full screens. */ private static final long SHARE = 4 * 1920 * 1080;
     void run(List<Op> ops) {
-        release(); GLES20.glUseProgram(program); n = 0; tex = 0; swizzle = false; Image target = null;
+        release(); GLES20.glUseProgram(program); n = 0; tex = 0; swizzle = false; Image target = null; long area = 0;
         for (int i = 0; i < ops.size(); i++) {
-            Op o = ops.get(i); if (o.target.context != context || o.src != null && o.src.context != context) { flush(); prepare(o.target); if (o.src != null) prepare(o.src); target = null; tex = 0; }
+            Op o = ops.get(i); if ((area += MenuRenderer.pixels(o)) > SHARE) { flush(); GLES20.glFinish(); area = 0; } /* the rest of the app draws on the same GPU and must get its turn */ if (o.target.context != context || o.src != null && o.src.context != context) { flush(); prepare(o.target); if (o.src != null) prepare(o.src); target = null; tex = 0; }
             if (o.target != target) { flush(); target = o.target; GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, target.framebuffer); GLES20.glViewport(0, 0, target.w, target.h); }
             state(o.src == null ? white : o.src.texture, o.replace); int xa = Math.max(o.cx1, o.x1), xb = Math.min(o.cx2, o.x2), ya = Math.max(o.cy1, o.y1), yb = Math.min(o.cy2, o.y2); if (xa >= xb || ya >= yb) continue; float a = o.alpha, sx = 2f / target.w, sy = 2f / target.h, x1 = xa * sx - 1, x2 = xb * sx - 1, y1 = ya * sy - 1, y2 = yb * sy - 1; // row 0 at the bottom, so the texture reads like an uploaded picture
             if (o.src == null) quad(x1, y1, x2, y2, 0, 0, 1, 1, (o.color >> 16 & 255) / 255f * a, (o.color >> 8 & 255) / 255f * a, (o.color & 255) / 255f * a, (o.color >>> 24) / 255f * a);
@@ -71,6 +74,6 @@ final class GpuBackend {
             if (s.pix == null) s.pix = new int[s.w * s.h]; if (pixels == null) pixels = buffer(s.w * s.h); at(pixels, 0); pixels.put(s.pix); at(pixels, 0);
             if (stream == 0) { stream = texture(); GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, s.w, s.h, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels); } else { GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, stream); GLES20.glTexSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, s.w, s.h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels); } t = stream;
         } else { prepare(s); t = s.texture; }
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glDisable(GLES20.GL_SCISSOR_TEST); GLES20.glClearColor(0, 0, 0, 0); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); for (int k = 0; k < (split == Stereo.SIDE || split == Stereo.TOP ? 2 : 1); k++) { if (split == Stereo.SIDE) GLES20.glViewport(x + k * w / 2, y, w / 2, h); else if (split == Stereo.TOP) GLES20.glViewport(x, y + k * h / 2, w, h / 2); else GLES20.glViewport(x, y, w, h); for (Subs.Pic p : subs) { swizzle = false; sdr = subsHdr ? 50 : 0; replace = false; tex = p.image.texture; quad(p.x / 960f - 1, 1 - p.y / 540f, (p.x + p.w) / 960f - 1, 1 - (p.y + p.h) / 540f, 0, 0, 1, 1, 1, 1, 1, 1); flush(); } swizzle = fromCpu; sdr = hdr ? 25 : 0; tex = t; replace = false; quad(-1, 1, 1, -1, 0, 0, 1, 1, 1, 1, 1, 1); flush(); } swizzle = false; sdr = 0;
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glDisable(GLES20.GL_SCISSOR_TEST); GLES20.glClearColor(0, 0, 0, 0); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT); for (int k = 0; k < (split == Stereo.SIDE || split == Stereo.TOP ? 2 : 1); k++) { if (split == Stereo.SIDE) GLES20.glViewport(x + k * w / 2, y, w / 2, h); else if (split == Stereo.TOP) { int one = (h - Stereo.gap(w, h)) / 2; GLES20.glViewport(x, y + k * (h - one), w, one); } else GLES20.glViewport(x, y, w, h); for (Subs.Pic p : subs) { swizzle = false; sdr = subsHdr ? 50 : 0; replace = false; tex = p.image.texture; quad(p.x / 960f - 1, 1 - p.y / 540f, (p.x + p.w) / 960f - 1, 1 - (p.y + p.h) / 540f, 0, 0, 1, 1, 1, 1, 1, 1); flush(); } swizzle = fromCpu; sdr = hdr ? 25 : 0; tex = t; replace = false; quad(-1, 1, 1, -1, 0, 0, 1, 1, 1, 1, 1, 1); flush(); } swizzle = false; sdr = 0;
     }
 }
