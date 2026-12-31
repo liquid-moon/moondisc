@@ -19,6 +19,9 @@
 
 package org.havi.ui;
 
+import org.blurayx.s3d.ui.HBackgroundConfigTemplateS3D;
+import org.blurayx.s3d.ui.HGraphicsConfigTemplateS3D;
+import org.blurayx.s3d.ui.HVideoConfigTemplateS3D;
 import bdjrt.awt.Dimension;
 import java.util.Arrays;
 
@@ -74,6 +77,22 @@ public abstract class HScreenConfigTemplate {
             throw new IllegalArgumentException("invalid preference");
         }
         return objectArray[getPreferenceObjectIndex(preference)];
+    }
+
+    /** Moondisc: the same wishes as in another template of this class. */
+    void copy(HScreenConfigTemplate from) {
+        System.arraycopy(from.objectArray, 0, objectArray, 0, Math.min(objectArray.length, from.objectArray.length));
+        System.arraycopy(from.priorityArray, 0, priorityArray, 0, Math.min(priorityArray.length, from.priorityArray.length));
+    }
+    /**
+     * Moondisc: how a 3D disc wants its planes (a S3DProperty), or null when it does not say.
+     * Discs ask for a configuration with it, set that one, and wait until the device's own shows the same;
+     * without an answer they wait five seconds each time.
+     */
+    static Object planes(HScreenConfigTemplate t) {
+        if (!(t instanceof HVideoConfigTemplateS3D) && !(t instanceof HGraphicsConfigTemplateS3D) && !(t instanceof HBackgroundConfigTemplateS3D)) return null;
+        int p = t.getPreferencePriority(HVideoConfigTemplateS3D.S3D);
+        return p == REQUIRED || p == PREFERRED ? t.getPreferenceObject(HVideoConfigTemplateS3D.S3D) : null;
     }
 
     protected int getPreferenceCount() {

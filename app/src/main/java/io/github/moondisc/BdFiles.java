@@ -12,9 +12,10 @@ final class BdFiles {
     private int u8() { return b[p++] & 255; } private int u16() { return u8() << 8 | u8(); } private int i32() { return u16() << 16 | u16(); } private long u32() { return i32() & 0xFFFFFFFFL; } private String str(int o, int n) { StringBuilder s = new StringBuilder(); for (int i = 0; i < n; i++) s.append((char) (b[o + i] & 255)); return s.toString(); } private String str(int n) { String s = str(p, n); p += n; return s; }
     /** Whether a disc has films in 3D: it says so in its index, and keeps the interleaved files of both eyes in a folder of their own. */
     static boolean threeD(Udf fs) throws IOException { byte[] b = fs.bytes("BDMV/index.bdmv"); Udf.Node n = fs.find("BDMV/STREAM/SSIF"); return b.length > 44 && (b[44] & 0x20) != 0 || n != null && n.dir && !fs.list(n).isEmpty(); }
-    static byte[] read(File f) throws IOException { RandomAccessFile r = new RandomAccessFile(f, "r"); try { byte[] b = new byte[(int) r.length()]; r.readFully(b); return b; } finally { r.close(); } }
+    static byte[] read(File f) throws IOException { RandomAccessFile r = new RandomAccessFile(f, "r"); try { if (r.length() > Udf.MOST) throw new IOException(f.getName() + ": " + r.length() + " bytes"); byte[] b = new byte[(int) r.length()]; r.readFully(b); return b; } finally { r.close(); } }
     /** Element 0 is the top menu, the last one the first-play object. */
-    static TitleInfo[] titles(byte[] file) throws IOException {
+    static TitleInfo[] titles(byte[] file) throws IOException { try { return titles0(file); } catch (RuntimeException e) { throw new IOException(L.t("e_udf", "index.bdmv"), e); } }
+    private static TitleInfo[] titles0(byte[] file) throws IOException {
         BdFiles f = new BdFiles(file, "INDX"); f.p = 8; f.p = f.i32() + 4; TitleInfo first = f.object(65535), top = f.object(0); int n = f.u16(); TitleInfo[] t = new TitleInfo[n + 2]; t[0] = top; t[n + 1] = first; for (int i = 1; i <= n; i++) t[i] = f.object(i); return t;
     }
     private TitleInfo object(int title) { int type = u8() >> 6; p += 3; int play = u8() >> 6; p++; if (type == 2) { String s = str(5); p++; return new TitleInfo(title, 2, play, Integer.parseInt(s)); } int id = u16(); p += 4; return new TitleInfo(title, type, play, id); }

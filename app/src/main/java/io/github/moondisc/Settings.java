@@ -26,8 +26,9 @@ final class Settings {
     private static int[] upTo(int n) { int[] a = new int[n]; for (int i = 0; i < n; i++) a[i] = i; return a; }
     static final Item SOUND_LANG = new Item("sound_lang", "help_lang", 0, upTo(LANGUAGES.length)), SUB_LANG = new Item("sub_lang", "help_lang", 0, upTo(LANGUAGES.length)), MENU_LANG = new Item("menu_lang", "help_lang", 0, upTo(LANGUAGES.length)), SUBS = new Item("subs", "help_subs", 0, 0, 1),
         RESUME = new Item("resume", null, 0, 0, 1, 2), JUMP = new Item("jump", null, 10, 5, 10, 15, 30, 60), SKIP = new Item("skip", "help_skip", 1, 1, 0), BUFFER = new Item("buffer", "help_buffer", 0, 0, 1),
-        HDR = new Item("hdr", "help_hdr", 1, 1, 0), THREE = new Item("three", "help_three", 0, 0, 1, 2, 3, 4), RATE = new Item("rate", "help_rate", 1, 1, 0), OUTPUT = new Item("output", "help_output", 0, 0, 1, 2, 3), LATER = new Item("later", "help_later", 0, -300, -250, -200, -150, -100, -50, 0, 50, 100, 150, 200, 250, 300, 400, 500), INFO = new Item("info", null, 0, 1, 0);
-    static final Item[] ALL = {SOUND_LANG, SUB_LANG, MENU_LANG, SUBS, RESUME, JUMP, SKIP, BUFFER, HDR, THREE, RATE, OUTPUT, LATER, INFO};
+        HDR = new Item("hdr", "help_hdr", 1, 1, 0), THREE = new Item("three", "help_three", 0, 0, 1, 2, 3, 4), RATE = new Item("rate", "help_rate", 1, 1, 0), /** TVs and boxes only. */ ENLARGE = new Item("enlarge", "help_enlarge", 0, 0, 1), OUTPUT = new Item("output", "help_output", 0, 0, 1, 2, 3), LATER = new Item("later", "help_later", 0, -300, -250, -200, -150, -100, -50, 0, 50, 100, 150, 200, 250, 300, 400, 500), INFO = new Item("info", null, 0, 1, 0);
+    static final Item[] ALL = {SOUND_LANG, SUB_LANG, MENU_LANG, SUBS, RESUME, JUMP, SKIP, BUFFER, HDR, THREE, RATE, ENLARGE, OUTPUT, LATER, INFO};
+    /** Those that mean something on this kind of device. */ static Item[] list(boolean tv) { if (tv) return ALL; List<Item> l = new ArrayList<Item>(Arrays.asList(ALL)); l.remove(ENLARGE); return l.toArray(new Item[0]); }
     /** A chosen language for Blu-ray (three letters) or DVD (two); normal when it is the one of the system. */
     static String language(Item i, String normal) { int n = i.now(); return n == 0 ? normal : normal.length() == 2 ? SHORT[n] : LANGUAGES[n]; }
 }

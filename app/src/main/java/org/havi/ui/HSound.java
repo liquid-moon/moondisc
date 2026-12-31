@@ -42,11 +42,19 @@ public class HSound {
         listener = new ControllerListenerImpl();
     }
 
+    /** Number of a sound in the disc's sound file, or -1. Discs name those "bd://SOUND:" and a number in hexadecimal. */
+    private int effect = -1;
     public void load(String location) throws IOException, SecurityException {
+        if (location != null && location.startsWith("bd://SOUND:")) {
+            dispose();
+            try { effect = Integer.parseInt(location.substring(11).trim(), 16); } catch (NumberFormatException e) { throw new IOException(location); }
+            return;
+        }
         load(new URL("file:" + location));
     }
 
     public void load(URL contents) throws IOException, SecurityException {
+        if (contents != null && contents.toString().startsWith("bd://SOUND:")) { load(contents.toString()); return; }
         dispose();
         try {
             player = Manager.createPlayer(contents);
@@ -62,6 +70,7 @@ public class HSound {
     }
 
     public void play() {
+        if (effect >= 0) { org.videolan.Libbluray.soundEffect(effect); return; }
         if (player != null) {
             isLooping = false;
             player.addControllerListener(listener);
@@ -77,6 +86,7 @@ public class HSound {
     }
 
     public void loop() {
+        if (effect >= 0) { org.videolan.Libbluray.soundEffect(effect); return; }
         if (player != null) {
             isLooping = true;
             player.removeControllerListener(listener);
@@ -85,6 +95,7 @@ public class HSound {
     }
 
     public void dispose() {
+        effect = -1;
         if (player != null) {
             player.removeControllerListener(listener);
             player.stop();

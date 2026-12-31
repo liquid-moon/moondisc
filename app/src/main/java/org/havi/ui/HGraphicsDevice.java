@@ -63,18 +63,31 @@ public class HGraphicsDevice extends HScreenDevice {
         for (int i = 0; i < hgcArray.length; i++)
             if (hgct.match(hgcArray[i]) > score)
                 hgc = hgcArray[i];
-        return hgc;
+        return planes(hgc, hgct);
     }
 
     public HGraphicsConfiguration getBestConfiguration(HGraphicsConfigTemplate hgcta[]) {
         int score = -1;
         HGraphicsConfiguration hgc = null;
+        HGraphicsConfigTemplate by = null;
         for (int i = 0; i < hgcArray.length; i++)
             for (int j = 0; j < hgcta.length; j++)
-                if (hgcta[j].match(hgcArray[i]) > score)
+                if (hgcta[j].match(hgcArray[i]) > score) {
                     hgc = hgcArray[i];
-        return hgc;
+                    by = hgcta[j];
+                }
+        return planes(hgc, by);
     }
+
+    /** Moondisc: this configuration with the planes a 3D disc asked for. */
+    private synchronized HGraphicsConfiguration planes(HGraphicsConfiguration c, HGraphicsConfigTemplate wish) {
+        Object want = wish == null || c == null || !isProfile5() ? null : HScreenConfigTemplate.planes(wish);
+        if (want == null) return c;
+        for (int i = 0; i < with3d.size(); i++) { HGraphicsConfiguration x = (HGraphicsConfiguration) with3d.get(i); if (x.getPixelResolution().equals(c.getPixelResolution()) && x.getPixelAspectRatio().equals(c.getPixelAspectRatio()) && want == x.getConfigTemplate().getPreferenceObject(HGraphicsConfigTemplateS3D.S3D)) return x; }
+        HGraphicsConfigTemplateS3D t = new HGraphicsConfigTemplateS3D(); ((HScreenConfigTemplate) t).copy(c.getConfigTemplate()); t.setPreference(HGraphicsConfigTemplateS3D.S3D, want, HScreenConfigTemplate.REQUIRED);
+        HGraphicsConfiguration n = new HGraphicsConfiguration(t); with3d.add(n); return n;
+    }
+    private final java.util.ArrayList with3d = new java.util.ArrayList();
 
     public HGraphicsConfiguration getCurrentConfiguration() {
         return hgc;

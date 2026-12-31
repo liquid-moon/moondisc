@@ -4,12 +4,39 @@ package io.github.moondisc;
 import android.media.*; import android.view.Surface; import java.io.IOException; import java.nio.ByteBuffer; import java.util.*;
 /** What the player needs from a picture decoder: the device's own, or one that runs on the processor. */
 abstract class Decoder {
-    abstract int in(); abstract ByteBuffer buffer(int i); abstract void queue(int i, int n, long us, boolean end); abstract int out(MediaCodec.BufferInfo b, long us); abstract void drop(int i); abstract void show(int i, long ns); abstract void flush(); abstract void close(); abstract String name(); /** The picture is behind the sound. */ void late() { }
+    abstract int in(); abstract ByteBuffer buffer(int i); abstract void queue(int i, int n, long us, boolean end); abstract int out(MediaCodec.BufferInfo b, long us); abstract void drop(int i); abstract void show(int i, long ns); abstract void flush(); abstract void close(); abstract String name(); /** Runs on the device's own video hardware, or at least through its own decoder. */ boolean chip() { return false; } /** For the log: where the time went since the last call. */ String pace() { return ""; } /** Pictures before this time stamp come too late to be shown: a decoder may spare itself the trouble with them. */ void deadline(long us) { } /** The picture is behind the sound. */ void late() { }
 
     static final class Hard extends Decoder {
         private final MediaCodec c; Hard(MediaFormat f, Surface s, String name) throws IOException { c = name != null ? MediaCodec.createByCodecName(name) : MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME)); try { c.configure(f, s, null, 0); c.start(); } catch (RuntimeException e) { c.release(); throw e; } }
         int in() { return c.dequeueInputBuffer(0); } ByteBuffer buffer(int i) { ByteBuffer b = c.getInputBuffer(i); b.clear(); return b; } void queue(int i, int n, long us, boolean end) { c.queueInputBuffer(i, 0, n, us, end ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0); } int out(MediaCodec.BufferInfo b, long us) { return c.dequeueOutputBuffer(b, us); }
-        void drop(int i) { c.releaseOutputBuffer(i, false); } void show(int i, long ns) { if (ns == 0) c.releaseOutputBuffer(i, true); else c.releaseOutputBuffer(i, ns); } void flush() { c.flush(); } void close() { try { c.stop(); } catch (RuntimeException ignored) { } c.release(); } String name() { return c.getName(); }
+        void drop(int i) { c.releaseOutputBuffer(i, false); } void show(int i, long ns) { if (ns == 0) c.releaseOutputBuffer(i, true); else c.releaseOutputBuffer(i, ns); } void flush() { c.flush(); } void close() { try { c.stop(); } catch (RuntimeException ignored) { } c.release(); } String name() { return c.getName(); } boolean chip() { return true; }
+    }
+
+    /** Both eyes of a 3D disc in the device's own decoder, as one stream with twice the pictures, see Merge. The pictures go to textures; a pair of them counts as one picture here. Everything runs on the player's thread. */
+    static final class Eyes extends Decoder {
+        private static final int STEP = 4000; /* us from the first eye's time stamp to the second's */ private final MediaCodec c; private final Merge merge; private final Painter to; private final ByteBuffer in = ByteBuffer.wrap(new byte[6 << 20]); private final ArrayDeque<Long> sent = new ArrayDeque<Long>(); private int part; /* 0 = nothing waits, 1 = the first eye, 2 = the second, 3 = the end */ private long stamp; private boolean first, over, skip; private long limit = Long.MIN_VALUE; private final MediaCodec.BufferInfo b = new MediaCodec.BufferInfo(); private int lost; private long asked, put; private int pairs, ins, skipped; void deadline(long us) { limit = us; }
+        Eyes(byte[] d, int n, int w, int h, int rate, Painter p) throws IOException {
+            merge = new Merge(); merge.pair(d, n); to = p; MediaFormat f = MediaFormat.createVideoFormat("video/avc", w, h); f.setByteBuffer("csd-0", ByteBuffer.wrap(merge.sets)); f.setByteBuffer("csd-1", ByteBuffer.wrap(merge.names)); f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 3 << 20); f.setInteger(MediaFormat.KEY_PRIORITY, 0); if (rate > 0) f.setInteger(MediaFormat.KEY_FRAME_RATE, Math.round(rate / 500f)); merge.reset();
+            Surface s = p.film(w, h); c = MediaCodec.createDecoderByType("video/avc"); try { c.configure(f, s, null, 0); c.start(); } catch (RuntimeException e) { c.release(); throw e; }
+        }
+        int in() { push(); return part == 0 ? 0 : -1; } ByteBuffer buffer(int i) { in.clear(); return in; }
+        void queue(int i, int n, long us, boolean end) { if (end) part = 3; else { long t0 = System.nanoTime(); try { merge.pair(in.array(), n); put += System.nanoTime() - t0; ins++; } catch (IOException e) { throw new IllegalStateException("cannot be made one stream: " + e.getMessage()); } stamp = us; part = 1; } push(); }
+        private void push() {
+            while (part != 0) {
+                int i = c.dequeueInputBuffer(0); if (i < 0) return; if (part == 3) { c.queueInputBuffer(i, 0, 0, stamp + 2 * STEP, MediaCodec.BUFFER_FLAG_END_OF_STREAM); part = 0; return; } ByteBuffer q = c.getInputBuffer(i); q.clear(); int a = part == 1 ? 0 : merge.cut, n = (part == 1 ? merge.cut : merge.end) - a; if (n > q.capacity()) throw new IllegalStateException("a picture of " + n + " bytes does not fit"); q.put(merge.out, a, n);
+                if (part == 1) sent.add(stamp); c.queueInputBuffer(i, 0, n, part == 1 ? stamp : stamp + STEP, 0); part = part == 1 ? 2 : 0;
+            }
+        }
+        int out(MediaCodec.BufferInfo r, long us) {
+            for (int k = 0; k < 6; k++) {
+                push(); if (over) { r.set(0, 0, stamp + 2 * STEP, MediaCodec.BUFFER_FLAG_END_OF_STREAM); return 0; } long t0 = System.nanoTime(); int i = c.dequeueOutputBuffer(b, us); asked += System.nanoTime() - t0; if (i < 0) return -1; if ((b.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) { over = true; /* some mark the last picture itself */ if (b.size == 0) { c.releaseOutputBuffer(i, false); continue; } }
+                long t = b.presentationTimeUs; while (!sent.isEmpty() && t > sent.peek() + STEP * 3 / 2) { sent.poll(); first = false; } boolean second = !sent.isEmpty() && t > sent.peek() + STEP / 2; if (sent.isEmpty() || second && !first) { c.releaseOutputBuffer(i, false); if (second) sent.poll(); lost++; if (lost > 100) throw new IllegalStateException("the eyes come apart"); continue; }
+                if (!second) skip = t < limit; if (skip) { c.releaseOutputBuffer(i, false); first = !second; if (second) { r.set(0, 1, sent.poll(), 0); lost = 0; skipped++; return 0; } continue; }
+                to.expect(); c.releaseOutputBuffer(i, true); if (!to.take(second ? 1 : 0)) throw new IllegalStateException("no picture from the decoder's surface"); first = !second; if (second) { r.set(0, 1, sent.poll(), 0); lost = 0; pairs++; return 0; }
+            } return -1;
+        }
+        void drop(int i) { } void show(int i, long ns) { if (!skip) to.pair(ns); } void flush() { c.flush(); skip = false; sent.clear(); part = 0; first = over = false; merge.reset(); }
+        void close() { try { c.stop(); } catch (RuntimeException ignored) { } c.release(); to.close(); } String name() { return c.getName() + " (both eyes in one stream)"; } String pace() { int n = Math.max(1, pairs); String s = String.format(Locale.US, ", 3D per pair: rewriting %.1f, waiting for the decoder %.1f", put / 1e6 / Math.max(1, ins), asked / 1e6 / n) + to.pace(n) + ", " + pairs + " drawn, " + skipped + " left out early"; asked = put = 0; pairs = ins = skipped = 0; return s; } boolean chip() { return true; }
     }
 
     /** FFmpeg on a thread of its own, a few pictures ahead; the caller's thread puts them on the screen. */

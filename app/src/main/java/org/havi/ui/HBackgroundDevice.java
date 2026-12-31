@@ -60,18 +60,31 @@ public class HBackgroundDevice extends HScreenDevice {
         for (int i = 0; i < hbcArray.length; i++)
             if (hbct.match(hbcArray[i]) > score)
                 hbc = hbcArray[i];
-        return hbc;
+        return planes(hbc, hbct);
     }
 
     public HBackgroundConfiguration getBestConfiguration(HBackgroundConfigTemplate hbcta[]) {
         int score = -1;
         HBackgroundConfiguration hbc = null;
+        HBackgroundConfigTemplate by = null;
         for (int i = 0; i < hbcArray.length; i++)
             for (int j = 0; j < hbcta.length; j++)
-                if (hbcta[j].match(hbcArray[i]) > score)
+                if (hbcta[j].match(hbcArray[i]) > score) {
                     hbc = hbcArray[i];
-        return hbc;
+                    by = hbcta[j];
+                }
+        return planes(hbc, by);
     }
+
+    /** Moondisc: this configuration with the planes a 3D disc asked for. */
+    private synchronized HBackgroundConfiguration planes(HBackgroundConfiguration c, HBackgroundConfigTemplate wish) {
+        Object want = wish == null || c == null || !isProfile5() ? null : HScreenConfigTemplate.planes(wish);
+        if (want == null) return c;
+        for (int i = 0; i < with3d.size(); i++) { HBackgroundConfiguration x = (HBackgroundConfiguration) with3d.get(i); if (x.getPixelResolution().equals(c.getPixelResolution()) && x.getPixelAspectRatio().equals(c.getPixelAspectRatio()) && want == x.getConfigTemplate().getPreferenceObject(HBackgroundConfigTemplateS3D.S3D)) return x; }
+        HBackgroundConfigTemplateS3D t = new HBackgroundConfigTemplateS3D(); ((HScreenConfigTemplate) t).copy(c.getConfigTemplate()); t.setPreference(HBackgroundConfigTemplateS3D.S3D, want, HScreenConfigTemplate.REQUIRED);
+        HBackgroundConfiguration n = new HStillImageBackgroundConfiguration(t, new Color(0, 0, 0, 0)); with3d.add(n); return n;
+    }
+    private final java.util.ArrayList with3d = new java.util.ArrayList();
 
     public HBackgroundConfiguration getCurrentConfiguration() {
         return hbc;

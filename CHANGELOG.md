@@ -1,5 +1,22 @@
 # Changes
 
+## 0.16.0
+
+- Video CDs play from BIN images, on the device or on a network drive, with the menus of version 2.0: number keys, arrow keys and touch. Where the disc says where its choices are on the screen, the chosen one gets a frame; otherwise its number is shown. Entry points are chapters, and the disc goes on where it was left. Tested on two phones and in the TV emulator
+- Video CDs with one language on each side of the stereo sound: the audio menu offers the left or the right channel alone, heard from both speakers
+- "Close this disc?": the answers stay where they are when the disc goes on by itself meanwhile. Before, one more answer could appear in between, and OK took that one
+- Network drives: many routers allow only a few connections at once, five on some, for all devices together. The player kept the one it had listed folders with while a disc played; now it lets go of it, waits a moment when all places are taken, and says so when they stay taken
+- Java menus of 3D discs come at once and stay as long as they should. They ask the player for a way to show 3D and waited five seconds, each time, for an answer that never came
+- 3D discs play through the device's own decoder where possible: both eyes are turned into one ordinary H.264 stream, without a change to the pictures. When a disc or a device does not allow it, the CPU decodes as before
+- 3D on slower TVs: pictures that come too late are left out before the work with them, so that the player can catch up. Reading from network drives makes far less rubbish in memory on systems that need the older way of connecting
+- Damaged and made-up discs: tables that claim to be far larger than they are no longer use up the memory, and a damaged file system is reported as such. Found with a new test that reads thousands of damaged discs
+- Blu-ray menus: a page that presses one of its buttons by itself as soon as it is shown now does so. Before, such a page stayed empty until OK was pressed. Found with a self-made test disc
+- Java menus: a menu that shows itself and then waits to be drawn is drawn; before, the screen stayed empty until the disc asked again or a key was pressed. A disc that waits to be told its background picture has been read is told. Found with self-made test discs
+- Java menus, found with more self-made test discs: a disc that asks to be told when the film reaches a certain time is told; a stop time set by the disc stops the film there; sounds from the disc's sound file play when a Java menu asks for them; the player's menu language and country are there for discs that read them as user preferences; a menu that listens for keys and for a pointer with the same object no longer gets every key twice
+- New setting for boxes on a 4K TV, off by default: discs below 4K go out in 1080p, so that the TV enlarges them itself. Boxes otherwise send 4K all the time and do that before the TV can. The screen switches once when a disc is opened and back when it is closed. Tested on a PC only
+- The log says whether a device has a decoder for Dolby Vision, and for which profiles
+- Made for Android 16 (target API 36): Back works there as before, the picture stays beside the camera hole, and tablets keep the player in landscape. Nothing changes on Android 14 and older
+
 ## 0.15.0
 
 Older TVs

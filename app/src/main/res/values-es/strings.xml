@@ -3,7 +3,7 @@
     <string name="back_again">Pulsa Atrás otra vez para cerrar el disco</string>
     <string name="skipped">Saltado</string>
     <string name="open_file">Abrir ISO o carpeta</string>
-    <string name="pick_iso">Archivo ISO</string>
+    <string name="pick_iso">Archivo ISO o BIN</string>
     <string name="pick_folder">Carpeta con BDMV o VIDEO_TS</string>
     <string name="open_folder">Abrir carpeta de disco</string>
     <string name="network">Red (SMB)</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">No se puede leer el disco: %1$s</string>
     <string name="mono">Mono</string>
     <string name="stereo">Estéreo</string>
+    <string name="side_left">Solo canal izquierdo</string>
+    <string name="side_right">Solo canal derecho</string>
     <string name="surround">Envolvente</string>
     <string name="unlabelled">Sin indicar</string>
     <string name="e_silent">La unidad de red no responde</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">No existe esa carpeta compartida</string>
     <string name="e_no_file">Archivo o carpeta no encontrado</string>
     <string name="e_in_use">Otro programa está usando el archivo</string>
+    <string name="e_places">El servidor no admite más conexiones a esta carpeta. Ciérrala en otros dispositivos o aumenta el número de conexiones simultáneas en el router o NAS</string>
     <string name="e_status">El servidor devuelve el error %1$s</string>
     <string name="e_no_smb2">El servidor no admite SMB 2 o posterior (%1$s)</string>
     <string name="e_no_guest">El servidor no admite invitados. Escribe cuenta y contraseña.</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">El lector no puede leer el disco (%1$s)</string>
     <string name="e_locked_disc">Este disco está protegido contra copia y no es compatible</string>
     <string name="e_css">Este DVD está cifrado (CSS) y no es compatible</string>
-    <string name="e_no_video">No es un disco de vídeo Blu-ray ni DVD</string>
+    <string name="e_no_video">No es un Blu-ray, DVD ni Video CD</string>
+    <string name="e_vcd">Este Video CD solo se puede leer desde una imagen BIN, no desde archivos ISO ni unidades</string>
     <string name="play_folder">▶ Reproducir esta carpeta como disco</string>
     <string name="comments">comentarios</string>
     <string name="lost_pictures">%1$d%% de imágenes perdidas</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">Discos 3D</string>
     <string name="set_rate">Ajustar la pantalla al vídeo</string>
+    <string name="set_enlarge">Ampliar en el televisor</string>
     <string name="set_output">Salida de audio</string>
     <string name="set_later">Retardo del audio</string>
     <string name="set_info">Información de reproducción</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">Automático muestra HDR si la pantalla puede. Elija la otra opción si las películas HDR se ven oscuras.</string>
     <string name="help_three">El 3D necesita un procesador rápido. Si el dispositivo es lento, se usa 2D.</string>
     <string name="help_rate">Movimiento más fluido en pantallas que cambian de frecuencia. Desactívelo si la pantalla se queda en negro un momento.</string>
+    <string name="help_enlarge">Para dispositivos conectados a un televisor 4K: los discos de menos de 4K salen en 1080p y el televisor los amplía. La pantalla queda en negro un momento al abrir o cerrar un disco. No hace falta si la app está en el propio televisor. Se aplica desde el próximo disco.</string>
+    <string name="switching">Cambiando la pantalla…</string>
     <string name="help_output">Automático usa sonido envolvente si la salida HDMI lo admite o el sistema crea audio espacial. Se aplica desde el próximo clip. Passthrough envía Dolby y DTS tal cual a un receptor o barra de sonido.</string>
     <string name="spatial">Audio espacial</string>
     <string name="disc_remote">Mando del disco</string>

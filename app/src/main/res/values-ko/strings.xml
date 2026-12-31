@@ -3,7 +3,7 @@
     <string name="back_again">「뒤로」를 한 번 더 누르면 디스크를 닫습니다</string>
     <string name="skipped">건너뜀</string>
     <string name="open_file">ISO 또는 디스크 폴더 열기</string>
-    <string name="pick_iso">ISO 파일</string>
+    <string name="pick_iso">ISO 또는 BIN 파일</string>
     <string name="pick_folder">BDMV 또는 VIDEO_TS가 있는 폴더</string>
     <string name="open_folder">디스크 폴더 열기</string>
     <string name="network">네트워크(SMB)</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">디스크를 읽을 수 없습니다: %1$s</string>
     <string name="mono">모노</string>
     <string name="stereo">스테레오</string>
+    <string name="side_left">왼쪽 채널만</string>
+    <string name="side_right">오른쪽 채널만</string>
     <string name="surround">서라운드</string>
     <string name="unlabelled">표시 없음</string>
     <string name="e_silent">네트워크 드라이브가 응답하지 않습니다</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">해당 공유 폴더가 없습니다</string>
     <string name="e_no_file">파일 또는 폴더를 찾을 수 없습니다</string>
     <string name="e_in_use">파일이 다른 프로그램에서 사용 중입니다</string>
+    <string name="e_places">이 공유 폴더의 동시 연결 수가 가득 찼습니다. 다른 기기에서 닫거나 공유기 또는 NAS 설정에서 동시 연결 수를 늘리세요</string>
     <string name="e_status">서버 오류 %1$s</string>
     <string name="e_no_smb2">서버가 SMB 2 이상을 지원하지 않습니다(%1$s)</string>
     <string name="e_no_guest">게스트 접속이 허용되지 않습니다. 계정과 비밀번호를 입력하세요.</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">드라이브가 디스크를 읽을 수 없습니다(%1$s)</string>
     <string name="e_locked_disc">복사 방지된 디스크는 지원하지 않습니다</string>
     <string name="e_css">암호화된(CSS) DVD는 지원하지 않습니다</string>
-    <string name="e_no_video">블루레이나 DVD 비디오 디스크가 아닙니다</string>
+    <string name="e_no_video">블루레이, DVD, 비디오 CD가 아닙니다</string>
+    <string name="e_vcd">비디오 CD는 BIN 이미지에서만 재생할 수 있습니다. ISO 파일과 드라이브는 지원하지 않습니다</string>
     <string name="play_folder">▶ 이 폴더를 디스크로 재생</string>
     <string name="comments">코멘터리</string>
     <string name="lost_pictures">프레임 %1$d%% 누락</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D 디스크</string>
     <string name="set_rate">화면 주사율 맞추기</string>
+    <string name="set_enlarge">TV에서 화면 확대</string>
     <string name="set_output">오디오 출력</string>
     <string name="set_later">오디오 지연</string>
     <string name="set_info">재생 정보</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">자동: 화면이 지원하면 HDR로 표시합니다. HDR 영상이 너무 어두우면 다른 쪽을 선택하세요.</string>
     <string name="help_three">3D에는 빠른 프로세서가 필요합니다. 너무 느리면 2D로 바뀝니다.</string>
     <string name="help_rate">주사율을 바꿀 수 있는 화면에서 더 부드럽습니다. 전환할 때 잠깐 검게 되면 끄세요.</string>
+    <string name="help_enlarge">4K TV에 연결한 기기용: 4K 미만 디스크를 1080p로 보내 TV가 직접 확대합니다. 디스크를 열고 닫을 때 잠깐 검게 됩니다. TV 자체에 설치한 경우에는 필요 없습니다. 다음 디스크부터 적용됩니다.</string>
+    <string name="switching">화면을 전환하는 중…</string>
     <string name="help_output">자동: HDMI 기기가 지원하거나 시스템의 공간 음향을 쓸 수 있으면 서라운드로 출력합니다. 다음 영상부터 적용됩니다. Passthrough: Dolby와 DTS를 그대로 앰프나 사운드바로 보냅니다.</string>
     <string name="spatial">공간 음향</string>
     <string name="disc_remote">디스크 리모컨</string>

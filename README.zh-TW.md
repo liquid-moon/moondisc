@@ -1,9 +1,9 @@
 <p align="center"><img src="art/icon.svg" width="112" alt=""></p>
 <h1 align="center">Moondisc</h1>
-<p align="center">在 Android 手機與 Android TV 播放藍光、UHD 藍光和 DVD，並顯示光碟原本的選單。</p>
+<p align="center">在 Android 手機與 Android TV 播放藍光、UHD 藍光、DVD 和 VCD，並顯示光碟原本的選單。</p>
 <p align="center"><a href="README.md">English</a> · 繁體中文</p>
 
-多數 Android 播放器會略過選單，直接播最長的影片。Moondisc 會執行光碟上的選單：藍光的 HDMV 和 BD-J，以及 DVD-Video 的選單。
+多數 Android 播放器會略過選單，直接播最長的影片。Moondisc 會執行光碟上的選單：藍光的 HDMV 和 BD-J，以及 DVD-Video 和 VCD 的選單。
 
 > **只支援未加密的光碟。** Moondisc 沒有任何解密功能，遇到有 AACS（藍光）或 CSS（DVD）加密的光碟會拒絕開啟，市售片大多有加密。也不接受這類功能要求。
 
@@ -11,9 +11,10 @@
 
 ## 功能
 
-- 原始選單：HDMV、BD-J、DVD、彈出選單、動態選單、選單音效
+- 原始選單：HDMV、BD-J、DVD、VCD、彈出選單、動態選單、選單音效
 - 來源：ISO 檔、內有 `BDMV` 或 `VIDEO_TS` 的資料夾（裝置內、USB 隨身碟或硬碟、網路硬碟），以及 USB 光碟機
-- 影片格式：H.264、HEVC、VC-1、MPEG-2（含 DVD 去隔行）；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
+- VCD：用 BIN 映像檔播放（要是每個磁區 2352 位元組的完整映像，不需要 CUE 檔）；左右聲道是不同語言時，可以只聽其中一邊
+- 影片格式：H.264、HEVC、VC-1、MPEG-2、MPEG-1（含 DVD 去隔行）；螢幕支援 HDR 就用 HDR，不支援就轉成一般畫面
 - 音訊格式：Dolby Digital、Dolby Digital Plus、TrueHD、DTS、DTS-HD、MPEG、LPCM，由 App 自己解碼，也可以直通給擴大機
 - 字幕、章節。DVD 和沒有 Java 選單的光碟可以從上次的位置繼續，選單狀態也一併還原；有 Java 選單的光碟，要光碟自己會記位置才能續播
 - 設定：音軌、字幕與光碟選單的語言，緩衝、HDR、3D、音訊輸出、音訊延遲
@@ -55,7 +56,7 @@ Moondisc 透過 **SMB** 開啟網路硬碟裡的光碟，也就是 Windows「共
 | Passthrough | 不支援 | Android 10 以上，加上支援 Dolby 或 DTS 的設備 |
 | 空間音訊 | 不支援 | Android 12L 以上，手機和耳機都要支援 |
 
-CPU 和記憶體是在電腦上模擬後推估的，不是逐台實測。實機只測過 BenQ GV50（Android 14，1080p 藍光順暢，3D 太慢）、Galaxy S24 Ultra（Android 17，4K 和 3D 都能播），以及 2015 年的電視 Sony KD-65X8500C（Android 7，1080p 和 4K HDR 都能播，3D 太慢）。低於最低需求可能還是能裝，但不保證順暢。
+CPU 和記憶體是在電腦上模擬後推估的，不是逐台實測。實機只測過 BenQ GV50（Android 14，1080p 藍光順暢，3D 太慢）、Galaxy S24 Ultra（Android 17，4K 和 3D 都能播）、Galaxy Note10 Lite（Android 13，4K 能播），以及 2015 年的電視 Sony KD-65X8500C（Android 7，1080p 和 4K HDR 都能播，3D 太慢）。低於最低需求可能還是能裝，但不保證順暢。
 
 ## 安裝
 
@@ -68,13 +69,13 @@ CPU 和記憶體是在電腦上模擬後推估的，不是逐台實測。實機�
 ## 使用前要知道
 
 - **4K 光碟需要能解 4K 的裝置。**許多 1080p 投影機和小型播放盒沒有這個能力，App 會直接說明。
-- **3D 由 CPU 解碼**，需要較快的 CPU。跑不動時會自動改用 2D。
+- **3D 會優先用裝置的解碼器**；光碟或裝置不支援時改由 CPU 解碼，需要較快的 CPU。跑不動時會自動改用 2D。
 - **音訊預設以 PCM 輸出**：立體聲，或在 HDMI 設備支援時輸出 5.1、7.1，這時 Dolby Atmos 和 DTS:X 只播放底層的 5.1 或 7.1。在設定裡改成 Passthrough，擴大機會收到光碟上的原始音軌（裝置要能送出）。杜比視界以 HDR10 播放。
 - 使用 Java 選單的光碟第一次開啟要轉換選單程式，較慢的裝置可能要一兩分鐘。
 
 ## 不支援
 
-加密光碟、HD DVD、VCD、子母畫面、文字型字幕（TextST）、BD-Live。光碟上的程式無法連上網路。
+加密光碟、HD DVD、SVCD、子母畫面、文字型字幕（TextST）、BD-Live。光碟上的程式無法連上網路。
 
 ## 編譯
 

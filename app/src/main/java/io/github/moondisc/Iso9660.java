@@ -15,6 +15,7 @@ final class Iso9660 extends Udf {
         int part(long p) { int k = at.length - 1; while (k > 0 && p < from[k]) k--; return k; }
         long end(int k) { return k + 1 < at.length ? from[k + 1] : size; }
     }
+    /** Whole sectors, when this is an image of a CD that has them. */ Raw raw() { return disk instanceof Raw ? (Raw) disk : null; } /** First sector of a file. */ static int place(Node f) { return (int) (((File9) f).at[0] / S); }
     private final Disk disk; private final File9 top; private final Map<Node, Map<String, Node>> known = new IdentityHashMap<Node, Map<String, Node>>();
 
     /** Names as they were, in 16 bits, instead of capitals only. */ private final boolean joliet;
@@ -26,7 +27,7 @@ final class Iso9660 extends Udf {
     }
     /** The file system on a disk, whichever of the two it has. */
     static Udf open(Disk d) throws IOException {
-        IOException no;
+        IOException no; d = Raw.wrap(d);
         try { return new Udf(d); } catch (IOException e) { no = e; }
         byte[] v = new byte[S];
         try { d.read(16L * S, v, 0, S); } catch (IOException e) { throw no; }

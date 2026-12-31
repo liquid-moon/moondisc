@@ -23,4 +23,5 @@ Moondisc reads network drives over SMB, versions 2.0 to 3.0.2, with signing and 
 | Only speaks the old SMB 1 | Turn on SMB 2 or newer in the settings of the router or NAS. |
 | Wrong account or password | On Windows use the account's password, not the PIN. |
 | No list of shared folders | Add the folder's name after the address. |
+| No more connections allowed | Many routers count connections for all devices together, and some allow only five. Raise the number in the settings for SMB or Samba, or disconnect other devices. Connections that were cut off may count for some minutes. |
 | Playback stops to load | Ultra HD discs can need more than 100 Mbps. Use a cable or 5 GHz Wi-Fi. Playback information (under More) shows the reading speed. |

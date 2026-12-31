@@ -58,18 +58,31 @@ public class HVideoDevice extends HScreenDevice {
         for (int i = 0; i < hvcArray.length; i++)
             if (hvct.match(hvcArray[i]) > score)
                 hvc = hvcArray[i];
-        return hvc;
+        return planes(hvc, hvct);
     }
 
     public HVideoConfiguration getBestConfiguration(HVideoConfigTemplate hvcta[]) {
         int score = -1;
         HVideoConfiguration hvc = null;
+        HVideoConfigTemplate by = null;
         for (int i = 0; i < hvcArray.length; i++) 
             for (int j = 0; j < hvcta.length; j++)
-                if (hvcta[j].match(hvcArray[i]) > score)
+                if (hvcta[j].match(hvcArray[i]) > score) {
                     hvc = hvcArray[i];
-        return hvc;
+                    by = hvcta[j];
+                }
+        return planes(hvc, by);
     }
+
+    /** Moondisc: this configuration with the planes a 3D disc asked for. */
+    private synchronized HVideoConfiguration planes(HVideoConfiguration c, HVideoConfigTemplate wish) {
+        Object want = wish == null || c == null || !isProfile5() ? null : HScreenConfigTemplate.planes(wish);
+        if (want == null) return c;
+        for (int i = 0; i < with3d.size(); i++) { HVideoConfiguration x = (HVideoConfiguration) with3d.get(i); if (x.getPixelResolution().equals(c.getPixelResolution()) && x.getPixelAspectRatio().equals(c.getPixelAspectRatio()) && want == x.getConfigTemplate().getPreferenceObject(HVideoConfigTemplateS3D.S3D)) return x; }
+        HVideoConfigTemplateS3D t = new HVideoConfigTemplateS3D(); ((HScreenConfigTemplate) t).copy(c.getConfigTemplate()); t.setPreference(HVideoConfigTemplateS3D.S3D, want, HScreenConfigTemplate.REQUIRED);
+        HVideoConfiguration n = new HVideoConfiguration(t); with3d.add(n); return n;
+    }
+    private final java.util.ArrayList with3d = new java.util.ArrayList();
 
     public HVideoConfiguration getCurrentConfiguration() {
         return hvc;

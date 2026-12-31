@@ -53,6 +53,15 @@ public class UserPreferenceManager {
                 break;
             }
         }
+        if (!p.hasValue()) fromPlayer(p, name);
+    }
+    /** What the player itself knows: the menu language and the country of its settings. */
+    private static void fromPlayer(Preference p, String name) {
+        try {
+            int r = "User Language".equals(name) ? org.videolan.Libbluray.readPSR(18) : "Country Code".equals(name) ? org.videolan.Libbluray.readPSR(19) : 0, n = "User Language".equals(name) ? 3 : 2; if (r == 0) return;
+            char[] c = new char[n]; for (int i = 0; i < n; i++) { c[i] = (char) (r >> (n - 1 - i) * 8 & 255); if (c[i] < 'A' || c[i] > 'z') return; }
+            p.add(new String(c));
+        } catch (Throwable e) { }
     }
 
     public void read(Preference p, Facility facility) {

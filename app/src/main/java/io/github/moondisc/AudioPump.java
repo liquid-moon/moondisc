@@ -17,7 +17,7 @@ final class AudioPump implements Runnable {
     /** Set to send the track undecoded if the output takes it. */ Raw raw;
     /** How far the sound was off when last looked at, in ms. */ private volatile long gap; private volatile long given; private int fixesTold; private long givenTold;
     /** For the log: what became of the sound since the last call. */ String pace() { if (drift == drift) return ""; int f = fixes - fixesTold; long g = given - givenTold; fixesTold = fixes; givenTold = given; return String.format(java.util.Locale.US, ", sound %.1f s, off by %d ms, put right %d times", rate > 0 ? g / (double) rate : 0, gap, f); }
-    void stop() { alive = false; } /** Where the packets come from, instead of the file. */ Feed feed; byte[] index;
+    void stop() { alive = false; } /** Where the packets come from, instead of the file. */ Feed feed; /** What plays, if it is not from a Blu-ray. */ DvdClip clip; byte[] index;
     public void run() {
         if (raw != null && type != 0x80) try { if (direct()) return; } catch (InterruptedException e) { return; } catch (Throwable e) { log.line("sound undecoded stopped: " + e); } finally { try { raw.close(); } catch (RuntimeException ignored) { } }
         long h = 0; try {
@@ -29,7 +29,7 @@ final class AudioPump implements Runnable {
                     if (System.nanoTime() - asked > 1000000000L) { asked = System.nanoTime(); boolean w = mix.stereo(); if (w != wanted) { wanted = w; if (stereo != w) { stereo = w; if (laid > 2) { seeked = false; continue; } } } if (opened && laid > 2) about = about(laid); }
                     if (end) { Thread.sleep(8); continue; } if (!in.next()) { end = true; continue; } if (in.pts >= 0 && in.pts < now - 45000 && type == 0x80) continue; byte[] d = in.data; int from = in.from, size = in.size; long at = in.pts;
                     if (type == 0x83) { size = 0; from = 0; for (int i = 0; i < 24; i++) { if (i > 0 && !in.next()) { end = true; break; } if (size + in.size > batch.length) batch = java.util.Arrays.copyOf(batch, size + in.size + 65536); System.arraycopy(in.data, in.from, batch, size, in.size); size += in.size; } d = batch; } // TrueHD comes in 1200 tiny pieces a second
-                    n = AudioDecoder.decode(h, d, from, size, at, pcm, info); o = 0; if (n <= 0) { n = 0; continue; } if (info[0] >= 0) pts = info[0]; if (info[1] == 7 && n / 7 * 8 <= pcm.length) { n = widen(pcm, n, info[3]); info[1] = 8; }
+                    n = AudioDecoder.decode(h, d, from, size, at, pcm, info); o = 0; if (n <= 0) { n = 0; continue; } if (info[0] >= 0) pts = info[0]; if (info[1] == 7 && n / 7 * 8 <= pcm.length) { n = widen(pcm, n, info[3]); info[1] = 8; } if (clip != null && info[1] == 2) DvdClip.one(pcm, n, clip.side);
                     if (rate != info[2] || channels != info[1] || !opened) { if (opened) out.close(); on = false; opened = out.open((int) info[2], (int) info[1], info[3]); if (!opened && !stereo) { stereo = true; seeked = false; n = o = 0; continue; } if (!opened) { log.line("sound output did not open"); return; } rate = (int) info[2]; channels = (int) info[1]; laid = (int) info[4]; about = about(laid); log.line("sound " + rate + " Hz, " + info[4] + " channels" + (channels < info[4] ? " mixed to stereo" : out.spatial() ? ", spatial audio" : "")); }
                 }
                 long diff = (pts - now) * 100 / 9 - out.delayUs() + Settings.LATER.now() * 1000L; // > 0: this sound belongs later

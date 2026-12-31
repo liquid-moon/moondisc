@@ -111,6 +111,8 @@ final class Ifo {
         for (int i = 0; i < titles.length; i++) { int o = t + 8 + i * 12; Title x = titles[i] = new Title(); x.angles = u8(o + 1); x.chapters = u16(o + 2); x.set = u8(o + 6); x.number = u8(o + 7); }
     }
     private int links, parts;
+    /** Commands and cells of all chains so far. Damaged tables can point to the same large chain thousands of times. */ private int held;
+    private void hold(int n) { if ((held += n) > 300000) throw new IllegalArgumentException("program chains"); }
     /** A damaged file can name any number of entries: no more than there is room for in it. */
     private int fits(int at, int size, int n) { return at < 0 ? 0 : Math.max(0, Math.min(n, (f.length - at) / size)); }
     private void chapters() {
@@ -157,7 +159,7 @@ final class Ifo {
 
     private Pgc pgc(int o) {
         Pgc p = new Pgc();
-        int programs = u8(o + 2), cells = u8(o + 3);
+        int programs = u8(o + 2), cells = u8(o + 3); hold(programs + cells);
         p.ms = time(o + 4);
         for (int i = 0; i < 8; i++) p.audio[i] = u16(o + 0x0C + i * 2);
         for (int i = 0; i < 32; i++) p.sub[i] = i32(o + 0x1C + i * 4);
@@ -194,7 +196,7 @@ final class Ifo {
         }
         return p;
     }
-    private long[] commands(int o, int n) { long[] c = new long[n]; for (int i = 0; i < n; i++) c[i] = (long) i32(o + i * 8) << 32 | i32(o + i * 8 + 4) & 0xFFFFFFFFL; return c; }
+    private long[] commands(int o, int n) { hold(n); long[] c = new long[n]; for (int i = 0; i < n; i++) c[i] = (long) i32(o + i * 8) << 32 | i32(o + i * 8 + 4) & 0xFFFFFFFFL; return c; }
 
     /** Colours are stored as in the video, brightness first. */
     private static int rgb(int y, int cr, int cb) {

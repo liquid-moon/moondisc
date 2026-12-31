@@ -5,7 +5,7 @@
     <string name="back_again">Press Back again to close the disc</string>
     <string name="skipped">Skipped</string>
     <string name="open_file">Open ISO or disc folder</string>
-    <string name="pick_iso">ISO file</string>
+    <string name="pick_iso">ISO or BIN file</string>
     <string name="pick_folder">Folder with BDMV or VIDEO_TS</string>
     <string name="open_folder">Open disc folder</string>
     <string name="network">Network (SMB)</string>
@@ -132,6 +132,8 @@
     <string name="disc_lost">The disc cannot be read: %1$s</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
+    <string name="side_left">Left channel only</string>
+    <string name="side_right">Right channel only</string>
     <string name="surround">Surround</string>
     <string name="unlabelled">Not labelled</string>
     <string name="e_silent">The network drive does not answer</string>
@@ -152,6 +154,7 @@
     <string name="e_no_share">There is no such shared folder</string>
     <string name="e_no_file">File or folder not found</string>
     <string name="e_in_use">The file is in use by another program</string>
+    <string name="e_places">The server allows no more connections to this folder. Close it on other devices, or raise the number of simultaneous connections in the router or NAS</string>
     <string name="e_status">The server reports error %1$s</string>
     <string name="e_no_smb2">The server does not support SMB 2 or newer (%1$s)</string>
     <string name="e_no_guest">The server does not allow guests. Enter an account and password.</string>
@@ -176,7 +179,8 @@
     <string name="usb_error">The drive cannot read the disc (%1$s)</string>
     <string name="e_locked_disc">This disc is copy-protected and is not supported</string>
     <string name="e_css">This DVD is encrypted (CSS) and is not supported</string>
-    <string name="e_no_video">This is not a Blu-ray or DVD video disc</string>
+    <string name="e_no_video">This is not a Blu-ray, DVD or Video CD</string>
+    <string name="e_vcd">This Video CD can only be read from a BIN image, not from ISO files or drives</string>
     <string name="play_folder">▶ Play this folder as a disc</string>
     <string name="comments">commentary</string>
     <string name="lost_pictures">%1$d%% of pictures left out</string>
@@ -211,6 +215,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D discs</string>
     <string name="set_rate">Match screen to film rate</string>
+    <string name="set_enlarge">Let the TV enlarge</string>
     <string name="set_output">Audio output</string>
     <string name="set_later">Audio delay</string>
     <string name="set_info">Playback information</string>
@@ -231,6 +236,8 @@
     <string name="help_hdr">Automatic shows HDR when the screen can. Choose the other if HDR films look too dark.</string>
     <string name="help_three">3D needs a fast processor. If the device is too slow, 2D is used.</string>
     <string name="help_rate">Smoother motion on screens that can change their rate. Switch off if the screen goes black for a moment.</string>
+    <string name="help_enlarge">For boxes on a 4K TV: discs below 4K are sent in 1080p, so that the TV enlarges them itself. The screen goes black for a moment when a disc is opened or closed. Not needed when the app runs on the TV itself. Applies from the next disc.</string>
+    <string name="switching">Switching the screen…</string>
     <string name="help_output">Automatic uses surround sound when an HDMI output takes it or the system makes spatial audio from it. Applies from the next clip. Passthrough sends Dolby and DTS as they are to a receiver or sound bar.</string>
     <string name="spatial">Spatial audio</string>
     <string name="disc_remote">Disc remote</string>

@@ -10,7 +10,7 @@ import java.util.*;
  * Every sector of the DVD (2048 bytes) becomes 13 transport packets, so any place can be found by counting.
  * Time stamps, which start again with every recording on the disc, are changed to run on from cell to cell.
  */
-final class DvdClip {
+class DvdClip {
     static final int PACKETS = 13, UNIT = PACKETS * 192, VIDEO = 0x1011, NAV = 0x00F0, SUB = 0x1200, SOUND = 0x1100;
     /** 90 kHz time stamp that stands for the start. Not 0, as sound may begin a little before the picture. */ static final long ZERO = 90000;
 
@@ -21,6 +21,9 @@ final class DvdClip {
     final boolean wide, pal;
     /** Sound tracks: packet id and kind, see AudioDecoder. */ final Map<Integer, Integer> sounds;
     final Piece[] pieces;
+    /** Which side of a stereo track is heard, from both speakers: 0 = as it is, 1 = left, 2 = right. Many Video CDs have one language on each side. */ volatile int side;
+    static void one(short[] s, int n, int side) { if (side != 0) for (int i = 0; i + 1 < n; i += 2) s[i] = s[i + 1] = s[i + side - 1]; }
+    /** For the information on the screen. */ String form() { return "MPEG-2"; } String size() { return pal ? "720×576" : "720×480"; }
     final int sectors;
     /** Length in milliseconds. */ final long ms;
     /** A still picture follows: sound that is longer than the clip is played to its end first. */ boolean waits;
@@ -38,6 +41,9 @@ final class DvdClip {
         for (Piece p : this.pieces) { p.at = n; n += p.count; }
         sectors = n;
     }
+
+    /** For clips of another kind, which read themselves. */
+    protected DvdClip(long ms, boolean wide, boolean pal, Map<Integer, Integer> sounds, DvdOverlay overlay, int sectors) { vob = null; pieces = new Piece[0]; units = new int[0]; this.ms = ms; this.wide = wide; this.pal = pal; this.sounds = sounds; this.overlay = overlay; this.sectors = sectors; }
 
     private Piece piece(int sector) { Piece r = null; for (Piece p : pieces) { if (p.at > sector) break; r = p; } return r; }
 
@@ -124,13 +130,13 @@ final class DvdClip {
         else if (sub >= 0x80 && sub < 0xA8 && end - from > 4) w.put(SOUND + sub, head(t), b, from + 4, end - from - 4, true);
     }
     /** The start of a packet with its time stamp. */
-    private static byte[] head(long t) {
+    static byte[] head(long t) {
         if (t < 0) return new byte[]{0, 0, 1, (byte) 0xBD, 0, 0, (byte) 0x80, 0, 0};
         return new byte[]{0, 0, 1, (byte) 0xBD, 0, 0, (byte) 0x80, (byte) 0x80, 5, (byte) (0x21 | t >> 29 & 14), (byte) (t >> 22), (byte) (1 | t >> 14 & 254), (byte) (t >> 7), (byte) (1 | t << 1 & 254)};
     }
 
     /** Fills one unit with transport packets. */
-    private static final class Writer {
+    static final class Writer {
         private final byte[] out; private int n;
         Writer(byte[] out) { this.out = out; }
         void put(int pid, byte[] head, byte[] b, int o, int len, boolean begin) {
@@ -155,7 +161,7 @@ final class DvdClip {
         Vob(Udf disc, List<Udf.Node> files) { this.disc = disc; this.files = files.toArray(new Udf.Node[0]); }
         int sectors() { long n = 0; for (Udf.Node f : files) n += f.size / 2048; return (int) n; }
         void read(int sector, byte[] b, int o, int count) throws IOException {
-            long at = sector * 2048L; int n = count * 2048;
+            long at = sector * 2048L; int n = count * 2048; if (at < 0) throw new IOException(L.t("e_cut"));
             for (Udf.Node f : files) {
                 if (at >= f.size) { at -= f.size; continue; }
                 int k = (int) Math.min(n, f.size - at);
@@ -167,7 +173,7 @@ final class DvdClip {
         }
         /** The beginning of a sector, without reading ahead. */
         void peek(int sector, byte[] b) throws IOException {
-            long at = sector * 2048L;
+            long at = sector * 2048L; if (at < 0) throw new IOException(L.t("e_cut"));
             for (Udf.Node f : files) { if (at >= f.size) { at -= f.size; continue; } disc.peek(f, at, b); return; }
         }
     }

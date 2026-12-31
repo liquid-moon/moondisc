@@ -185,8 +185,10 @@ public abstract class BDHandler implements Player, ServiceContentHandler {
 
     public void setStopTime(Time stopTime) {
         checkUnrealized();
-        // TODO: actually stopping when stop time is hit needs to be implemented
         this.stopTime = stopTime;
+        if (stopTime != null && stopTime != Clock.RESET) synchronized (stopLock) {
+            if (stopWatch == null) { stopWatch = new Thread("stop time") { public void run() { watchStopTime(); } }; stopWatch.setDaemon(true); stopWatch.start(); }
+        }
 
         postStopTimeChangeEvent();
     }
@@ -233,6 +235,21 @@ public abstract class BDHandler implements Player, ServiceContentHandler {
             throw new ClockStoppedException();
         return getMediaTime();
     }
+
+    private final Object stopLock = new Object(); private Thread stopWatch; private volatile boolean stopAtTime;
+    /** Stops the film when it reaches the stop time a disc has set, and forgets that time, so that playing can go on from there. */
+    private void watchStopTime() {
+        try {
+            for (int idle = 0; ; ) {
+                try { Thread.sleep(40); } catch (InterruptedException e) { }
+                Time t = stopTime; if (isClosed || t == null || t == Clock.RESET) return;
+                if (state != Started) { if (++idle > 15000) return; continue; }
+                idle = 0;
+                if (getMediaNanoseconds() >= t.getNanoseconds()) { stopTime = Clock.RESET; stopAtTime = true; commandQueue.put(new PlayerAction(this, PlayerAction.ACTION_STOP, null)); return; }
+            }
+        } finally { synchronized (stopLock) { stopWatch = null; } Time t = stopTime; if (!isClosed && t != null && t != Clock.RESET && state == Started) setStopTimeAgain(); }
+    }
+    private void setStopTimeAgain() { synchronized (stopLock) { if (stopWatch == null) { stopWatch = new Thread("stop time") { public void run() { watchStopTime(); } }; stopWatch.setDaemon(true); stopWatch.start(); } } }
 
     public abstract Time getDuration();
 
@@ -535,11 +552,13 @@ public abstract class BDHandler implements Player, ServiceContentHandler {
     }
 
     private boolean doStopAction() {
+        boolean atTime = stopAtTime; stopAtTime = false;
         switch (state) {
         case Started:
             ControllerErrorEvent error = doStop(false);
             if (error == null) {
                 state = Prefetched;
+                if (atTime) notifyListeners(new javax.media.StopAtTimeEvent(this, Started, Prefetched, Prefetched, getMediaTime())); else
                 notifyListeners(new StopByRequestEvent(this, Started, Prefetched, Prefetched, getMediaTime()));
             } else {
                 notifyListeners(error);

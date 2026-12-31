@@ -3,7 +3,7 @@
     <string name="back_again">Zum Schließen der Disc noch einmal Zurück drücken</string>
     <string name="skipped">Übersprungen</string>
     <string name="open_file">ISO oder Ordner öffnen</string>
-    <string name="pick_iso">ISO-Datei</string>
+    <string name="pick_iso">ISO- oder BIN-Datei</string>
     <string name="pick_folder">Ordner mit BDMV oder VIDEO_TS</string>
     <string name="open_folder">Disc-Ordner öffnen</string>
     <string name="network">Netzwerk (SMB)</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">Disc nicht lesbar: %1$s</string>
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
+    <string name="side_left">Nur linker Kanal</string>
+    <string name="side_right">Nur rechter Kanal</string>
     <string name="surround">Surround</string>
     <string name="unlabelled">Ohne Angabe</string>
     <string name="e_silent">Das Netzlaufwerk antwortet nicht</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">Diese Freigabe gibt es nicht</string>
     <string name="e_no_file">Datei oder Ordner nicht gefunden</string>
     <string name="e_in_use">Die Datei wird von einem anderen Programm benutzt</string>
+    <string name="e_places">Der Server lässt keine weiteren Verbindungen zu diesem Ordner zu. Auf anderen Geräten schließen oder im Router oder NAS mehr gleichzeitige Verbindungen erlauben</string>
     <string name="e_status">Der Server meldet Fehler %1$s</string>
     <string name="e_no_smb2">Der Server unterstützt SMB 2 oder neuer nicht (%1$s)</string>
     <string name="e_no_guest">Gäste sind nicht erlaubt. Bitte Konto und Passwort eingeben.</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">Das Laufwerk kann die Disc nicht lesen (%1$s)</string>
     <string name="e_locked_disc">Diese Disc ist kopiergeschützt und wird nicht unterstützt</string>
     <string name="e_css">Diese DVD ist verschlüsselt (CSS) und wird nicht unterstützt</string>
-    <string name="e_no_video">Das ist keine Blu-ray- oder DVD-Video-Disc</string>
+    <string name="e_no_video">Das ist keine Blu-ray, DVD oder Video-CD</string>
+    <string name="e_vcd">Video-CDs lassen sich nur als BIN-Abbild abspielen, nicht als ISO-Datei oder vom Laufwerk</string>
     <string name="play_folder">▶ Diesen Ordner als Disc abspielen</string>
     <string name="comments">Kommentar</string>
     <string name="lost_pictures">%1$d%% der Bilder ausgelassen</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D-Discs</string>
     <string name="set_rate">Bildrate anpassen</string>
+    <string name="set_enlarge">Fernseher vergrößert</string>
     <string name="set_output">Audioausgabe</string>
     <string name="set_later">Audioverzögerung</string>
     <string name="set_info">Wiedergabe-Infos</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">Automatisch zeigt HDR, wenn der Bildschirm es kann. Die andere Wahl hilft, wenn HDR-Filme zu dunkel sind.</string>
     <string name="help_three">3D braucht einen schnellen Prozessor. Ist das Gerät zu langsam, wird 2D verwendet.</string>
     <string name="help_rate">Flüssigere Bewegung auf Bildschirmen mit wechselbarer Rate. Ausschalten, wenn das Bild kurz schwarz wird.</string>
+    <string name="help_enlarge">Für Boxen an einem 4K-Fernseher: Discs unter 4K werden in 1080p ausgegeben, und der Fernseher vergrößert sie selbst. Beim Öffnen und Schließen wird das Bild kurz schwarz. Nicht nötig, wenn die App auf dem Fernseher selbst läuft. Gilt ab der nächsten Disc.</string>
+    <string name="switching">Bildschirm wird umgeschaltet…</string>
     <string name="help_output">Automatisch nutzt Surround, wenn der HDMI-Ausgang es kann oder das System daraus 3D-Audio macht. Gilt ab dem nächsten Clip. Passthrough gibt Dolby und DTS unverändert an Receiver oder Soundbar.</string>
     <string name="spatial">3D-Audio</string>
     <string name="disc_remote">Disc-Fernbedienung</string>

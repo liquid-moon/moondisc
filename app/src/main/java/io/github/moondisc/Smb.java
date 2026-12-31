@@ -6,6 +6,7 @@ import java.io.*; import java.net.*; import java.nio.ByteBuffer; import java.nio
 final class Smb implements Closeable {
     static final class Entry { String name; boolean dir; long size; }
     static final class Handle { byte[] id; long size; int tree; }
+    /** The server allows no more connections to this folder. */ private static final int FULL = 0xC000009A;
     static final class Failure extends IOException { final int status; Failure(int s, String m) { super(m); status = s; } boolean login() { return status == 0xC000006D || status == 0xC000006E || status == 0xC0000022 || status == 0xC0000071 || status == 0xC0000072 || status == 0xC0000234 || status == 0xC0000224; } }
     /** One request under way. */
     static final class Call { private byte[] answer; private IOException bad; private final CountDownLatch done = new CountDownLatch(1); private boolean signed, sealed; private final Smb on; private final long sent = System.nanoTime(); Call(Smb s) { on = s; } boolean finished() { return done.getCount() == 0; }
@@ -26,7 +27,7 @@ final class Smb implements Closeable {
     private static IOException unreachable(String host, Exception e) { String s = e.getMessage(); Throwable c = e.getCause(); if (c != null && c.getMessage() != null) s = c.getMessage(); return new IOException(L.t("e_no_connect", host) + (s == null ? "" : " (" + s + ")"), e); }
     private static void thread(String n, Runnable r) { Thread t = new Thread(r, n); t.setDaemon(true); t.setPriority(Thread.NORM_PRIORITY + 1); t.start(); }
     /** Whether the drive allows more requests now without waiting. */ boolean spare() { synchronized (open) { return credits > (big ? 8 : 1); } }
-    boolean alive() { return !dead; } int readSize() { return Math.min(maxRead, big ? 1 << 20 : 65536); } String about() { return "SMB " + (dialect >> 8) + "." + (dialect >> 4 & 15) + ((dialect & 15) != 0 ? "." + (dialect & 15) : "") + (encrypt ? " encrypted" : sign ? " signed" : ""); }
+    boolean alive() { return !dead; } int readSize() { return Math.min(maxRead, big ? 1 << 20 : 65536); } String about() { return "SMB " + (dialect >> 8) + "." + (dialect >> 4 & 15) + ((dialect & 15) != 0 ? "." + (dialect & 15) : "") + (plain != null ? " (plain socket)" : "") + (encrypt ? " encrypted" : sign ? " signed" : ""); }
     public void close() { fail(new IOException(L.t("e_closed"))); }
     private void fail(IOException e) { List<Call> l; synchronized (open) { if (dead) return; dead = true; why = e; l = new ArrayList<Call>(open.values()); open.clear(); open.notifyAll(); } out.add(new byte[0]); try { if (plain != null) plain.close(); else channel.close(); } catch (IOException ignored) { } for (Call c : l) { c.bad = new IOException(L.t("e_dropped"), e); c.done.countDown(); } }
 
@@ -51,11 +52,12 @@ final class Smb implements Closeable {
     }
     /** The one who asked learns the reason; the connection ends for everybody. */
     private IOException forged(Call c) { c.bad = new IOException(L.t("e_signature")); c.done.countDown(); return c.bad; }
-    private void full(byte[] b, int n) throws IOException { for (int o = 0; o < n; ) { if (!in.hasRemaining()) { in.clear(); int r; if (plain != null) { byte[] some = new byte[1 << 16]; r = plain.getInputStream().read(some); if (r > 0) in.put(some, 0, r); } else r = channel.read(in); in.flip(); if (r < 0) throw new EOFException(L.t("e_dropped")); heard = System.nanoTime(); continue; } int c = Math.min(n - o, in.remaining()); in.get(b, o, c); o += c; } }
+    /** Kept: a new one each time was more rubbish than a TV with two processor cores can clear away beside a film. */ private byte[] some;
+    private void full(byte[] b, int n) throws IOException { for (int o = 0; o < n; ) { if (!in.hasRemaining()) { in.clear(); int r; if (plain != null) { if (n - o >= 4096) { /* most of what comes is film: straight to where it belongs */ r = plain.getInputStream().read(b, o, n - o); in.flip(); if (r < 0) throw new EOFException(L.t("e_dropped")); heard = System.nanoTime(); o += r; continue; } if (some == null) some = new byte[1 << 16]; r = plain.getInputStream().read(some); if (r > 0) in.put(some, 0, r); } else r = channel.read(in); in.flip(); if (r < 0) throw new EOFException(L.t("e_dropped")); heard = System.nanoTime(); continue; } int c = Math.min(n - o, in.remaining()); in.get(b, o, c); o += c; } }
     private static int status(byte[] m) { return (int) le(m, 8, 4); }
     private byte[] ask(int cmd, int tree, byte[] body, int payload, String what) throws IOException { byte[] m = send(cmd, tree, body, payload).get(); int s = status(m); if (s != 0 && s != 0x80000005) throw failure(s, what); if (m.length < 64 + (cmd == CREATE ? 80 : cmd == IOCTL ? 48 : cmd == TREE ? 16 : 8)) throw new IOException(L.t("e_data")); return m; }
     private static Failure failure(int s, String what) {
-        String t; switch (s) { case 0xC000006D: t = L.t("e_login"); break; case 0xC0000022: t = L.t("e_denied"); break; case 0xC000006E: t = L.t("e_restricted"); break; case 0xC0000071: case 0xC0000224: t = L.t("e_expired"); break; case 0xC0000072: t = L.t("e_disabled"); break; case 0xC0000234: t = L.t("e_locked"); break; case 0xC00000CC: t = L.t("e_no_share"); break; case 0xC0000034: case 0xC000003A: t = L.t("e_no_file"); break; case 0xC0000043: t = L.t("e_in_use"); break; default: t = L.t("e_status", String.format(Locale.US, "%08X", s)); } return new Failure(s, what + t);
+        String t; switch (s) { case 0xC000006D: t = L.t("e_login"); break; case 0xC0000022: t = L.t("e_denied"); break; case 0xC000006E: t = L.t("e_restricted"); break; case 0xC0000071: case 0xC0000224: t = L.t("e_expired"); break; case 0xC0000072: t = L.t("e_disabled"); break; case 0xC0000234: t = L.t("e_locked"); break; case 0xC00000CC: t = L.t("e_no_share"); break; case 0xC0000034: case 0xC000003A: t = L.t("e_no_file"); break; case 0xC0000043: t = L.t("e_in_use"); break; case FULL: case 0xC00000D0: t = L.t("e_places"); break; default: t = L.t("e_status", String.format(Locale.US, "%08X", s)); } return new Failure(s, what + t);
     }
 
     // ---- signing in
@@ -78,7 +80,7 @@ final class Smb implements Closeable {
 
     // ---- files
     int tree(String share) throws IOException {
-        byte[] p = ("\\\\" + host + "\\" + share).getBytes("UTF-16LE"); ByteArrayOutputStream b = new ByteArrayOutputStream(); put(b, 9, 2); put(b, 0, 2); put(b, 72, 2); put(b, p.length, 2); b.write(p, 0, p.length); byte[] m = ask(TREE, 0, b.toByteArray(), 0, "\"" + share + "\": "); if ((le(m, 68, 4) & 0x8000) != 0 && !encrypt) { if (!sealable) throw new IOException(L.t("e_share_cipher")); encrypt = true; } return (int) le(m, 36, 4);
+        byte[] p = ("\\\\" + host + "\\" + share).getBytes("UTF-16LE"); ByteArrayOutputStream b = new ByteArrayOutputStream(); put(b, 9, 2); put(b, 0, 2); put(b, 72, 2); put(b, p.length, 2); b.write(p, 0, p.length); byte[] m; for (int go = 0; ; go++) try { m = ask(TREE, 0, b.toByteArray(), 0, "\"" + share + "\": "); break; } catch (Failure e) { /* full: a connection that has just ended may still be counted */ if (e.status != FULL || go == 4 || dead) throw e; try { Thread.sleep(600); } catch (InterruptedException x) { throw new java.io.InterruptedIOException(); } } if ((le(m, 68, 4) & 0x8000) != 0 && !encrypt) { if (!sealable) throw new IOException(L.t("e_share_cipher")); encrypt = true; } return (int) le(m, 36, 4);
     }
     Handle open(int tree, String path, boolean dir) throws IOException {
         byte[] p = path.replace('/', '\\').getBytes("UTF-16LE"); ByteArrayOutputStream b = new ByteArrayOutputStream(); put(b, 57, 2); put(b, 0, 2); put(b, 2, 4); put(b, 0, 8); put(b, 0, 8); put(b, path.equals("srvsvc") ? 0x12019F : dir ? 0x100081 : 0x120089, 4); put(b, 0, 4); put(b, 7, 4); put(b, 1, 4); put(b, dir ? 1 : path.equals("srvsvc") ? 0 : 0x40, 4); put(b, 120, 2); put(b, p.length, 2); put(b, 0, 8); b.write(p, 0, p.length); if (p.length == 0) put(b, 0, 2);

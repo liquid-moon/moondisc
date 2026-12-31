@@ -41,6 +41,7 @@ class DvdCore extends Core {
     }
     /** What the user wants: languages of sound, subtitles and menus, and whether subtitles start switched on. Before start. */
     void prefer(String sound, String subs, String menu, boolean on) { vm.s[16] = code(sound); vm.s[18] = code(subs); vm.s[0] = code(menu); if (on) vm.s[2] = 64; }
+    /** Pictures in 1000 seconds: a disc is for one TV system. */ int rate() { return main.menu.pal || sets.length > 1 && sets[1] != null && sets[1].film.pal ? 25000 : 29970; }
     static boolean is(Udf d) throws IOException { return d.find("VIDEO_TS/VIDEO_TS.IFO") != null; }
     /** The region a player bought in this country has. */
     private static int region(String c) {

@@ -3,7 +3,7 @@
     <string name="back_again">もう一度「戻る」を押すとディスクを閉じます</string>
     <string name="skipped">スキップしました</string>
     <string name="open_file">ISO・ディスクフォルダーを開く</string>
-    <string name="pick_iso">ISOファイル</string>
+    <string name="pick_iso">ISO／BINファイル</string>
     <string name="pick_folder">BDMVかVIDEO_TSのあるフォルダー</string>
     <string name="open_folder">ディスクフォルダーを開く</string>
     <string name="network">ネットワーク（SMB）</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">ディスクを読み込めません：%1$s</string>
     <string name="mono">モノラル</string>
     <string name="stereo">ステレオ</string>
+    <string name="side_left">左チャンネルのみ</string>
+    <string name="side_right">右チャンネルのみ</string>
     <string name="surround">サラウンド</string>
     <string name="unlabelled">表記なし</string>
     <string name="e_silent">ネットワークドライブが応答しません</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">その共有フォルダーはありません</string>
     <string name="e_no_file">ファイルまたはフォルダーが見つかりません</string>
     <string name="e_in_use">ファイルは別のプログラムで使用中です</string>
+    <string name="e_places">この共有フォルダーは同時接続数の上限に達しています。ほかの機器で閉じるか、ルーターや NAS の設定で同時接続数を増やしてください</string>
     <string name="e_status">サーバーエラー %1$s</string>
     <string name="e_no_smb2">サーバーはSMB 2以降に対応していません（%1$s）</string>
     <string name="e_no_guest">ゲスト接続は許可されていません。アカウントとパスワードを入力してください。</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">ドライブがディスクを読み取れません（%1$s）</string>
     <string name="e_locked_disc">このディスクはコピー保護されているため対応していません</string>
     <string name="e_css">このDVDは暗号化（CSS）されているため対応していません</string>
-    <string name="e_no_video">Blu-rayやDVDのビデオディスクではありません</string>
+    <string name="e_no_video">ブルーレイ、DVD、ビデオ CD ではありません</string>
+    <string name="e_vcd">ビデオ CD は BIN イメージからのみ再生できます。ISO ファイルとドライブには対応していません</string>
     <string name="play_folder">▶ このフォルダーをディスクとして再生</string>
     <string name="comments">音声解説</string>
     <string name="lost_pictures">%1$d%% のコマを表示できず</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D ディスク</string>
     <string name="set_rate">画面を映像のレートに合わせる</string>
+    <string name="set_enlarge">テレビ側で拡大する</string>
     <string name="set_output">音声出力</string>
     <string name="set_later">音声の遅延</string>
     <string name="set_info">再生情報</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">自動：対応画面では HDR で表示します。HDR 映像が暗すぎるときは、もう一方を選んでください。</string>
     <string name="help_three">3D には高速なプロセッサーが必要です。間に合わないときは 2D になります。</string>
     <string name="help_rate">レートを変えられる画面では動きが滑らかになります。切り替え時に一瞬黒くなる場合はオフにしてください。</string>
+    <string name="help_enlarge">4K テレビにつないだ機器向け：4K 未満のディスクを 1080p で出力し、テレビに拡大させます。ディスクの開閉時に一瞬黒くなります。テレビ本体で使う場合は不要です。次のディスクから有効です。</string>
+    <string name="switching">画面を切り替えています…</string>
     <string name="help_output">自動：HDMI 機器が対応しているか、システムの空間オーディオが使えるときはサラウンドで出力します。次の映像から有効です。Passthrough：Dolby と DTS をそのままアンプやサウンドバーへ送ります。</string>
     <string name="spatial">空間オーディオ</string>
     <string name="disc_remote">ディスクリモコン</string>

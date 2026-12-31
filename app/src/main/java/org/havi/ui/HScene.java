@@ -381,8 +381,11 @@ public class HScene extends Container implements HComponentOrdering {
     }
 
     public void setVisible(boolean visible) {
-        if (visible == isVisible())
+        if (visible == isVisible()) {
+            // a scene counts as visible from the start here; a disc that shows it and then waits to be drawn would wait for ever
+            if (visible) repaint();
             return;
+        }
         super.setVisible(visible);
 
         /*

@@ -12,4 +12,7 @@ keystore.properties
 # discs do not either
 *.iso
 *.m2ts
+*.bin
+*.img
+*.cue
 __pycache__/

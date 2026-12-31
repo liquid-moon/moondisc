@@ -12,11 +12,14 @@ BD-J menus are Java programs written for a disc player. The first time a disc is
 | · `Converter`, `Linker` | JAR to DEX; lists what a program asks for and does not find |
 | · `Ifo`, `DvdCore`, `DvdVm` | DVD: the tables, the player, and the commands of menus |
 | · `DvdClip`, `DvdOverlay` | DVD: recordings handed on as if they were Blu-ray clips; subtitles and buttons |
+| · `VcdCore`, `VcdClip`, `Raw` | Video CD: the lists that make its menus, its tracks handed on in the same way, and CD images with whole sectors |
 | · `Iso9660`, `Folder`, `Optical`, `UsbDrives` | Other sources: older disc images, folders, and drives on USB |
 | · `Hdmv` | HDMV menus: navigation commands, button pages, animations |
 | · `GpuBackend`, `CpuBackend`, `MenuRenderer` | Drawing the recorded commands; HDR to SDR |
 | · `CodecPlayer`, `Decoder`, `SoftVideo`, `Painter` | Video: hardware decoders, and FFmpeg for VC-1 |
 | · `Stereo`, `Eye` | 3D discs |
+| · `Merge` | 3D discs for the device's own decoder: both eyes as one H.264 stream |
+| · `Output` | Which way a box sends the picture to the TV |
 | · `AudioReader`, `AudioPump`, `AudioDecoder`, `TrackOut` | Sound, and keeping the picture in step with it |
 | · `Subs`, `SoundBank`, `SoundPlayer` | Subtitles and menu sounds |
 | · `Smb`, `Net`, `Vault`, `SignIn` | Network drives, browsing, stored passwords, signing in on a TV |
@@ -27,7 +30,7 @@ BD-J menus are Java programs written for a disc player. The first time a disc is
 | `bdjrt` | The replacement for AWT and RMI |
 | `com/android/dx`, `org/objectweb/asm` | JAR to DEX tools |
 
-`native/` holds the C code between Java and the decoders. `tests/run.sh` checks the interface, every language and the link parser on a PC.
+`native/` holds the C code between Java and the decoders. `tests/run.sh` checks the interface, every language and the link parser on a PC. It also reads thousands of damaged discs, made by `BrokenTest`: each has a kind and a number, and the same two always give the same damage, so a failure can be repeated (see the top of that file). The decoders in C are not part of this.
 
 ## Limits on purpose
 

@@ -1,9 +1,9 @@
 <p align="center"><img src="art/icon.svg" width="112" alt=""></p>
 <h1 align="center">Moondisc</h1>
-<p align="center">Plays Blu-ray, Ultra HD Blu-ray and DVD on Android and Android TV, with the disc's own menus.</p>
+<p align="center">Plays Blu-ray, Ultra HD Blu-ray, DVD and Video CD on Android and Android TV, with the disc's own menus.</p>
 <p align="center">English · <a href="README.zh-TW.md">繁體中文</a></p>
 
-Most Android players skip a disc's menu and jump to the longest video. Moondisc runs the menus that are on the disc: HDMV and BD-J on Blu-ray, and the menus of DVD-Video.
+Most Android players skip a disc's menu and jump to the longest video. Moondisc runs the menus that are on the disc: HDMV and BD-J on Blu-ray, and the menus of DVD-Video and Video CD.
 
 > **Unencrypted discs only.** Moondisc has no way to decrypt anything, and it refuses discs that carry AACS (Blu-ray) or CSS (DVD). Most discs from a shop do. Please do not ask for it.
 
@@ -11,9 +11,10 @@ This is a beta. See [what has been tested](docs/STATUS.md).
 
 ## What it does
 
-- Original menus: HDMV, BD-J and DVD, pop-up menus, animated menus and menu sounds
+- Original menus: HDMV, BD-J, DVD and Video CD, pop-up menus, animated menus and menu sounds
 - From ISO files and from folders with `BDMV` or `VIDEO_TS`, on the device, on USB sticks and disks or on a network drive, and from a disc drive on USB
-- Films in H.264, HEVC, VC-1 and MPEG-2, with interlaced DVD pictures put together; HDR on HDR screens, converted to normal range on others
+- Video CDs from BIN images (whole sectors of 2352 bytes; the CUE file is not needed). With one language on each side of the stereo sound, either side can be heard alone
+- Films in H.264, HEVC, VC-1, MPEG-2 and MPEG-1, with interlaced DVD pictures put together; HDR on HDR screens, converted to normal range on others
 - Dolby Digital, Dolby Digital Plus, TrueHD, DTS, DTS-HD, MPEG and LPCM sound, decoded by the app itself or passed through to a receiver
 - Subtitles and chapters. DVDs and discs without Java go on where you stopped, menus included; discs with a Java menu do when the disc itself remembers the place
 - Settings for the languages of sound, subtitles and disc menus, buffering, HDR, 3D, audio output and audio delay
@@ -55,7 +56,7 @@ Connect the drive before or after starting the app, choose **USB disc drive** an
 | Passthrough | No | Android 10 or newer, and equipment that takes Dolby or DTS |
 | Spatial audio | No | Android 12L or newer, with a phone and headphones that support it |
 
-CPU and memory are estimates from simulations on a PC, not from trying many devices. The devices tried are the BenQ GV50 (Android 14; Blu-ray at 1080p runs smoothly, 3D is too slow), the Galaxy S24 Ultra (Android 17; 4K and 3D play) and the Sony KD-65X8500C, a TV of 2015 (Android 7; 1080p and 4K HDR play, 3D is too slow). Lesser devices may still install the app, but may not play smoothly.
+CPU and memory are estimates from simulations on a PC, not from trying many devices. The devices tried are the BenQ GV50 (Android 14; Blu-ray at 1080p runs smoothly, 3D is too slow), the Galaxy S24 Ultra (Android 17; 4K and 3D play), the Galaxy Note10 Lite (Android 13; 4K plays) and the Sony KD-65X8500C, a TV of 2015 (Android 7; 1080p and 4K HDR play, 3D is too slow). Lesser devices may still install the app, but may not play smoothly.
 
 ## Install
 
@@ -68,13 +69,13 @@ Download the APK from the Releases page and open it. On a TV, send the file over
 ## Good to know
 
 - **4K discs need a device with a 4K decoder.** Many 1080p projectors and small boxes have none; the app then says so.
-- **3D is decoded by the CPU** and needs a fast one. When the device is too slow, the app changes to 2D.
+- **3D goes through the device's own decoder** when the disc and the device allow it, and is otherwise decoded by the CPU, which has to be fast. When the device is too slow, the app changes to 2D.
 - **Sound leaves the device as PCM** by default: stereo, or 5.1 and 7.1 when an HDMI output takes it. Dolby Atmos and DTS:X then play as their 5.1 or 7.1 base; with Passthrough in the settings the receiver gets the track as it is on the disc, if the device can send it. Dolby Vision plays as HDR10.
 - The first time, a disc with a Java menu takes up to a minute or two on slow devices, because its menu program is converted.
 
 ## Not supported
 
-Encrypted discs, HD DVD, Video CD, picture-in-picture, text subtitles (TextST), and BD-Live. Programs on a disc cannot reach the network.
+Encrypted discs, HD DVD, Super Video CD, picture-in-picture, text subtitles (TextST), and BD-Live. Programs on a disc cannot reach the network.
 
 ## Build
 

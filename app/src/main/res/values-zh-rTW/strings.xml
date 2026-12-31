@@ -3,7 +3,7 @@
     <string name="back_again">再按一次「返回」可以關閉光碟</string>
     <string name="skipped">已跳過</string>
     <string name="open_file">開啟 ISO 或光碟資料夾</string>
-    <string name="pick_iso">ISO 檔</string>
+    <string name="pick_iso">ISO 或 BIN 檔</string>
     <string name="pick_folder">光碟資料夾（裡面有 BDMV 或 VIDEO_TS）</string>
     <string name="open_folder">開啟光碟資料夾</string>
     <string name="network">網路硬碟（SMB）</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">讀不到光碟：%1$s</string>
     <string name="mono">單聲道</string>
     <string name="stereo">立體聲</string>
+    <string name="side_left">只聽左聲道</string>
+    <string name="side_right">只聽右聲道</string>
     <string name="surround">環繞</string>
     <string name="unlabelled">未標示</string>
     <string name="e_silent">網路硬碟沒有回應</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">沒有這個共用資料夾</string>
     <string name="e_no_file">找不到檔案或資料夾</string>
     <string name="e_in_use">檔案正被別的程式使用</string>
+    <string name="e_places">這個共用資料夾的連線數已滿。請在其他裝置關掉它，或到路由器、NAS 的設定調高「同時連線數」</string>
     <string name="e_status">伺服器回報錯誤 %1$s</string>
     <string name="e_no_smb2">伺服器不支援 SMB 2 以上（%1$s）</string>
     <string name="e_no_guest">伺服器不允許訪客連線，請輸入帳號密碼</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">光碟機讀不到光碟（%1$s）</string>
     <string name="e_locked_disc">這片光碟有防拷保護，不支援</string>
     <string name="e_css">這片 DVD 有加密（CSS），不支援</string>
-    <string name="e_no_video">這不是藍光或 DVD 影片光碟</string>
+    <string name="e_no_video">這不是藍光、DVD 或 VCD 影片光碟</string>
+    <string name="e_vcd">VCD 只能從 BIN 映像檔播放，不支援 ISO 檔或光碟機</string>
     <string name="play_folder">▶ 把這個資料夾當成光碟播放</string>
     <string name="comments">導評</string>
     <string name="lost_pictures">%1$d%% 的畫面來不及顯示</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D 光碟</string>
     <string name="set_rate">螢幕配合影片更新率</string>
+    <string name="set_enlarge">由電視升頻</string>
     <string name="set_output">音訊輸出</string>
     <string name="set_later">音訊延遲</string>
     <string name="set_info">播放資訊</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">自動：螢幕支援就用 HDR 顯示。HDR 片看起來太暗時，可以改成轉一般畫面。</string>
     <string name="help_three">3D 很吃 CPU，裝置跑不動時會自動改用 2D。</string>
     <string name="help_rate">螢幕能切換更新率時，動作會更順。如果切換時會黑一下，可以關閉。下一段影片生效。</string>
+    <string name="help_enlarge">給接 4K 電視的電視盒用：4K 以下的光碟以 1080p 送出，由電視自己放大。開片和關片時會黑一下。App 直接裝在電視裡時不用開。下一片光碟生效。</string>
+    <string name="switching">正在切換螢幕…</string>
     <string name="help_output">自動：HDMI 接的設備支援環繞聲，或系統能做空間音訊時，才輸出環繞，否則混成立體聲。下一段影片生效。Passthrough：把 Dolby、DTS 原封不動送到擴大機或聲霸。</string>
     <string name="spatial">空間音訊</string>
     <string name="disc_remote">光碟遙控器</string>

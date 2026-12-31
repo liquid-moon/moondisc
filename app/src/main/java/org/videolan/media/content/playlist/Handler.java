@@ -58,7 +58,7 @@ public class Handler extends BDHandler {
         controls[1] = new AudioMetadataControlImpl();
         controls[2] = new BackgroundVideoPresentationControlImpl(this);
         controls[3] = new DVBMediaSelectControlImpl(this);
-        controls[4] = new MediaTimeEventControlImpl();
+        controls[4] = new MediaTimeEventControlImpl(this);
         controls[5] = new MediaTimePositionControlImpl(this);
         controls[6] = new OverallGainControlImpl(this);
         controls[7] = new PanningControlImpl(this);

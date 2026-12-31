@@ -3,7 +3,7 @@
     <string name="back_again">再按一次“返回”可以关闭光盘</string>
     <string name="skipped">已跳过</string>
     <string name="open_file">打开 ISO 或光盘文件夹</string>
-    <string name="pick_iso">ISO 文件</string>
+    <string name="pick_iso">ISO 或 BIN 文件</string>
     <string name="pick_folder">光盘文件夹（里面有 BDMV 或 VIDEO_TS）</string>
     <string name="open_folder">打开光盘文件夹</string>
     <string name="network">网络硬盘（SMB）</string>
@@ -130,6 +130,8 @@
     <string name="disc_lost">读不到光盘：%1$s</string>
     <string name="mono">单声道</string>
     <string name="stereo">立体声</string>
+    <string name="side_left">只听左声道</string>
+    <string name="side_right">只听右声道</string>
     <string name="surround">环绕</string>
     <string name="unlabelled">未标示</string>
     <string name="e_silent">网络硬盘没有响应</string>
@@ -150,6 +152,7 @@
     <string name="e_no_share">没有这个共享文件夹</string>
     <string name="e_no_file">找不到文件或文件夹</string>
     <string name="e_in_use">文件正被别的程序使用</string>
+    <string name="e_places">这个共享文件夹的连接数已满。请在其他设备上关掉它，或到路由器、NAS 的设置里调高“同时连接数”</string>
     <string name="e_status">服务器返回错误 %1$s</string>
     <string name="e_no_smb2">服务器不支持 SMB 2 以上（%1$s）</string>
     <string name="e_no_guest">服务器不允许访客连接，请输入账号密码</string>
@@ -174,7 +177,8 @@
     <string name="usb_error">光驱读不到光盘（%1$s）</string>
     <string name="e_locked_disc">这张光盘有防拷保护，不支持</string>
     <string name="e_css">这张 DVD 有加密（CSS），不支持</string>
-    <string name="e_no_video">这不是蓝光或 DVD 影片光盘</string>
+    <string name="e_no_video">这不是蓝光、DVD 或 VCD 影片光盘</string>
+    <string name="e_vcd">VCD 只能从 BIN 映像文件播放，不支持 ISO 文件或光驱</string>
     <string name="play_folder">▶ 把这个文件夹当成光盘播放</string>
     <string name="comments">导评</string>
     <string name="lost_pictures">%1$d%% 的画面来不及显示</string>
@@ -209,6 +213,7 @@
     <string name="set_hdr">HDR</string>
     <string name="set_three">3D 光盘</string>
     <string name="set_rate">屏幕匹配影片刷新率</string>
+    <string name="set_enlarge">由电视放大画面</string>
     <string name="set_output">音频输出</string>
     <string name="set_later">音频延迟</string>
     <string name="set_info">播放信息</string>
@@ -229,6 +234,8 @@
     <string name="help_hdr">自动：屏幕支持就用 HDR 显示。HDR 片看起来太暗时，可以改为转普通画面。</string>
     <string name="help_three">3D 很吃 CPU，设备跑不动时会自动改用 2D。</string>
     <string name="help_rate">屏幕能切换刷新率时，动作会更流畅。如果切换时会黑屏一下，可以关闭。下一段影片生效。</string>
+    <string name="help_enlarge">给接 4K 电视的电视盒用：4K 以下的光盘以 1080p 送出，由电视自己放大。打开和关闭光盘时会黑屏一下。App 直接装在电视里时不用开。下一张光盘生效。</string>
+    <string name="switching">正在切换屏幕…</string>
     <string name="help_output">自动：HDMI 设备支持环绕声，或系统能做空间音频时，才输出环绕，否则混成立体声。下一段影片生效。Passthrough：把 Dolby、DTS 原样送到功放或回音壁。</string>
     <string name="spatial">空间音频</string>
     <string name="disc_remote">光盘遥控器</string>
